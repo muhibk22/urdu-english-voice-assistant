@@ -1,0 +1,11 @@
+* text=auto
+*.ps1 text eol=crlf
+
+# Inputs whose SHA-256 is recorded in run provenance: keep their bytes unchanged.
+configs/fleurs-*.json -text
+knowledge/*.jsonl -text
+reports/asr/FINAL_FREEZE.json -text
+
+*.png binary
+*.pdf binary
+*.docx binary

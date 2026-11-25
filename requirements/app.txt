@@ -1,0 +1,11 @@
+# Application, retrieval and evaluation environment (.venv, Python 3.11).
+# Exact versions behind the reported results: requirements/app.lock.txt
+livekit-agents[google,groq,openai,silero]==1.8.11
+faster-whisper==1.2.1
+piper-tts==1.8.0
+python-dotenv==1.2.4
+sounddevice==0.5.6
+jiwer==4.0.0
+torch==2.8.0
+transformers==4.57.1
+sentence-transformers==5.1.2
