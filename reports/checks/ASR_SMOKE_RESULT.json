@@ -1,0 +1,77 @@
+{
+  "date": "2026-11-25",
+  "purpose": "Integration smoke only; not a semester benchmark",
+  "run_id": "a0-small-cpu-smoke-003",
+  "status": "complete",
+  "selected": 2,
+  "successful": 2,
+  "failed": 0,
+  "model_bin_sha256": "3e305921506d8872816023e4c273e75d2419fb89b24da97b4fe7bce14170d671",
+  "model_revision": "536b0662742c02347bc0e980a01041f333bce120",
+  "device": "cpu",
+  "compute_type": "int8",
+  "language_policy": "auto",
+  "normalization": "nfc-ascii-lower-punctuation-space-yeh-kaf-digits-v1",
+  "overall": {
+    "raw": {
+      "utterances": 2,
+      "speech_utterances": 1,
+      "non_speech_utterances": 1,
+      "non_speech_false_transcriptions": 0,
+      "wer": {
+        "rate": 0.13636363636363635,
+        "substitutions": 3,
+        "deletions": 0,
+        "insertions": 0,
+        "reference_count": 22
+      },
+      "cer": {
+        "rate": 0.028846153846153848,
+        "substitutions": 0,
+        "deletions": 0,
+        "insertions": 3,
+        "reference_count": 104
+      }
+    },
+    "normalized": {
+      "utterances": 2,
+      "speech_utterances": 1,
+      "non_speech_utterances": 1,
+      "non_speech_false_transcriptions": 0,
+      "wer": {
+        "rate": 0.0,
+        "substitutions": 0,
+        "deletions": 0,
+        "insertions": 0,
+        "reference_count": 22
+      },
+      "cer": {
+        "rate": 0.0,
+        "substitutions": 0,
+        "deletions": 0,
+        "insertions": 0,
+        "reference_count": 104
+      }
+    }
+  },
+  "timings": [
+    {
+      "fixture_id": "smoke-jfk",
+      "duration_s": 11.0,
+      "decode_seconds": 2.8258610000000317,
+      "real_time_factor": 0.25689645454545745
+    },
+    {
+      "fixture_id": "smoke-silence",
+      "duration_s": 3.0,
+      "decode_seconds": 3.086070300000074,
+      "real_time_factor": 1.0286901000000246
+    }
+  ],
+  "limitations": [
+    "One public English speech clip plus generated silence",
+    "No Urdu or mixed-language performance measured",
+    "Not warmed timing; not conversational response latency",
+    "Reference omits punctuation; raw metrics retain punctuation/case differences"
+  ]
+}
