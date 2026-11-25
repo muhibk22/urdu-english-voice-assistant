@@ -1,0 +1,470 @@
+{
+  "summary": {
+    "overall": {
+      "total": 30,
+      "answerable": 24,
+      "unanswerable": 6,
+      "recall_at_k": 0.875,
+      "mrr": 0.7569444444444443,
+      "unsupported_evidence_return_rate": 1.0
+    },
+    "en": {
+      "total": 14,
+      "answerable": 12,
+      "unanswerable": 2,
+      "recall_at_k": 0.8333333333333334,
+      "mrr": 0.6805555555555557,
+      "unsupported_evidence_return_rate": 1.0
+    },
+    "ur": {
+      "total": 8,
+      "answerable": 6,
+      "unanswerable": 2,
+      "recall_at_k": 0.8333333333333334,
+      "mrr": 0.75,
+      "unsupported_evidence_return_rate": 1.0
+    },
+    "mixed": {
+      "total": 8,
+      "answerable": 6,
+      "unanswerable": 2,
+      "recall_at_k": 1.0,
+      "mrr": 0.9166666666666666,
+      "unsupported_evidence_return_rate": 1.0
+    }
+  },
+  "records": [
+    {
+      "question_id": "man-cs-english-en",
+      "language": "en",
+      "answerable": true,
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 1.0,
+      "retrieved_ids": [
+        "man-cs-english",
+        "man-cs-academic",
+        "man-cs-ib"
+      ],
+      "any_evidence_returned": true
+    },
+    {
+      "question_id": "man-cs-english-ur",
+      "language": "ur",
+      "answerable": true,
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 0.5,
+      "retrieved_ids": [
+        "man-cs-academic",
+        "man-cs-english",
+        "man-cs-ib"
+      ],
+      "any_evidence_returned": true
+    },
+    {
+      "question_id": "man-cs-english-mixed",
+      "language": "mixed",
+      "answerable": true,
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 1.0,
+      "retrieved_ids": [
+        "man-cs-english",
+        "man-ai-english",
+        "man-cs-academic"
+      ],
+      "any_evidence_returned": true
+    },
+    {
+      "question_id": "man-cs-academic",
+      "language": "en",
+      "answerable": true,
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 1.0,
+      "retrieved_ids": [
+        "man-cs-academic",
+        "man-cs-ib",
+        "she-cs-programme"
+      ],
+      "any_evidence_returned": true
+    },
+    {
+      "question_id": "man-ai-english-en",
+      "language": "en",
+      "answerable": true,
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 1.0,
+      "retrieved_ids": [
+        "man-ai-english",
+        "man-ai-background",
+        "man-ai-academic"
+      ],
+      "any_evidence_returned": true
+    },
+    {
+      "question_id": "man-ai-english-ur",
+      "language": "ur",
+      "answerable": true,
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 1.0,
+      "retrieved_ids": [
+        "man-ai-english",
+        "man-ai-validity",
+        "man-ai-background"
+      ],
+      "any_evidence_returned": true
+    },
+    {
+      "question_id": "man-ai-english-mixed",
+      "language": "mixed",
+      "answerable": true,
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 1.0,
+      "retrieved_ids": [
+        "man-ai-english",
+        "man-cs-english",
+        "man-ai-background"
+      ],
+      "any_evidence_returned": true
+    },
+    {
+      "question_id": "man-ai-academic",
+      "language": "en",
+      "answerable": true,
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 0.3333333333333333,
+      "retrieved_ids": [
+        "man-ai-background",
+        "man-ai-english",
+        "man-ai-academic"
+      ],
+      "any_evidence_returned": true
+    },
+    {
+      "question_id": "lee-cs-english-en",
+      "language": "en",
+      "answerable": true,
+      "recall_at_k": 0.0,
+      "reciprocal_rank": 0,
+      "retrieved_ids": [
+        "lee-cs-duration",
+        "lee-ds-english",
+        "lee-cs-academic"
+      ],
+      "any_evidence_returned": true
+    },
+    {
+      "question_id": "lee-cs-english-ur",
+      "language": "ur",
+      "answerable": true,
+      "recall_at_k": 0.0,
+      "reciprocal_rank": 0,
+      "retrieved_ids": [
+        "lee-cs-duration",
+        "lee-ds-english",
+        "lee-cs-academic"
+      ],
+      "any_evidence_returned": true
+    },
+    {
+      "question_id": "lee-cs-english-mixed",
+      "language": "mixed",
+      "answerable": true,
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 0.5,
+      "retrieved_ids": [
+        "lee-ds-english",
+        "lee-cs-english",
+        "she-cs-english"
+      ],
+      "any_evidence_returned": true
+    },
+    {
+      "question_id": "lee-cs-academic",
+      "language": "en",
+      "answerable": true,
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 1.0,
+      "retrieved_ids": [
+        "lee-cs-academic",
+        "lee-cs-duration",
+        "lee-ds-duration"
+      ],
+      "any_evidence_returned": true
+    },
+    {
+      "question_id": "lee-ds-english-en",
+      "language": "en",
+      "answerable": true,
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 1.0,
+      "retrieved_ids": [
+        "lee-ds-english",
+        "lee-ds-duration",
+        "lee-ds-application"
+      ],
+      "any_evidence_returned": true
+    },
+    {
+      "question_id": "lee-ds-english-ur",
+      "language": "ur",
+      "answerable": true,
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 1.0,
+      "retrieved_ids": [
+        "lee-ds-english",
+        "lee-ds-duration",
+        "lee-ds-application"
+      ],
+      "any_evidence_returned": true
+    },
+    {
+      "question_id": "lee-ds-english-mixed",
+      "language": "mixed",
+      "answerable": true,
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 1.0,
+      "retrieved_ids": [
+        "lee-ds-english",
+        "lee-cs-english",
+        "lee-ds-duration"
+      ],
+      "any_evidence_returned": true
+    },
+    {
+      "question_id": "lee-ds-academic",
+      "language": "en",
+      "answerable": true,
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 0.3333333333333333,
+      "retrieved_ids": [
+        "lee-ds-duration",
+        "lee-ds-application",
+        "lee-ds-academic"
+      ],
+      "any_evidence_returned": true
+    },
+    {
+      "question_id": "she-cs-english-en",
+      "language": "en",
+      "answerable": true,
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 1.0,
+      "retrieved_ids": [
+        "she-cs-english",
+        "she-cs-programme",
+        "she-cs-duration"
+      ],
+      "any_evidence_returned": true
+    },
+    {
+      "question_id": "she-cs-english-ur",
+      "language": "ur",
+      "answerable": true,
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 1.0,
+      "retrieved_ids": [
+        "she-cs-english",
+        "she-cs-programme",
+        "she-cs-duration"
+      ],
+      "any_evidence_returned": true
+    },
+    {
+      "question_id": "she-cs-english-mixed",
+      "language": "mixed",
+      "answerable": true,
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 1.0,
+      "retrieved_ids": [
+        "she-cs-english",
+        "she-se-english",
+        "man-cs-english"
+      ],
+      "any_evidence_returned": true
+    },
+    {
+      "question_id": "she-cs-academic",
+      "language": "en",
+      "answerable": true,
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 0.5,
+      "retrieved_ids": [
+        "she-cs-programme",
+        "she-cs-academic",
+        "she-cs-duration"
+      ],
+      "any_evidence_returned": true
+    },
+    {
+      "question_id": "she-se-english-en",
+      "language": "en",
+      "answerable": true,
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 1.0,
+      "retrieved_ids": [
+        "she-se-english",
+        "she-se-programme",
+        "she-se-duration"
+      ],
+      "any_evidence_returned": true
+    },
+    {
+      "question_id": "she-se-english-ur",
+      "language": "ur",
+      "answerable": true,
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 1.0,
+      "retrieved_ids": [
+        "she-se-english",
+        "she-se-programme",
+        "she-se-duration"
+      ],
+      "any_evidence_returned": true
+    },
+    {
+      "question_id": "she-se-english-mixed",
+      "language": "mixed",
+      "answerable": true,
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 1.0,
+      "retrieved_ids": [
+        "she-se-english",
+        "she-cs-english",
+        "she-se-programme"
+      ],
+      "any_evidence_returned": true
+    },
+    {
+      "question_id": "she-se-academic",
+      "language": "en",
+      "answerable": true,
+      "recall_at_k": 0.0,
+      "reciprocal_rank": 0,
+      "retrieved_ids": [
+        "she-se-programme",
+        "she-se-duration",
+        "she-se-english"
+      ],
+      "any_evidence_returned": true
+    },
+    {
+      "question_id": "unknown-0",
+      "language": "en",
+      "answerable": false,
+      "recall_at_k": null,
+      "reciprocal_rank": 0,
+      "retrieved_ids": [
+        "man-ai-academic",
+        "lee-ds-academic",
+        "lee-cs-duration"
+      ],
+      "any_evidence_returned": true
+    },
+    {
+      "question_id": "unknown-1",
+      "language": "ur",
+      "answerable": false,
+      "recall_at_k": null,
+      "reciprocal_rank": 0,
+      "retrieved_ids": [
+        "man-ai-validity",
+        "ucas-submission",
+        "ucas-reference"
+      ],
+      "any_evidence_returned": true
+    },
+    {
+      "question_id": "unknown-2",
+      "language": "mixed",
+      "answerable": false,
+      "recall_at_k": null,
+      "reciprocal_rank": 0,
+      "retrieved_ids": [
+        "man-cs-academic",
+        "man-cs-maths",
+        "man-ai-academic"
+      ],
+      "any_evidence_returned": true
+    },
+    {
+      "question_id": "unknown-3",
+      "language": "en",
+      "answerable": false,
+      "recall_at_k": null,
+      "reciprocal_rank": 0,
+      "retrieved_ids": [
+        "lee-ds-application",
+        "lee-ds-duration",
+        "lee-ds-academic"
+      ],
+      "any_evidence_returned": true
+    },
+    {
+      "question_id": "unknown-4",
+      "language": "ur",
+      "answerable": false,
+      "recall_at_k": null,
+      "reciprocal_rank": 0,
+      "retrieved_ids": [
+        "man-ai-validity",
+        "ucas-submission",
+        "she-se-duration"
+      ],
+      "any_evidence_returned": true
+    },
+    {
+      "question_id": "unknown-5",
+      "language": "mixed",
+      "answerable": false,
+      "recall_at_k": null,
+      "reciprocal_rank": 0,
+      "retrieved_ids": [
+        "man-ai-validity",
+        "man-ai-academic",
+        "lee-ds-academic"
+      ],
+      "any_evidence_returned": true
+    }
+  ],
+  "provenance": {
+    "question_sha256": "923a3039b0cc21c8c9632ecd0033ed4891f315e18b5489c101d495964fd5139a",
+    "index": {
+      "corpus_sha256": "422de247c893876d13f06fcce4dd11d7f4208de781dcc093e97e0b0b62085b50",
+      "backend": "e5",
+      "model": "intfloat/multilingual-e5-small",
+      "revision": "614241f622f53c4eeff9890bdc4f31cfecc418b3",
+      "chunk_ids": [
+        "man-cs-academic",
+        "man-cs-maths",
+        "man-cs-english",
+        "man-cs-ib",
+        "man-ai-academic",
+        "man-ai-background",
+        "man-ai-english",
+        "man-ai-validity",
+        "lee-cs-academic",
+        "lee-cs-english",
+        "lee-cs-duration",
+        "lee-cs-international",
+        "lee-ds-academic",
+        "lee-ds-english",
+        "lee-ds-duration",
+        "lee-ds-application",
+        "she-cs-academic",
+        "she-cs-english",
+        "she-cs-duration",
+        "she-cs-programme",
+        "she-se-academic",
+        "she-se-english",
+        "she-se-duration",
+        "she-se-programme",
+        "ucas-education",
+        "ucas-reference",
+        "ucas-choices",
+        "ucas-submission"
+      ]
+    },
+    "threshold": 0.75,
+    "k": 3,
+    "note": "Development questions; not held-out factuality results"
+  }
+}
