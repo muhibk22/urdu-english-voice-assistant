@@ -1,0 +1,1 @@
+{"model":"openai/whisper-small","revision":"973afd24965f72e36ca33b3055d56a652f456b4d","manifest":"data/a2/manifest.jsonl","output":"checkpoints/a2-augmented","seed":42,"max_steps":500,"eval_steps":50,"batch_size":1,"gradient_accumulation":8,"learning_rate":0.00001,"warmup_steps":10}

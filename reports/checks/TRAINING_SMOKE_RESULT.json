@@ -1,0 +1,12 @@
+{
+  "purpose": "Random tiny-model synthetic training mechanics only",
+  "steps": 1,
+  "finite_loss": true,
+  "weights_changed": true,
+  "checkpoint_reload_passed": true,
+  "cuda": false,
+  "training_loss": 3.2844858169555664,
+  "evaluation_loss": 3.275137186050415,
+  "pretrained": false,
+  "semester_data_used": false
+}

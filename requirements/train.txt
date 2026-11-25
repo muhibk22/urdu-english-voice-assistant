@@ -1,0 +1,7 @@
+# Fine-tuning environment (.venv-train, Python 3.11). Use -Cuda with scripts/setup/setup_training.ps1 for GPU torch.
+# Exact versions: requirements/train-cpu.lock.txt (CPU) and requirements/train-cuda.lock.txt (verified RTX 4070 run).
+torch==2.8.0
+transformers==4.57.1
+accelerate==1.11.0
+jiwer==4.0.0
+librosa==0.11.0
