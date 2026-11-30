@@ -1,0 +1,571 @@
+{
+  "run_id": "fleurs-clean-002",
+  "status": "complete",
+  "audit": {
+    "config_manifest_checksums_match": true,
+    "paired_inputs_and_settings_match": true,
+    "all_prediction_scores_reproduced": true,
+    "all_training_losses_finite": true,
+    "normalized_label_roundtrips_match": true,
+    "selected_weights_match_best_checkpoint": true,
+    "selected_weights_sha256": "46a4c3826c18fa3494d215d25c9eab28d05b9af9497fc1e7aa3ff7383663f33b"
+  },
+  "config": {
+    "model": "openai/whisper-small",
+    "revision": "973afd24965f72e36ca33b3055d56a652f456b4d",
+    "manifest": "data/public/fleurs/pcm16-v1/manifest.jsonl",
+    "expected_manifest_sha256": "ffa0a85fa8378b747bb0ca487d1ec35358dbae96eca7126055bfc493cca302d2",
+    "output": "checkpoints/fleurs-a1-clean-run-002",
+    "seed": 42,
+    "max_steps": 500,
+    "eval_steps": 50,
+    "batch_size": 1,
+    "gradient_accumulation": 8,
+    "learning_rate": 1e-05,
+    "warmup_steps": 10,
+    "generation_max_length": 448,
+    "optim": "adafactor",
+    "max_grad_norm": 0.0,
+    "precision": "bf16",
+    "require_cuda": true
+  },
+  "steps": 500,
+  "epochs": 0.8512449457331347,
+  "best_step": 350,
+  "best_development_wer": 0.18414271555996037,
+  "evaluations": [
+    {
+      "epoch": 0.08512449457331348,
+      "eval_cer": 0.07876041003358679,
+      "eval_loss": 0.4368451237678528,
+      "eval_runtime": 577.8319,
+      "eval_samples_per_second": 1.142,
+      "eval_steps_per_second": 1.142,
+      "eval_wer": 0.21579121242153948,
+      "step": 50
+    },
+    {
+      "epoch": 0.17024898914662695,
+      "eval_cer": 0.08049593587294453,
+      "eval_loss": 0.4203852713108063,
+      "eval_runtime": 584.0908,
+      "eval_samples_per_second": 1.13,
+      "eval_steps_per_second": 1.13,
+      "eval_wer": 0.21129831516352823,
+      "step": 100
+    },
+    {
+      "epoch": 0.2553734837199404,
+      "eval_cer": 0.07657539548763281,
+      "eval_loss": 0.40939387679100037,
+      "eval_runtime": 578.5208,
+      "eval_samples_per_second": 1.141,
+      "eval_steps_per_second": 1.141,
+      "eval_wer": 0.20951437066402379,
+      "step": 150
+    },
+    {
+      "epoch": 0.3404979782932539,
+      "eval_cer": 0.06843465557927857,
+      "eval_loss": 0.39721161127090454,
+      "eval_runtime": 590.2173,
+      "eval_samples_per_second": 1.118,
+      "eval_steps_per_second": 1.118,
+      "eval_wer": 0.1941195903534853,
+      "step": 200
+    },
+    {
+      "epoch": 0.42562247286656735,
+      "eval_cer": 0.06820991122598044,
+      "eval_loss": 0.39234286546707153,
+      "eval_runtime": 616.4714,
+      "eval_samples_per_second": 1.071,
+      "eval_steps_per_second": 1.071,
+      "eval_wer": 0.1922035018169805,
+      "step": 250
+    },
+    {
+      "epoch": 0.5107469674398808,
+      "eval_cer": 0.06597495349040466,
+      "eval_loss": 0.3902292549610138,
+      "eval_runtime": 622.6402,
+      "eval_samples_per_second": 1.06,
+      "eval_steps_per_second": 1.06,
+      "eval_wer": 0.18942847703997356,
+      "step": 300
+    },
+    {
+      "epoch": 0.5958714620131943,
+      "eval_cer": 0.0647888027368868,
+      "eval_loss": 0.3840019106864929,
+      "eval_runtime": 639.9214,
+      "eval_samples_per_second": 1.031,
+      "eval_steps_per_second": 1.031,
+      "eval_wer": 0.18414271555996037,
+      "step": 350
+    },
+    {
+      "epoch": 0.6809959565865078,
+      "eval_cer": 0.06497608969796856,
+      "eval_loss": 0.3816899061203003,
+      "eval_runtime": 631.8227,
+      "eval_samples_per_second": 1.045,
+      "eval_steps_per_second": 1.045,
+      "eval_wer": 0.18473736372646185,
+      "step": 400
+    },
+    {
+      "epoch": 0.7661204511598212,
+      "eval_cer": 0.06992046547052727,
+      "eval_loss": 0.37845659255981445,
+      "eval_runtime": 636.9128,
+      "eval_samples_per_second": 1.036,
+      "eval_steps_per_second": 1.036,
+      "eval_wer": 0.18830525272547077,
+      "step": 450
+    },
+    {
+      "epoch": 0.8512449457331347,
+      "eval_cer": 0.06572523754229564,
+      "eval_loss": 0.3774740695953369,
+      "eval_runtime": 629.7245,
+      "eval_samples_per_second": 1.048,
+      "eval_steps_per_second": 1.048,
+      "eval_wer": 0.185199867855963,
+      "step": 500
+    }
+  ],
+  "relative_comparisons": {
+    "overall": {
+      "baseline": {
+        "raw": {
+          "utterances": 660,
+          "speech_utterances": 660,
+          "non_speech_utterances": 0,
+          "non_speech_false_transcriptions": 0,
+          "wer": {
+            "rate": 0.5933779264214046,
+            "substitutions": 6232,
+            "deletions": 472,
+            "insertions": 2167,
+            "reference_count": 14950
+          },
+          "cer": {
+            "rate": 0.39065845988179293,
+            "substitutions": 19707,
+            "deletions": 2669,
+            "insertions": 9549,
+            "reference_count": 81721
+          }
+        },
+        "normalized": {
+          "utterances": 660,
+          "speech_utterances": 660,
+          "non_speech_utterances": 0,
+          "non_speech_false_transcriptions": 0,
+          "wer": {
+            "rate": 0.549983481995375,
+            "substitutions": 5705,
+            "deletions": 488,
+            "insertions": 2131,
+            "reference_count": 15135
+          },
+          "cer": {
+            "rate": 0.38506199198411806,
+            "substitutions": 19090,
+            "deletions": 2114,
+            "insertions": 9636,
+            "reference_count": 80091
+          }
+        }
+      },
+      "selected": {
+        "raw": {
+          "utterances": 660,
+          "speech_utterances": 660,
+          "non_speech_utterances": 0,
+          "non_speech_false_transcriptions": 0,
+          "wer": {
+            "rate": 0.2296989966555184,
+            "substitutions": 2841,
+            "deletions": 295,
+            "insertions": 298,
+            "reference_count": 14950
+          },
+          "cer": {
+            "rate": 0.07454632224275277,
+            "substitutions": 2656,
+            "deletions": 2060,
+            "insertions": 1376,
+            "reference_count": 81721
+          }
+        },
+        "normalized": {
+          "utterances": 660,
+          "speech_utterances": 660,
+          "non_speech_utterances": 0,
+          "non_speech_false_transcriptions": 0,
+          "wer": {
+            "rate": 0.18434093161546086,
+            "substitutions": 2228,
+            "deletions": 295,
+            "insertions": 267,
+            "reference_count": 15135
+          },
+          "cer": {
+            "rate": 0.06487620331872496,
+            "substitutions": 2277,
+            "deletions": 1711,
+            "insertions": 1208,
+            "reference_count": 80091
+          }
+        }
+      },
+      "relative_normalized_reduction": {
+        "wer": 0.6648246035559826,
+        "cer": 0.8315175097276264
+      }
+    },
+    "language_group:ur": {
+      "baseline": {
+        "raw": {
+          "utterances": 267,
+          "speech_utterances": 267,
+          "non_speech_utterances": 0,
+          "non_speech_false_transcriptions": 0,
+          "wer": {
+            "rate": 1.1393718042366692,
+            "substitutions": 5347,
+            "deletions": 387,
+            "insertions": 2065,
+            "reference_count": 6845
+          },
+          "cer": {
+            "rate": 0.9145813503638429,
+            "substitutions": 18875,
+            "deletions": 1785,
+            "insertions": 9127,
+            "reference_count": 32569
+          }
+        },
+        "normalized": {
+          "utterances": 267,
+          "speech_utterances": 267,
+          "non_speech_utterances": 0,
+          "non_speech_false_transcriptions": 0,
+          "wer": {
+            "rate": 1.1236151603498543,
+            "substitutions": 5259,
+            "deletions": 393,
+            "insertions": 2056,
+            "reference_count": 6860
+          },
+          "cer": {
+            "rate": 0.9172428897719095,
+            "substitutions": 18570,
+            "deletions": 1458,
+            "insertions": 9288,
+            "reference_count": 31961
+          }
+        }
+      },
+      "selected": {
+        "raw": {
+          "utterances": 267,
+          "speech_utterances": 267,
+          "non_speech_utterances": 0,
+          "non_speech_false_transcriptions": 0,
+          "wer": {
+            "rate": 0.35295836376917455,
+            "substitutions": 2009,
+            "deletions": 188,
+            "insertions": 219,
+            "reference_count": 6845
+          },
+          "cer": {
+            "rate": 0.12416715281402561,
+            "substitutions": 1866,
+            "deletions": 1228,
+            "insertions": 950,
+            "reference_count": 32569
+          }
+        },
+        "normalized": {
+          "utterances": 267,
+          "speech_utterances": 267,
+          "non_speech_utterances": 0,
+          "non_speech_false_transcriptions": 0,
+          "wer": {
+            "rate": 0.3206997084548105,
+            "substitutions": 1802,
+            "deletions": 189,
+            "insertions": 209,
+            "reference_count": 6860
+          },
+          "cer": {
+            "rate": 0.11611025937861769,
+            "substitutions": 1753,
+            "deletions": 1056,
+            "insertions": 902,
+            "reference_count": 31961
+          }
+        }
+      },
+      "relative_normalized_reduction": {
+        "wer": 0.7145822522055008,
+        "cer": 0.8734138354482194
+      }
+    },
+    "language_group:en": {
+      "baseline": {
+        "raw": {
+          "utterances": 393,
+          "speech_utterances": 393,
+          "non_speech_utterances": 0,
+          "non_speech_false_transcriptions": 0,
+          "wer": {
+            "rate": 0.13226403454657618,
+            "substitutions": 885,
+            "deletions": 85,
+            "insertions": 102,
+            "reference_count": 8105
+          },
+          "cer": {
+            "rate": 0.043497721354166664,
+            "substitutions": 832,
+            "deletions": 884,
+            "insertions": 422,
+            "reference_count": 49152
+          }
+        },
+        "normalized": {
+          "utterances": 393,
+          "speech_utterances": 393,
+          "non_speech_utterances": 0,
+          "non_speech_false_transcriptions": 0,
+          "wer": {
+            "rate": 0.07444108761329306,
+            "substitutions": 446,
+            "deletions": 95,
+            "insertions": 75,
+            "reference_count": 8275
+          },
+          "cer": {
+            "rate": 0.0316642426760856,
+            "substitutions": 520,
+            "deletions": 656,
+            "insertions": 348,
+            "reference_count": 48130
+          }
+        }
+      },
+      "selected": {
+        "raw": {
+          "utterances": 393,
+          "speech_utterances": 393,
+          "non_speech_utterances": 0,
+          "non_speech_false_transcriptions": 0,
+          "wer": {
+            "rate": 0.12560148056755088,
+            "substitutions": 832,
+            "deletions": 107,
+            "insertions": 79,
+            "reference_count": 8105
+          },
+          "cer": {
+            "rate": 0.041666666666666664,
+            "substitutions": 790,
+            "deletions": 832,
+            "insertions": 426,
+            "reference_count": 49152
+          }
+        },
+        "normalized": {
+          "utterances": 393,
+          "speech_utterances": 393,
+          "non_speech_utterances": 0,
+          "non_speech_false_transcriptions": 0,
+          "wer": {
+            "rate": 0.07129909365558912,
+            "substitutions": 426,
+            "deletions": 106,
+            "insertions": 58,
+            "reference_count": 8275
+          },
+          "cer": {
+            "rate": 0.030853937253272387,
+            "substitutions": 524,
+            "deletions": 655,
+            "insertions": 306,
+            "reference_count": 48130
+          }
+        }
+      },
+      "relative_normalized_reduction": {
+        "wer": 0.04220779220779236,
+        "cer": 0.025590551181102317
+      }
+    }
+  },
+  "paired_clip_edits": {
+    "overall": {
+      "unchanged": 287,
+      "baseline_exact": 177,
+      "selected_exact": 171,
+      "improved": 308,
+      "worsened": 65
+    },
+    "ur": {
+      "unchanged": 13,
+      "baseline_exact": 0,
+      "selected_exact": 1,
+      "improved": 242,
+      "worsened": 12
+    },
+    "en": {
+      "unchanged": 274,
+      "baseline_exact": 177,
+      "selected_exact": 170,
+      "improved": 66,
+      "worsened": 53
+    }
+  },
+  "dominant_prediction_scripts": {
+    "a0": {
+      "ur": {
+        "ARABIC": 71,
+        "DEVANAGARI": 196
+      },
+      "en": {
+        "LATIN": 393
+      }
+    },
+    "a1": {
+      "ur": {
+        "ARABIC": 267
+      },
+      "en": {
+        "LATIN": 393
+      }
+    }
+  },
+  "urdu_grouped_by_baseline_prediction_script": {
+    "ARABIC": {
+      "utterances": 71,
+      "baseline": {
+        "utterances": 71,
+        "speech_utterances": 71,
+        "non_speech_utterances": 0,
+        "non_speech_false_transcriptions": 0,
+        "wer": {
+          "rate": 0.4303931987247609,
+          "substitutions": 626,
+          "deletions": 51,
+          "insertions": 133,
+          "reference_count": 1882
+        },
+        "cer": {
+          "rate": 0.19461651086834103,
+          "substitutions": 661,
+          "deletions": 380,
+          "insertions": 687,
+          "reference_count": 8879
+        }
+      },
+      "selected": {
+        "utterances": 71,
+        "speech_utterances": 71,
+        "non_speech_utterances": 0,
+        "non_speech_false_transcriptions": 0,
+        "wer": {
+          "rate": 0.33475026567481403,
+          "substitutions": 526,
+          "deletions": 47,
+          "insertions": 57,
+          "reference_count": 1882
+        },
+        "cer": {
+          "rate": 0.12422570109246536,
+          "substitutions": 538,
+          "deletions": 301,
+          "insertions": 264,
+          "reference_count": 8879
+        }
+      }
+    },
+    "DEVANAGARI": {
+      "utterances": 196,
+      "baseline": {
+        "utterances": 196,
+        "speech_utterances": 196,
+        "non_speech_utterances": 0,
+        "non_speech_false_transcriptions": 0,
+        "wer": {
+          "rate": 1.385697067095219,
+          "substitutions": 4633,
+          "deletions": 342,
+          "insertions": 1923,
+          "reference_count": 4978
+        },
+        "cer": {
+          "rate": 1.1952170522485053,
+          "substitutions": 17909,
+          "deletions": 1078,
+          "insertions": 8601,
+          "reference_count": 23082
+        }
+      },
+      "selected": {
+        "utterances": 196,
+        "speech_utterances": 196,
+        "non_speech_utterances": 0,
+        "non_speech_false_transcriptions": 0,
+        "wer": {
+          "rate": 0.31538770590598636,
+          "substitutions": 1276,
+          "deletions": 142,
+          "insertions": 152,
+          "reference_count": 4978
+        },
+        "cer": {
+          "rate": 0.11298847586864223,
+          "substitutions": 1215,
+          "deletions": 755,
+          "insertions": 638,
+          "reference_count": 23082
+        }
+      }
+    }
+  },
+  "training_loss": {
+    "first_50_mean": 0.52544,
+    "last_50_mean": 0.298778,
+    "overall": 0.3745545486062765
+  },
+  "early_stopping": {
+    "args": {
+      "early_stopping_patience": 3,
+      "early_stopping_threshold": 0.0
+    },
+    "attributes": {
+      "early_stopping_patience_counter": 3
+    }
+  },
+  "timing": {
+    "total_wall_seconds": 8734.0,
+    "training_loop_including_evaluations_seconds": 6894.447,
+    "scheduled_evaluation_seconds": 6108.1538,
+    "training_loop_other_seconds": 786.2932000000001,
+    "scheduled_evaluation_fraction": 0.8859526804687888,
+    "baseline_seconds": 666.412455499998,
+    "selected_standalone_seconds": 466.5037316999951,
+    "reloaded_trainer_evaluation_seconds": 623.2076
+  },
+  "reproducibility": {
+    "trainer_selected_wer": 0.18414271555996037,
+    "standalone_selected_wer": 0.18434093161546086,
+    "standalone_minus_trainer_word_edits": 2.999999999999979
+  },
+  "test_split_evaluated": false,
+  "note": "Development analysis only; unknown speaker IDs prevent independent local speaker verification or speaker-group confidence intervals"
+}

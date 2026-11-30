@@ -1,0 +1,3 @@
+# Plotting environment for scripts/reporting/plot_whisper_analysis.py, kept apart from app and training.
+# Exact versions: requirements/analysis.lock.txt
+matplotlib==3.10.7
