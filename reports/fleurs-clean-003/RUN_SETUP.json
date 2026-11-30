@@ -1,0 +1,36 @@
+{
+  "status": "ready_for_user_launch",
+  "run_id": "fleurs-clean-003",
+  "config": "configs/fleurs-a1-run-003.json",
+  "config_sha256": "35557dec5559140dff2d7015d40a1014a3dac56cd1537609a1556b76e6303716",
+  "manifest_sha256": "ffa0a85fa8378b747bb0ca487d1ec35358dbae96eca7126055bfc493cca302d2",
+  "validated_rows": 6305,
+  "splits": {
+    "train": 4699,
+    "dev": 660,
+    "test": 946
+  },
+  "planned_maximum_epochs": 3,
+  "updates_per_epoch": 588,
+  "maximum_total_updates": 1764,
+  "evaluation_and_save_steps": [
+    294,
+    588,
+    882,
+    1176,
+    1470,
+    1764
+  ],
+  "early_stopping_patience_evaluations": 3,
+  "early_stopping_may_finish_before_three_epochs": true,
+  "args_validation": "Installed Transformers scheduler and argument validation on CPU; no model or training instantiated",
+  "new_paths_unused": true,
+  "training_started": false,
+  "baseline_evaluation_started": false,
+  "test_evaluation_started": false,
+  "previous_result_files_verified_unchanged": 119,
+  "calling_agent_source_files_verified_unchanged": 16,
+  "application_tests_passed": 25,
+  "training_data_tests_passed": 8,
+  "production_training_started": false
+}
