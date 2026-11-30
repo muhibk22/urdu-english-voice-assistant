@@ -1,0 +1,62 @@
+{
+  "dataset": "google/fleurs",
+  "revision": "70bb2e84b976b7e960aa89f1c648e09c59f894dd",
+  "downloaded_date": "2026-11-30",
+  "license": "CC-BY-4.0",
+  "source": "https://huggingface.co/datasets/google/fleurs",
+  "download_bytes": 3363069485,
+  "downloaded_files": 13,
+  "all_download_files_integrity_verified": true,
+  "counts": {
+    "ur_pk/train": {
+      "clips": 2109,
+      "duration_hours": 7.028383333333333,
+      "max_duration_s": 33.72,
+      "clips_over_30s": 6
+    },
+    "ur_pk/dev": {
+      "clips": 267,
+      "duration_hours": 0.7552500000000003,
+      "max_duration_s": 22.68,
+      "clips_over_30s": 0
+    },
+    "ur_pk/test": {
+      "clips": 299,
+      "duration_hours": 0.8144166666666673,
+      "max_duration_s": 25.8,
+      "clips_over_30s": 0
+    },
+    "en_us/train": {
+      "clips": 2602,
+      "duration_hours": 7.49080555555557,
+      "max_duration_s": 42.36,
+      "clips_over_30s": 6
+    },
+    "en_us/dev": {
+      "clips": 394,
+      "duration_hours": 1.0458833333333335,
+      "max_duration_s": 31.74,
+      "clips_over_30s": 1
+    },
+    "en_us/test": {
+      "clips": 647,
+      "duration_hours": 1.7744166666666674,
+      "max_duration_s": 29.3,
+      "clips_over_30s": 0
+    }
+  },
+  "total_clips": 6318,
+  "total_hours": 18.90915555555557,
+  "audio_subtypes": {
+    "FLOAT": 6318
+  },
+  "structural_issues": [],
+  "sentence_ids_present_in_multiple_splits": 0,
+  "upstream_splits_preserved": true,
+  "speaker_ids_present_in_tsv": false,
+  "upstream_test_speaker_separation_claim": "FLEURS paper section 2.1 reports test speakers disjoint from train/dev",
+  "speaker_separation_independently_audited": false,
+  "local_human_transcript_review_performed": false,
+  "training_started": false,
+  "compatibility_note": "Local clip index is not yet the project's training manifest. Do not invent per-clip speaker IDs. Audit upstream split guarantees, duration limits and transcript conventions before importing."
+}

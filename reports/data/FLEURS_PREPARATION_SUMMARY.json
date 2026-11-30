@@ -1,0 +1,68 @@
+{
+  "status": "complete",
+  "date": "2026-11-30",
+  "source_revision": "70bb2e84b976b7e960aa89f1c648e09c59f894dd",
+  "source_index_sha256": "dd7231cbcbb259c364c956f331f091cdfed73f1a02e22b0ae44ac94ab421ea65",
+  "converted_clips": 6318,
+  "eligible_clips": 6305,
+  "counts": {
+    "ur/train": {
+      "clips": 2103,
+      "hours": 6.975016666666666
+    },
+    "ur/dev": {
+      "clips": 267,
+      "hours": 0.7552500000000003
+    },
+    "ur/test": {
+      "clips": 299,
+      "hours": 0.8144166666666673
+    },
+    "en/train": {
+      "clips": 2596,
+      "hours": 7.435122222222235
+    },
+    "en/dev": {
+      "clips": 393,
+      "hours": 1.0370666666666668
+    },
+    "en/test": {
+      "clips": 647,
+      "hours": 1.7744166666666674
+    }
+  },
+  "eligible_hours": 18.791288888888946,
+  "excluded_reasons": {
+    "duration_over_30_seconds": 13
+  },
+  "all_original_audio_hashes_unchanged": true,
+  "all_pcm16_roundtrips_passed": true,
+  "validated_manifest_rows": 6305,
+  "max_eligible_duration_s": 30.0,
+  "samples_saturated": 2412,
+  "max_bounded_quantization_error": 1.52587890625e-05,
+  "conversion_policy": "pcm16-round-nearest-even-unity-gain-no-dither-v1",
+  "sample_rate": 16000,
+  "channels": 1,
+  "sample_width_bytes": 2,
+  "long_clip_policy": "Exclude from model manifests; retain original and full converted audio; no transcript-breaking truncation",
+  "duplicate_policy": "Retain test before dev before train; deterministic ID tie-break; log all exclusions",
+  "transcript_policy": "Use exact upstream raw reference; published source verified, not locally listened/reviewed",
+  "split_policy": "Preserve published FLEURS splits; no invented speaker/session IDs; train/dev speaker independence not locally verifiable",
+  "manifest_sha256": {
+    "manifest.jsonl": "ffa0a85fa8378b747bb0ca487d1ec35358dbae96eca7126055bfc493cca302d2",
+    "train.jsonl": "4267f663118b88f66b8ab9efc189413de02e4ef7f9745e010b98e69b87b7d86d",
+    "ur-train.jsonl": "01e9e8d8f3621231b91b318a3376d4ead0eacebd605df6f45ddebec384f9d83b",
+    "en-train.jsonl": "22c553b1e132873b1978dc07fe90602ecc4ea4f856995effb8685a0a6606e026",
+    "dev.jsonl": "88db0b46b24a9f5c035fcad774c4bfdaa528f318f814de6ed1d6c1d38fcb887e",
+    "ur-dev.jsonl": "e9faa0b641cee66e98ab27a07f30e5780e96a8173ea5c272beeffd98a427460f",
+    "en-dev.jsonl": "22dd323017e484947ed5f8cf72fc8b56c0e488fd17b9b9a365ab29d8b917d65d",
+    "test.jsonl": "9043da5f49dae253a9a2e8b3dfcfd749ec4a3d0cb5862b8514074149456a9fd2",
+    "ur-test.jsonl": "2232df8b825cea12869807f92856a3906bdaae33de97645bdd383a67f1f1a7a8",
+    "en-test.jsonl": "456ab810c8283d5289f663730e8520921c0e4f151ef850ab5a957197aadc7286"
+  },
+  "preparation_script_sha256": "2db8ac88cbc8abd16a087340a4227b1914140941a00f47e924f8f71acf931db2",
+  "elapsed_seconds": 39.860427099999924,
+  "output_directory": "data/public/fleurs/pcm16-v1",
+  "training_started": false
+}

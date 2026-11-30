@@ -1,0 +1,42 @@
+{
+  "date": "2026-11-30",
+  "manifest": "data/public/fleurs/pcm16-v1/manifest.jsonl",
+  "manifest_sha256": "ffa0a85fa8378b747bb0ca487d1ec35358dbae96eca7126055bfc493cca302d2",
+  "validated_rows": 6305,
+  "splits": {
+    "train": 4699,
+    "dev": 660,
+    "test": 946
+  },
+  "model": "openai/whisper-small",
+  "revision": "973afd24965f72e36ca33b3055d56a652f456b4d",
+  "max_decoder_label_tokens": 205,
+  "decoder_capacity": 448,
+  "feature_shapes": {
+    "ur": [
+      80,
+      3000
+    ],
+    "en": [
+      80,
+      3000
+    ]
+  },
+  "processor_files_sha256": {
+    "added_tokens.json": "9715fd2243b6f06a5858b5e32950d2853f73dd5bc201aafcf76f5082a2d8acd1",
+    "config.json": "e6a2b489da1b5aed65a8eb8d1e7466fa867ad5643a8bc138ba708bd56b2875c4",
+    "generation_config.json": "71565b8ef50d0bf7a1193ed4bbed195b94e70c18894d81bba2f1233dcec3ab53",
+    "merges.txt": "2df2990a395e35e8dfbc7511e08c12d56018d8d04691e0133e5d63b21e154dc6",
+    "normalizer.json": "bf1c507dc8724ca9cf9903640dacfb69dae2f00edee4f21ceba106a7392f26dd",
+    "preprocessor_config.json": "9b5cd03a36fbb8a627c64d98a5b5b126ead95a77720723944487311f0110b666",
+    "special_tokens_map.json": "e67ae3a0aaa99abcd9f187138e12db1f65c16a14761c50ef10eef2c174a7a691",
+    "tokenizer.json": "27fc476bfe7f17299480be2273fc0608e4d5a99aba2ab5dec5374b4482d1a566",
+    "tokenizer_config.json": "2a4c4281cf9f51ac6ccc406fdc711a087afe6530f671fa7b80953edc498275ce",
+    "vocab.json": "8f680bba319e01a653d2e8a5dbc17a9157179e0576e6ce74ce0c06356c6e24f9"
+  },
+  "ready_for_training_loader": true,
+  "speaker_ids_available": false,
+  "split_limitation": "Published FLEURS splits preserved; train/dev speaker independence not locally verifiable",
+  "model_weights_requested": false,
+  "training_started": false
+}
