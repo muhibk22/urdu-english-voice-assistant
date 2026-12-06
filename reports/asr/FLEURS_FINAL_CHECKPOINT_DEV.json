@@ -1,0 +1,366 @@
+{
+  "split": "dev",
+  "test_split_evaluated": false,
+  "original_model": {
+    "id": "openai/whisper-small",
+    "revision": "973afd24965f72e36ca33b3055d56a652f456b4d"
+  },
+  "clips": {
+    "en": 393,
+    "ur": 267,
+    "overall": 660
+  },
+  "manifest": "data/public/fleurs/pcm16-v1/manifest.jsonl",
+  "manifest_sha256": "ffa0a85fa8378b747bb0ca487d1ec35358dbae96eca7126055bfc493cca302d2",
+  "normalizer": "nfc-ascii-lower-punctuation-space-yeh-kaf-digits-v1",
+  "decision_rule": {
+    "max_english_word_edits": 590,
+    "max_urdu_word_edits": 2031,
+    "english_reference_words": 8275,
+    "urdu_reference_words": 6860
+  },
+  "policy": {
+    "backend": "transformers",
+    "generation": {
+      "language": "auto",
+      "task": "transcribe",
+      "num_beams": 1,
+      "do_sample": false,
+      "use_cache": true,
+      "max_length": 448,
+      "return_timestamps": false
+    },
+    "compute": "autocast-bf16",
+    "parameter_dtype": "torch.float32",
+    "device": "cuda",
+    "hardware": {
+      "cuda_runtime": "12.8",
+      "gpu": "NVIDIA GeForce RTX 4070",
+      "total_vram_bytes": 12878086144
+    },
+    "versions": {
+      "torch": "2.8.0+cu128",
+      "transformers": "4.57.1",
+      "jiwer": "4.0.0"
+    }
+  },
+  "checkpoints": [
+    {
+      "run": "002",
+      "step": 350,
+      "role": "selected",
+      "epoch": 0.5958714620131943,
+      "raw_directory": "reports/raw/asr/fleurs-clean-002-a1-dev",
+      "weights_sha256": "46a4c3826c18fa3494d215d25c9eab28d05b9af9497fc1e7aa3ff7383663f33b",
+      "predictions_sha256": "bb6b5e0c129cf6fbceb5d5379da56b8e8f6f4c0893c295c1a2a5a96f363f58f3",
+      "elapsed_decode_seconds": 466.5037316999951,
+      "successful": 660,
+      "failures": 0,
+      "normalized": {
+        "overall": {
+          "wer": {
+            "rate": 0.18434093161546086,
+            "substitutions": 2228,
+            "deletions": 295,
+            "insertions": 267,
+            "reference_count": 15135,
+            "edits": 2790
+          },
+          "cer": {
+            "rate": 0.06487620331872496,
+            "substitutions": 2277,
+            "deletions": 1711,
+            "insertions": 1208,
+            "reference_count": 80091,
+            "edits": 5196
+          }
+        },
+        "en": {
+          "wer": {
+            "rate": 0.07129909365558912,
+            "substitutions": 426,
+            "deletions": 106,
+            "insertions": 58,
+            "reference_count": 8275,
+            "edits": 590
+          },
+          "cer": {
+            "rate": 0.030853937253272387,
+            "substitutions": 524,
+            "deletions": 655,
+            "insertions": 306,
+            "reference_count": 48130,
+            "edits": 1485
+          }
+        },
+        "ur": {
+          "wer": {
+            "rate": 0.3206997084548105,
+            "substitutions": 1802,
+            "deletions": 189,
+            "insertions": 209,
+            "reference_count": 6860,
+            "edits": 2200
+          },
+          "cer": {
+            "rate": 0.11611025937861769,
+            "substitutions": 1753,
+            "deletions": 1056,
+            "insertions": 902,
+            "reference_count": 31961,
+            "edits": 3711
+          }
+        }
+      },
+      "meets_english_target": true,
+      "meets_urdu_ceiling": false
+    },
+    {
+      "run": "002",
+      "step": 500,
+      "role": "final",
+      "epoch": 0.8512449457331347,
+      "raw_directory": "reports/raw/asr/fleurs-clean-002-step-500-dev",
+      "weights_sha256": "ee89bfecedaee104fd9235d2eb6303fd04dabfbd44631504275f651bf85104c6",
+      "predictions_sha256": "4d228d0c0931b7d08c02728d90b4bf6fa77ce3b0c72531c5d1b44e6da813f667",
+      "elapsed_decode_seconds": 444.5431056999996,
+      "successful": 660,
+      "failures": 0,
+      "normalized": {
+        "overall": {
+          "wer": {
+            "rate": 0.18553022794846383,
+            "substitutions": 2228,
+            "deletions": 285,
+            "insertions": 295,
+            "reference_count": 15135,
+            "edits": 2808
+          },
+          "cer": {
+            "rate": 0.06558789377083568,
+            "substitutions": 2295,
+            "deletions": 1745,
+            "insertions": 1213,
+            "reference_count": 80091,
+            "edits": 5253
+          }
+        },
+        "en": {
+          "wer": {
+            "rate": 0.0740785498489426,
+            "substitutions": 438,
+            "deletions": 110,
+            "insertions": 65,
+            "reference_count": 8275,
+            "edits": 613
+          },
+          "cer": {
+            "rate": 0.03147724911697486,
+            "substitutions": 543,
+            "deletions": 663,
+            "insertions": 309,
+            "reference_count": 48130,
+            "edits": 1515
+          }
+        },
+        "ur": {
+          "wer": {
+            "rate": 0.31997084548104954,
+            "substitutions": 1790,
+            "deletions": 175,
+            "insertions": 230,
+            "reference_count": 6860,
+            "edits": 2195
+          },
+          "cer": {
+            "rate": 0.11695503895372485,
+            "substitutions": 1752,
+            "deletions": 1082,
+            "insertions": 904,
+            "reference_count": 31961,
+            "edits": 3738
+          }
+        }
+      },
+      "meets_english_target": false,
+      "meets_urdu_ceiling": false
+    },
+    {
+      "run": "003",
+      "step": 1176,
+      "role": "selected",
+      "epoch": 2,
+      "raw_directory": "reports/raw/asr/fleurs-clean-003-a1-dev",
+      "weights_sha256": "97493dbf6df712453e0b953674851ae571232bd179c488aa0bc842016f46303b",
+      "predictions_sha256": "568718c3c9a3deaf10ad65e821481f37a20a62542922ef02f692a926ddc8f3d3",
+      "elapsed_decode_seconds": 419.806120199999,
+      "successful": 660,
+      "failures": 0,
+      "normalized": {
+        "overall": {
+          "wer": {
+            "rate": 0.1777998017839445,
+            "substitutions": 2105,
+            "deletions": 282,
+            "insertions": 304,
+            "reference_count": 15135,
+            "edits": 2691
+          },
+          "cer": {
+            "rate": 0.06321559226379993,
+            "substitutions": 2180,
+            "deletions": 1659,
+            "insertions": 1224,
+            "reference_count": 80091,
+            "edits": 5063
+          }
+        },
+        "en": {
+          "wer": {
+            "rate": 0.0797583081570997,
+            "substitutions": 457,
+            "deletions": 119,
+            "insertions": 84,
+            "reference_count": 8275,
+            "edits": 660
+          },
+          "cer": {
+            "rate": 0.03478080199459797,
+            "substitutions": 586,
+            "deletions": 696,
+            "insertions": 392,
+            "reference_count": 48130,
+            "edits": 1674
+          }
+        },
+        "ur": {
+          "wer": {
+            "rate": 0.29606413994169095,
+            "substitutions": 1648,
+            "deletions": 163,
+            "insertions": 220,
+            "reference_count": 6860,
+            "edits": 2031
+          },
+          "cer": {
+            "rate": 0.1060354807421545,
+            "substitutions": 1594,
+            "deletions": 963,
+            "insertions": 832,
+            "reference_count": 31961,
+            "edits": 3389
+          }
+        }
+      },
+      "meets_english_target": false,
+      "meets_urdu_ceiling": true
+    },
+    {
+      "run": "003",
+      "step": 1764,
+      "role": "final",
+      "epoch": 3,
+      "raw_directory": "reports/raw/asr/fleurs-clean-003-step-1764-dev",
+      "weights_sha256": "8a1f8c29c462b31bc9430ae21d3d0835d647845b29a6f2b9126ba73b860ff33b",
+      "predictions_sha256": "00606c744a9d72ef762104df3cf7e620511dbde70cbca514749fcbc089477cb1",
+      "elapsed_decode_seconds": 453.4240663999999,
+      "successful": 660,
+      "failures": 0,
+      "normalized": {
+        "overall": {
+          "wer": {
+            "rate": 0.17964981830194912,
+            "substitutions": 2108,
+            "deletions": 280,
+            "insertions": 331,
+            "reference_count": 15135,
+            "edits": 2719
+          },
+          "cer": {
+            "rate": 0.06448914359915596,
+            "substitutions": 2153,
+            "deletions": 1630,
+            "insertions": 1382,
+            "reference_count": 80091,
+            "edits": 5165
+          }
+        },
+        "en": {
+          "wer": {
+            "rate": 0.08060422960725075,
+            "substitutions": 460,
+            "deletions": 119,
+            "insertions": 88,
+            "reference_count": 8275,
+            "edits": 667
+          },
+          "cer": {
+            "rate": 0.036380635778100974,
+            "substitutions": 584,
+            "deletions": 704,
+            "insertions": 463,
+            "reference_count": 48130,
+            "edits": 1751
+          }
+        },
+        "ur": {
+          "wer": {
+            "rate": 0.2991253644314869,
+            "substitutions": 1648,
+            "deletions": 161,
+            "insertions": 243,
+            "reference_count": 6860,
+            "edits": 2052
+          },
+          "cer": {
+            "rate": 0.10681768405243891,
+            "substitutions": 1569,
+            "deletions": 926,
+            "insertions": 919,
+            "reference_count": 31961,
+            "edits": 3414
+          }
+        }
+      },
+      "meets_english_target": false,
+      "meets_urdu_ceiling": false
+    }
+  ],
+  "paired_final_versus_own_selected": {
+    "002": {
+      "en": {
+        "fewer": 14,
+        "equal": 349,
+        "more": 30,
+        "net_word_edits": 23
+      },
+      "ur": {
+        "fewer": 68,
+        "equal": 130,
+        "more": 69,
+        "net_word_edits": -5
+      }
+    },
+    "003": {
+      "en": {
+        "fewer": 18,
+        "equal": 350,
+        "more": 25,
+        "net_word_edits": 7
+      },
+      "ur": {
+        "fewer": 66,
+        "equal": 132,
+        "more": 69,
+        "net_word_edits": 21
+      }
+    }
+  },
+  "decision": {
+    "checkpoints_meeting_both": [],
+    "lowest_english_wer_within_urdu_ceiling": {
+      "run": "003",
+      "step": 1176
+    }
+  }
+}
