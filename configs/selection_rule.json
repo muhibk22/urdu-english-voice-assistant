@@ -1,0 +1,9 @@
+{
+  "registered": "2026-12-07, before A2 training and before any held-out decoding",
+  "rule": "Deploy the candidate with the lowest pooled normalized development WER (660 FLEURS dev clips, standalone Transformers scoring, automatic language). Ties go to the earlier candidate. The A1 vs A2 augmentation comparison uses run 002 as the matched-budget clean control regardless of which checkpoint is deployed.",
+  "candidates": [
+    {"name": "A1-run002", "checkpoint": "checkpoints/fleurs-a1-clean-run-002/selected", "dev_summary": "reports/raw/asr/fleurs-clean-002-a1-dev/summary.json"},
+    {"name": "A1-run003", "checkpoint": "checkpoints/fleurs-a1-clean-run-003/selected", "dev_summary": "reports/raw/asr/fleurs-clean-003-a1-dev/summary.json"},
+    {"name": "A2-run001", "checkpoint": "checkpoints/fleurs-a2-augmented-run-001/selected", "dev_summary": "reports/raw/asr/fleurs-a2-001-a1-dev/summary.json"}
+  ]
+}
