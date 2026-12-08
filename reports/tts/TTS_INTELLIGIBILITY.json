@@ -1,0 +1,480 @@
+{
+  "stimuli": "reports/raw/tts/tts-stimuli-001",
+  "note": "Objective speech-clarity proxy: transcribe the rendered TTS stimuli with Whisper and score CER/WER.",
+  "models": {
+    "deployed": {
+      "directory": "models/asr-deploy/A1-run003-ct2-fp16",
+      "summary": {
+        "ur": {
+          "stimuli": 10,
+          "wer": 0.325,
+          "cer": 0.12064343163538874
+        },
+        "all": {
+          "stimuli": 30,
+          "wer": 0.341991341991342,
+          "cer": 0.26672038678485094
+        },
+        "en": {
+          "stimuli": 10,
+          "wer": 0.04225352112676056,
+          "cer": 0.014634146341463415
+        },
+        "mixed": {
+          "stimuli": 10,
+          "wer": 0.625,
+          "cer": 0.611353711790393
+        }
+      },
+      "rows": [
+        {
+          "stimulus_id": "ur-00",
+          "language": "ur",
+          "reference": "آپ کس یونیورسٹی میں پڑھنا چاہتے ہیں؟",
+          "hypothesis": "آپ کس یونیرسٹی میں پڑنا چاہتے ہیں؟",
+          "decode_seconds": 1.5340147000024444
+        },
+        {
+          "stimulus_id": "ur-01",
+          "language": "ur",
+          "reference": "براہ کرم پروگرام کا نام بتائیں۔",
+          "hypothesis": "برحی کرم پروگرام کا نام بتائیں!",
+          "decode_seconds": 1.3350049000000581
+        },
+        {
+          "stimulus_id": "ur-02",
+          "language": "ur",
+          "reference": "یہ معلومات دو ہزار ستائیس کے داخلے کے لیے ہیں۔",
+          "hypothesis": "یہ معلومات، 2،000 کے 27 کے داخلے کے لئے ہیں۔",
+          "decode_seconds": 1.4348844999985886
+        },
+        {
+          "stimulus_id": "ur-03",
+          "language": "ur",
+          "reference": "مجھے اس سوال کے لیے تصدیق شدہ معلومات نہیں ملیں۔",
+          "hypothesis": "مجھے اس سوال کے لئے تستک شدہ معلومات نہیں ملیں۔",
+          "decode_seconds": 1.4987640000035753
+        },
+        {
+          "stimulus_id": "ur-04",
+          "language": "ur",
+          "reference": "آپ سرکاری داخلہ ویب سائٹ دیکھ سکتے ہیں۔",
+          "hypothesis": "آپ سرکاری تاخلا ریپ سائٹ دیکھ سکتے ہیں۔",
+          "decode_seconds": 1.4605192000017269
+        },
+        {
+          "stimulus_id": "ur-05",
+          "language": "ur",
+          "reference": "کیا آپ ریاضی کا مضمون پڑھ رہے ہیں؟",
+          "hypothesis": "کہ آپ ریاضی کا مضموں پڑ رہے ہیں؟",
+          "decode_seconds": 1.3940056000064942
+        },
+        {
+          "stimulus_id": "ur-06",
+          "language": "ur",
+          "reference": "آپ بیچلرز کرنا چاہتے ہیں یا ماسٹرز؟",
+          "hypothesis": "آپ بچلرز کرنا چاہتے ہیں یا ماسٹلز؟",
+          "decode_seconds": 1.412321100004192
+        },
+        {
+          "stimulus_id": "ur-07",
+          "language": "ur",
+          "reference": "براہ کرم اپنا سوال دوبارہ کہیں۔",
+          "hypothesis": "براہِ قرم اپنا سوال دوبارہ کہیں۔",
+          "decode_seconds": 1.3980909999954747
+        },
+        {
+          "stimulus_id": "ur-08",
+          "language": "ur",
+          "reference": "آپ نے پروگرام تبدیل کیا ہے، میں سمجھ گئی ہوں۔",
+          "hypothesis": "آپنے پوگرام قبدیل کیا ہے۔ میں سمجھ گئی۔",
+          "decode_seconds": 1.460761399997864
+        },
+        {
+          "stimulus_id": "ur-09",
+          "language": "ur",
+          "reference": "کیا آپ انگریزی میں جواب سننا چاہتے ہیں؟",
+          "hypothesis": "کہ آپ انگریزی میں جواب سنھ چاہتے ہیں؟",
+          "decode_seconds": 1.459371100005228
+        },
+        {
+          "stimulus_id": "en-00",
+          "language": "en",
+          "reference": "Which university would you like to ask about?",
+          "hypothesis": "Which university would you like to ask about?",
+          "decode_seconds": 1.2802532999994582
+        },
+        {
+          "stimulus_id": "en-01",
+          "language": "en",
+          "reference": "Please tell me the programme name.",
+          "hypothesis": "Please tell me the program name.",
+          "decode_seconds": 1.319247200000973
+        },
+        {
+          "stimulus_id": "en-02",
+          "language": "en",
+          "reference": "This information is for the 2027 intake.",
+          "hypothesis": "This information is for the 2027 intake.",
+          "decode_seconds": 1.2915113999988534
+        },
+        {
+          "stimulus_id": "en-03",
+          "language": "en",
+          "reference": "I cannot verify that detail from this knowledge snapshot.",
+          "hypothesis": "I cannot verify the detail from this knowledge snapshot.",
+          "decode_seconds": 1.3347763999991002
+        },
+        {
+          "stimulus_id": "en-04",
+          "language": "en",
+          "reference": "Please check the official admissions page.",
+          "hypothesis": "Please check the official admissions page.",
+          "decode_seconds": 1.2843078000005335
+        },
+        {
+          "stimulus_id": "en-05",
+          "language": "en",
+          "reference": "Are you currently studying mathematics?",
+          "hypothesis": "Are you currently studying mathematics?",
+          "decode_seconds": 1.3066066000028513
+        },
+        {
+          "stimulus_id": "en-06",
+          "language": "en",
+          "reference": "Are you applying for a bachelor's or master's degree?",
+          "hypothesis": "Are you applying for a bachelor's or master's degree?",
+          "decode_seconds": 1.35998830000608
+        },
+        {
+          "stimulus_id": "en-07",
+          "language": "en",
+          "reference": "Could you repeat your question?",
+          "hypothesis": "Could you repeat your question?",
+          "decode_seconds": 1.236590200001956
+        },
+        {
+          "stimulus_id": "en-08",
+          "language": "en",
+          "reference": "I understand you have changed the programme.",
+          "hypothesis": "I understand you have changed the program.",
+          "decode_seconds": 1.3146500999937416
+        },
+        {
+          "stimulus_id": "en-09",
+          "language": "en",
+          "reference": "Would you prefer an answer in Urdu?",
+          "hypothesis": "Would you prefer an answer in Urdu?",
+          "decode_seconds": 1.2824021999986144
+        },
+        {
+          "stimulus_id": "mixed-00",
+          "language": "mixed",
+          "reference": "آپ Computer Science میں interested ہیں؟",
+          "hypothesis": "آپ کمپیوکر سائنس نے انکسچڑ ہیں۔",
+          "decode_seconds": 1.4202876999988803
+        },
+        {
+          "stimulus_id": "mixed-01",
+          "language": "mixed",
+          "reference": "کیا آپ نے IELTS test دیا ہے؟",
+          "hypothesis": "اپنی ایلس دست دیا ہے؟",
+          "decode_seconds": 1.3465175000019372
+        },
+        {
+          "stimulus_id": "mixed-02",
+          "language": "mixed",
+          "reference": "یہ 2027 intake کی information ہے۔",
+          "hypothesis": "یہ دو حضر سنٹک کی انفامیشن ہے۔",
+          "decode_seconds": 1.4093418999982532
+        },
+        {
+          "stimulus_id": "mixed-03",
+          "language": "mixed",
+          "reference": "Manchester MSc Artificial Intelligence کے بارے میں کیا جاننا ہے؟",
+          "hypothesis": "منچسٹر اور ایم ایسی آتفشل انتلجنس کے بارے میں کیا جاننا ہے۔",
+          "decode_seconds": 1.5389776000010897
+        },
+        {
+          "stimulus_id": "mixed-04",
+          "language": "mixed",
+          "reference": "Leeds Data Science کا programme name confirm کریں۔",
+          "hypothesis": "لیڈز اتسائنس کا پروگرم نیم کلفارم کریں۔",
+          "decode_seconds": 1.4931271999957971
+        },
+        {
+          "stimulus_id": "mixed-05",
+          "language": "mixed",
+          "reference": "Sheffield Software Engineering کے لیے requirements دیکھتے ہیں۔",
+          "hypothesis": "شفید سفٹ ور اینجنیرن کیلئے رکتویننز دیکھتے ہیں۔",
+          "decode_seconds": 1.5243077000050107
+        },
+        {
+          "stimulus_id": "mixed-06",
+          "language": "mixed",
+          "reference": "کیا آپ کا overall score چھ اعشاریہ پانچ ہے؟",
+          "hypothesis": "کیا آپ کا اوورول سکوچی آشاریہ 5 ہے؟",
+          "decode_seconds": 1.3813152000002447
+        },
+        {
+          "stimulus_id": "mixed-07",
+          "language": "mixed",
+          "reference": "ہر component کا minimum score الگ check کریں۔",
+          "hypothesis": "ہر کمپوننٹ کا منممز کو الگ چیک کریں۔",
+          "decode_seconds": 1.415173200002755
+        },
+        {
+          "stimulus_id": "mixed-08",
+          "language": "mixed",
+          "reference": "آپ کی application کے لیے official source دیکھنا ہوگا۔",
+          "hypothesis": "آپ کی اپکیکشن کیلئے افیشل سوز دیکھنا ہوگا۔",
+          "decode_seconds": 1.5014338999972097
+        },
+        {
+          "stimulus_id": "mixed-09",
+          "language": "mixed",
+          "reference": "اس scholarship کی approval میں verify نہیں کر سکتی۔",
+          "hypothesis": "اس سکالشپ کی اپروول میں بیرفئی نہیں کرسکتی۔",
+          "decode_seconds": 1.4264562000025762
+        }
+      ]
+    },
+    "pretrained": {
+      "directory": "models/asr-small/536b0662742c02347bc0e980a01041f333bce120",
+      "summary": {
+        "ur": {
+          "stimuli": 10,
+          "wer": 0.2625,
+          "cer": 0.07506702412868632
+        },
+        "all": {
+          "stimuli": 30,
+          "wer": 0.2943722943722944,
+          "cer": 0.24576954069298954
+        },
+        "en": {
+          "stimuli": 10,
+          "wer": 0.04225352112676056,
+          "cer": 0.014634146341463415
+        },
+        "mixed": {
+          "stimuli": 10,
+          "wer": 0.55,
+          "cer": 0.5917030567685589
+        }
+      },
+      "rows": [
+        {
+          "stimulus_id": "ur-00",
+          "language": "ur",
+          "reference": "آپ کس یونیورسٹی میں پڑھنا چاہتے ہیں؟",
+          "hypothesis": "آپ کس یونیرسٹی میں پڑنا جاتے ہیں",
+          "decode_seconds": 1.3874615999957314
+        },
+        {
+          "stimulus_id": "ur-01",
+          "language": "ur",
+          "reference": "براہ کرم پروگرام کا نام بتائیں۔",
+          "hypothesis": "براہِ کرم پرگرام کا نام بتائیں",
+          "decode_seconds": 1.3838236999945366
+        },
+        {
+          "stimulus_id": "ur-02",
+          "language": "ur",
+          "reference": "یہ معلومات دو ہزار ستائیس کے داخلے کے لیے ہیں۔",
+          "hypothesis": "یہ معلومات ڈو ہزار ستائیس کے داہلے کے لیے ہیں",
+          "decode_seconds": 1.5118956999940565
+        },
+        {
+          "stimulus_id": "ur-03",
+          "language": "ur",
+          "reference": "مجھے اس سوال کے لیے تصدیق شدہ معلومات نہیں ملیں۔",
+          "hypothesis": "مجھے اس سوال کے لیے تستکشدہ معلومات نہیں ملے۔",
+          "decode_seconds": 1.4990856000003987
+        },
+        {
+          "stimulus_id": "ur-04",
+          "language": "ur",
+          "reference": "آپ سرکاری داخلہ ویب سائٹ دیکھ سکتے ہیں۔",
+          "hypothesis": "آپ سرکاری تاخلہ ریپ سائد دیکھ سکتے ہیں",
+          "decode_seconds": 1.4708862000043155
+        },
+        {
+          "stimulus_id": "ur-05",
+          "language": "ur",
+          "reference": "کیا آپ ریاضی کا مضمون پڑھ رہے ہیں؟",
+          "hypothesis": "کیا آپ ریازی کا مزمہ پڑھ رہے ہیں؟",
+          "decode_seconds": 1.4301725999976043
+        },
+        {
+          "stimulus_id": "ur-06",
+          "language": "ur",
+          "reference": "آپ بیچلرز کرنا چاہتے ہیں یا ماسٹرز؟",
+          "hypothesis": "آپ بیچلرس کرنا چاہتے ہیں یا ماسٹوز؟",
+          "decode_seconds": 1.4326492999971379
+        },
+        {
+          "stimulus_id": "ur-07",
+          "language": "ur",
+          "reference": "براہ کرم اپنا سوال دوبارہ کہیں۔",
+          "hypothesis": "براہِ کرم اپنا سوال دو بارہ کہیں",
+          "decode_seconds": 1.4097645000001648
+        },
+        {
+          "stimulus_id": "ur-08",
+          "language": "ur",
+          "reference": "آپ نے پروگرام تبدیل کیا ہے، میں سمجھ گئی ہوں۔",
+          "hypothesis": "آپ نے پوگرام تبدیل کیا ہے، میں سمجھ گئی ہوں",
+          "decode_seconds": 1.4955786999998963
+        },
+        {
+          "stimulus_id": "ur-09",
+          "language": "ur",
+          "reference": "کیا آپ انگریزی میں جواب سننا چاہتے ہیں؟",
+          "hypothesis": "کیا آپ انگریزی میں جواب سننا چاہتے ہیں؟",
+          "decode_seconds": 1.4439569000023766
+        },
+        {
+          "stimulus_id": "en-00",
+          "language": "en",
+          "reference": "Which university would you like to ask about?",
+          "hypothesis": "Which university would you like to ask about?",
+          "decode_seconds": 1.296301999995194
+        },
+        {
+          "stimulus_id": "en-01",
+          "language": "en",
+          "reference": "Please tell me the programme name.",
+          "hypothesis": "Please tell me the program name.",
+          "decode_seconds": 1.2786265999966417
+        },
+        {
+          "stimulus_id": "en-02",
+          "language": "en",
+          "reference": "This information is for the 2027 intake.",
+          "hypothesis": "This information is for the 2027 intake.",
+          "decode_seconds": 1.3012260999967111
+        },
+        {
+          "stimulus_id": "en-03",
+          "language": "en",
+          "reference": "I cannot verify that detail from this knowledge snapshot.",
+          "hypothesis": "I cannot verify the detail from this knowledge snapshot.",
+          "decode_seconds": 1.3059237000052235
+        },
+        {
+          "stimulus_id": "en-04",
+          "language": "en",
+          "reference": "Please check the official admissions page.",
+          "hypothesis": "Please check the official admissions page.",
+          "decode_seconds": 1.292087599998922
+        },
+        {
+          "stimulus_id": "en-05",
+          "language": "en",
+          "reference": "Are you currently studying mathematics?",
+          "hypothesis": "Are you currently studying mathematics?",
+          "decode_seconds": 1.267524399998365
+        },
+        {
+          "stimulus_id": "en-06",
+          "language": "en",
+          "reference": "Are you applying for a bachelor's or master's degree?",
+          "hypothesis": "Are you applying for a bachelor's or master's degree?",
+          "decode_seconds": 1.3196250999972108
+        },
+        {
+          "stimulus_id": "en-07",
+          "language": "en",
+          "reference": "Could you repeat your question?",
+          "hypothesis": "Could you repeat your question?",
+          "decode_seconds": 1.2632849000001443
+        },
+        {
+          "stimulus_id": "en-08",
+          "language": "en",
+          "reference": "I understand you have changed the programme.",
+          "hypothesis": "I understand you have changed the program.",
+          "decode_seconds": 1.3116310999976122
+        },
+        {
+          "stimulus_id": "en-09",
+          "language": "en",
+          "reference": "Would you prefer an answer in Urdu?",
+          "hypothesis": "Would you prefer an answer in Urdu?",
+          "decode_seconds": 1.2972879000008106
+        },
+        {
+          "stimulus_id": "mixed-00",
+          "language": "mixed",
+          "reference": "آپ Computer Science میں interested ہیں؟",
+          "hypothesis": "آپ کمپیوٹر سائنس میں انکس چد ہیں",
+          "decode_seconds": 1.3737183999983245
+        },
+        {
+          "stimulus_id": "mixed-01",
+          "language": "mixed",
+          "reference": "کیا آپ نے IELTS test دیا ہے؟",
+          "hypothesis": "کیا آپ نے ایلچ دست دیا ہے؟",
+          "decode_seconds": 1.3293569999950705
+        },
+        {
+          "stimulus_id": "mixed-02",
+          "language": "mixed",
+          "reference": "یہ 2027 intake کی information ہے۔",
+          "hypothesis": "یہ دو حضیص ای سندگ کی انفامیشن ہے",
+          "decode_seconds": 1.4335610000052839
+        },
+        {
+          "stimulus_id": "mixed-03",
+          "language": "mixed",
+          "reference": "Manchester MSc Artificial Intelligence کے بارے میں کیا جاننا ہے؟",
+          "hypothesis": "منچسٹرر ارمسی آت افیشل انتلجنس کے بارے میں کیا جاننا ہے؟",
+          "decode_seconds": 1.5278221999978996
+        },
+        {
+          "stimulus_id": "mixed-04",
+          "language": "mixed",
+          "reference": "Leeds Data Science کا programme name confirm کریں۔",
+          "hypothesis": "لیڈز تئیت سائنز کا پروگرم نیم کلفام کریں",
+          "decode_seconds": 1.510246099998767
+        },
+        {
+          "stimulus_id": "mixed-05",
+          "language": "mixed",
+          "reference": "Sheffield Software Engineering کے لیے requirements دیکھتے ہیں۔",
+          "hypothesis": "شفید سفٹور اینجنیرن کے لیے رکھت ویننز دیکھتے ہیں",
+          "decode_seconds": 1.5542303000038373
+        },
+        {
+          "stimulus_id": "mixed-06",
+          "language": "mixed",
+          "reference": "کیا آپ کا overall score چھ اعشاریہ پانچ ہے؟",
+          "hypothesis": "کیا آپ کا اوروال سکوچی اشاریہ 5 ہے؟",
+          "decode_seconds": 1.4254032999961055
+        },
+        {
+          "stimulus_id": "mixed-07",
+          "language": "mixed",
+          "reference": "ہر component کا minimum score الگ check کریں۔",
+          "hypothesis": "ہر کمپوننٹ کا مینیمامس کو علک چیک کریں",
+          "decode_seconds": 1.4676098999989335
+        },
+        {
+          "stimulus_id": "mixed-08",
+          "language": "mixed",
+          "reference": "آپ کی application کے لیے official source دیکھنا ہوگا۔",
+          "hypothesis": "آپ کی اپکیکشن کے لئے افیشل سوز دیکھنا ہوگا",
+          "decode_seconds": 1.5006213000015123
+        },
+        {
+          "stimulus_id": "mixed-09",
+          "language": "mixed",
+          "reference": "اس scholarship کی approval میں verify نہیں کر سکتی۔",
+          "hypothesis": "اس سکوالشپ کی اپروول میں بیرفائی نہیں کر سکتی۔",
+          "decode_seconds": 1.4571891000014148
+        }
+      ]
+    }
+  }
+}
