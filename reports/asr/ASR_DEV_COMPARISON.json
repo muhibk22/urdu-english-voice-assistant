@@ -1,0 +1,233 @@
+{
+  "runs": {
+    "A0": "reports/raw/asr/fleurs-clean-002-a0-dev",
+    "A0-hint": "reports/raw/asr/a0-hint-dev",
+    "A1-run002": "reports/raw/asr/fleurs-clean-002-a1-dev",
+    "A1-run003": "reports/raw/asr/fleurs-clean-003-a1-dev",
+    "A2": "reports/raw/asr/fleurs-a2-001-a1-dev"
+  },
+  "table": {
+    "A0": {
+      "ur|original": {
+        "clips": 267,
+        "wer": 1.1236151603498543,
+        "cer": 0.9172428897719095,
+        "word_edits": 7708,
+        "reference_words": 6860
+      },
+      "all|original": {
+        "clips": 660,
+        "wer": 0.549983481995375,
+        "cer": 0.38506199198411806,
+        "word_edits": 8324,
+        "reference_words": 15135
+      },
+      "en|original": {
+        "clips": 393,
+        "wer": 0.07444108761329306,
+        "cer": 0.0316642426760856,
+        "word_edits": 616,
+        "reference_words": 8275
+      }
+    },
+    "A0-hint": {
+      "ur|original": {
+        "clips": 267,
+        "wer": 0.4001457725947522,
+        "cer": 0.15866211945808956,
+        "word_edits": 2745,
+        "reference_words": 6860
+      },
+      "all|original": {
+        "clips": 660,
+        "wer": 0.22206805417905517,
+        "cer": 0.08234383388895132,
+        "word_edits": 3361,
+        "reference_words": 15135
+      },
+      "en|original": {
+        "clips": 393,
+        "wer": 0.07444108761329306,
+        "cer": 0.0316642426760856,
+        "word_edits": 616,
+        "reference_words": 8275
+      }
+    },
+    "A1-run002": {
+      "ur|original": {
+        "clips": 267,
+        "wer": 0.3206997084548105,
+        "cer": 0.11611025937861769,
+        "word_edits": 2200,
+        "reference_words": 6860
+      },
+      "all|original": {
+        "clips": 660,
+        "wer": 0.18434093161546086,
+        "cer": 0.06487620331872496,
+        "word_edits": 2790,
+        "reference_words": 15135
+      },
+      "en|original": {
+        "clips": 393,
+        "wer": 0.07129909365558912,
+        "cer": 0.030853937253272387,
+        "word_edits": 590,
+        "reference_words": 8275
+      }
+    },
+    "A1-run003": {
+      "ur|original": {
+        "clips": 267,
+        "wer": 0.29606413994169095,
+        "cer": 0.1060354807421545,
+        "word_edits": 2031,
+        "reference_words": 6860
+      },
+      "all|original": {
+        "clips": 660,
+        "wer": 0.1777998017839445,
+        "cer": 0.06321559226379993,
+        "word_edits": 2691,
+        "reference_words": 15135
+      },
+      "en|original": {
+        "clips": 393,
+        "wer": 0.0797583081570997,
+        "cer": 0.03478080199459797,
+        "word_edits": 660,
+        "reference_words": 8275
+      }
+    },
+    "A2": {
+      "ur|original": {
+        "clips": 267,
+        "wer": 0.3295918367346939,
+        "cer": 0.1195519539438691,
+        "word_edits": 2261,
+        "reference_words": 6860
+      },
+      "all|original": {
+        "clips": 660,
+        "wer": 0.1897588371324744,
+        "cer": 0.06694884568802986,
+        "word_edits": 2872,
+        "reference_words": 15135
+      },
+      "en|original": {
+        "clips": 393,
+        "wer": 0.0738368580060423,
+        "cer": 0.03201745273218367,
+        "word_edits": 611,
+        "reference_words": 8275
+      }
+    }
+  },
+  "note": "Normalized corpus WER/CER. Bootstrap resamples clean parents (with their noisy variants) at utterance level; FLEURS has no speaker IDs, so intervals are optimistic.",
+  "bootstrap_vs_A0": {
+    "A0-hint": {
+      "en|original": {
+        "delta_wer_pp": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "resampling_units": 393
+      },
+      "all|original": {
+        "delta_wer_pp": -32.79154278163198,
+        "ci95": [
+          -39.483296805472534,
+          -26.56383327863472
+        ],
+        "resampling_units": 660
+      },
+      "ur|original": {
+        "delta_wer_pp": -72.34693877551021,
+        "ci95": [
+          -85.36032847232055,
+          -60.82287097262139
+        ],
+        "resampling_units": 267
+      }
+    },
+    "A1-run002": {
+      "en|original": {
+        "delta_wer_pp": -0.31419939577039274,
+        "ci95": [
+          -0.7334963325183375,
+          0.12260912211868563
+        ],
+        "resampling_units": 393
+      },
+      "all|original": {
+        "delta_wer_pp": -36.56425503799141,
+        "ci95": [
+          -43.414795244385736,
+          -30.272039271834732
+        ],
+        "resampling_units": 660
+      },
+      "ur|original": {
+        "delta_wer_pp": -80.29154518950438,
+        "ci95": [
+          -93.14178457984407,
+          -68.73920552677029
+        ],
+        "resampling_units": 267
+      }
+    },
+    "A1-run003": {
+      "en|original": {
+        "delta_wer_pp": 0.5317220543806647,
+        "ci95": [
+          0.03600576092174748,
+          1.0363326018044379
+        ],
+        "resampling_units": 393
+      },
+      "all|original": {
+        "delta_wer_pp": -37.21836802114304,
+        "ci95": [
+          -44.062684414136776,
+          -30.842222367646098
+        ],
+        "resampling_units": 660
+      },
+      "ur|original": {
+        "delta_wer_pp": -82.75510204081633,
+        "ci95": [
+          -95.56288412531855,
+          -71.05635797224582
+        ],
+        "resampling_units": 267
+      }
+    },
+    "A2": {
+      "en|original": {
+        "delta_wer_pp": -0.06042296072507553,
+        "ci95": [
+          -0.47921408889421346,
+          0.3560466543891958
+        ],
+        "resampling_units": 393
+      },
+      "all|original": {
+        "delta_wer_pp": -36.022464486290055,
+        "ci95": [
+          -42.890793692337894,
+          -29.617897446050286
+        ],
+        "resampling_units": 660
+      },
+      "ur|original": {
+        "delta_wer_pp": -79.40233236151603,
+        "ci95": [
+          -92.30315541138307,
+          -67.86125503742085
+        ],
+        "resampling_units": 267
+      }
+    }
+  }
+}

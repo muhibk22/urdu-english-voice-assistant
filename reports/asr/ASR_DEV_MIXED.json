@@ -1,0 +1,131 @@
+{
+  "runs": {
+    "A0": "reports/raw/asr/mixed-dev-a0",
+    "A1-run002": "reports/raw/asr/mixed-dev-a1-run002",
+    "A1-run003": "reports/raw/asr/mixed-dev-a1-run003",
+    "A2": "reports/raw/asr/mixed-dev-a2"
+  },
+  "table": {
+    "A0": {
+      "mixed|codeswitch_concat": {
+        "clips": 267,
+        "wer": 1.0207336523125996,
+        "cer": 0.8569218515455075,
+        "word_edits": 12800,
+        "reference_words": 12540
+      },
+      "all|codeswitch_concat": {
+        "clips": 267,
+        "wer": 1.0207336523125996,
+        "cer": 0.8569218515455075,
+        "word_edits": 12800,
+        "reference_words": 12540
+      }
+    },
+    "A1-run002": {
+      "mixed|codeswitch_concat": {
+        "clips": 267,
+        "wer": 0.7465709728867623,
+        "cer": 0.6025794197837209,
+        "word_edits": 9362,
+        "reference_words": 12540
+      },
+      "all|codeswitch_concat": {
+        "clips": 267,
+        "wer": 0.7465709728867623,
+        "cer": 0.6025794197837209,
+        "word_edits": 9362,
+        "reference_words": 12540
+      }
+    },
+    "A1-run003": {
+      "mixed|codeswitch_concat": {
+        "clips": 267,
+        "wer": 0.6474481658692185,
+        "cer": 0.5536102686640321,
+        "word_edits": 8119,
+        "reference_words": 12540
+      },
+      "all|codeswitch_concat": {
+        "clips": 267,
+        "wer": 0.6474481658692185,
+        "cer": 0.5536102686640321,
+        "word_edits": 8119,
+        "reference_words": 12540
+      }
+    },
+    "A2": {
+      "mixed|codeswitch_concat": {
+        "clips": 267,
+        "wer": 0.762200956937799,
+        "cer": 0.6040345556474589,
+        "word_edits": 9558,
+        "reference_words": 12540
+      },
+      "all|codeswitch_concat": {
+        "clips": 267,
+        "wer": 0.762200956937799,
+        "cer": 0.6040345556474589,
+        "word_edits": 9558,
+        "reference_words": 12540
+      }
+    }
+  },
+  "note": "Normalized corpus WER/CER. Bootstrap resamples clean parents (with their noisy variants) at utterance level; FLEURS has no speaker IDs, so intervals are optimistic.",
+  "bootstrap_vs_A0": {
+    "A1-run002": {
+      "mixed|codeswitch_concat": {
+        "delta_wer_pp": -27.416267942583733,
+        "ci95": [
+          -38.51428571428571,
+          -15.96506412778346
+        ],
+        "resampling_units": 267
+      },
+      "all|codeswitch_concat": {
+        "delta_wer_pp": -27.416267942583733,
+        "ci95": [
+          -38.88264568951678,
+          -16.331738437001594
+        ],
+        "resampling_units": 267
+      }
+    },
+    "A1-run003": {
+      "mixed|codeswitch_concat": {
+        "delta_wer_pp": -37.32854864433812,
+        "ci95": [
+          -47.336279630373646,
+          -27.697352635367512
+        ],
+        "resampling_units": 267
+      },
+      "all|codeswitch_concat": {
+        "delta_wer_pp": -37.32854864433812,
+        "ci95": [
+          -48.237711395606134,
+          -27.150847178812306
+        ],
+        "resampling_units": 267
+      }
+    },
+    "A2": {
+      "mixed|codeswitch_concat": {
+        "delta_wer_pp": -25.853269537480063,
+        "ci95": [
+          -36.84126604480587,
+          -13.257124712233072
+        ],
+        "resampling_units": 267
+      },
+      "all|codeswitch_concat": {
+        "delta_wer_pp": -25.853269537480063,
+        "ci95": [
+          -38.26765188834155,
+          -14.088724292805926
+        ],
+        "resampling_units": 267
+      }
+    }
+  }
+}

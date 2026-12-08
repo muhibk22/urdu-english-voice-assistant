@@ -1,0 +1,83 @@
+{
+  "runs": {
+    "A1-run002": "reports/raw/asr/fleurs-clean-002-a1-dev",
+    "A2": "reports/raw/asr/fleurs-a2-001-a1-dev"
+  },
+  "table": {
+    "A1-run002": {
+      "ur|original": {
+        "clips": 267,
+        "wer": 0.3206997084548105,
+        "cer": 0.11611025937861769,
+        "word_edits": 2200,
+        "reference_words": 6860
+      },
+      "all|original": {
+        "clips": 660,
+        "wer": 0.18434093161546086,
+        "cer": 0.06487620331872496,
+        "word_edits": 2790,
+        "reference_words": 15135
+      },
+      "en|original": {
+        "clips": 393,
+        "wer": 0.07129909365558912,
+        "cer": 0.030853937253272387,
+        "word_edits": 590,
+        "reference_words": 8275
+      }
+    },
+    "A2": {
+      "ur|original": {
+        "clips": 267,
+        "wer": 0.3295918367346939,
+        "cer": 0.1195519539438691,
+        "word_edits": 2261,
+        "reference_words": 6860
+      },
+      "all|original": {
+        "clips": 660,
+        "wer": 0.1897588371324744,
+        "cer": 0.06694884568802986,
+        "word_edits": 2872,
+        "reference_words": 15135
+      },
+      "en|original": {
+        "clips": 393,
+        "wer": 0.0738368580060423,
+        "cer": 0.03201745273218367,
+        "word_edits": 611,
+        "reference_words": 8275
+      }
+    }
+  },
+  "note": "Normalized corpus WER/CER. Bootstrap resamples clean parents (with their noisy variants) at utterance level; FLEURS has no speaker IDs, so intervals are optimistic.",
+  "bootstrap_vs_A1-run002": {
+    "A2": {
+      "en|original": {
+        "delta_wer_pp": 0.2537764350453172,
+        "ci95": [
+          -0.07139457401237506,
+          0.5908419497784343
+        ],
+        "resampling_units": 393
+      },
+      "all|original": {
+        "delta_wer_pp": 0.5417905517013545,
+        "ci95": [
+          0.1693039005014,
+          0.9106174115215706
+        ],
+        "resampling_units": 660
+      },
+      "ur|original": {
+        "delta_wer_pp": 0.8892128279883382,
+        "ci95": [
+          0.17006802721088435,
+          1.6022761305780173
+        ],
+        "resampling_units": 267
+      }
+    }
+  }
+}

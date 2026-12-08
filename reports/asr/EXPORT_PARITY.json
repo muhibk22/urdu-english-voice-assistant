@@ -1,0 +1,49 @@
+{
+  "runs": {
+    "transformers_bf16": "reports/raw/asr/parity-hf-dev-100",
+    "ct2_int8_cpu": "reports/raw/asr/parity-ct2-dev-100"
+  },
+  "table": {
+    "transformers_bf16": {
+      "ur|original": {
+        "clips": 100,
+        "wer": 0.2995921394141639,
+        "cer": 0.10824659727782225,
+        "word_edits": 808,
+        "reference_words": 2697
+      },
+      "all|original": {
+        "clips": 100,
+        "wer": 0.2995921394141639,
+        "cer": 0.10824659727782225,
+        "word_edits": 808,
+        "reference_words": 2697
+      }
+    },
+    "ct2_int8_cpu": {
+      "ur|original": {
+        "clips": 100,
+        "wer": 0.3092324805339266,
+        "cer": 0.11080864691753403,
+        "word_edits": 834,
+        "reference_words": 2697
+      },
+      "all|original": {
+        "clips": 100,
+        "wer": 0.3092324805339266,
+        "cer": 0.11080864691753403,
+        "word_edits": 834,
+        "reference_words": 2697
+      }
+    }
+  },
+  "note": "Normalized corpus WER/CER. Bootstrap resamples clean parents (with their noisy variants) at utterance level; FLEURS has no speaker IDs, so intervals are optimistic.",
+  "parity": {
+    "clips": 100,
+    "wer_a": 0.2995921394141639,
+    "wer_b": 0.3092324805339266,
+    "wer_difference_pp": 0.9640341119762696,
+    "identical_normalized_hypotheses": 23,
+    "identical_rate": 0.23
+  }
+}

@@ -1,0 +1,58 @@
+{
+  "frozen_utc": "2026-12-08T00:40:54.114753+00:00",
+  "normalization": "nfc-ascii-lower-punctuation-space-yeh-kaf-digits-v1",
+  "decoding": {
+    "backend": "transformers",
+    "greedy": true,
+    "num_beams": 1,
+    "max_length": 448,
+    "task": "transcribe"
+  },
+  "models": {
+    "A0": {
+      "directory": "models/training/openai--whisper-small/973afd24965f72e36ca33b3055d56a652f456b4d",
+      "weights_sha256": "1d7734884874f1a1513ed9aa760a4f8e97aaa02fd6d93a3a85d27b2ae9ca596b",
+      "language_policies": [
+        "auto",
+        "hint"
+      ]
+    },
+    "A1-run002": {
+      "directory": "checkpoints/fleurs-a1-clean-run-002/selected",
+      "weights_sha256": "46a4c3826c18fa3494d215d25c9eab28d05b9af9497fc1e7aa3ff7383663f33b",
+      "language_policies": [
+        "auto"
+      ]
+    },
+    "A1-run003": {
+      "directory": "checkpoints/fleurs-a1-clean-run-003/selected",
+      "weights_sha256": "97493dbf6df712453e0b953674851ae571232bd179c488aa0bc842016f46303b",
+      "language_policies": [
+        "auto"
+      ]
+    },
+    "A2-run001": {
+      "directory": "checkpoints/fleurs-a2-augmented-run-001/selected",
+      "weights_sha256": "6a28aaf65d99fd3140322bfc2d07176a56941d9b4d2570433f45c68c1f3188e3",
+      "language_policies": [
+        "auto"
+      ]
+    }
+  },
+  "test_manifests": {
+    "clean": {
+      "path": "data/public/fleurs/pcm16-v1/manifest.jsonl",
+      "sha256": "ffa0a85fa8378b747bb0ca487d1ec35358dbae96eca7126055bfc493cca302d2"
+    },
+    "noisy": {
+      "path": "data/noisy-test-001/manifest.jsonl",
+      "sha256": "ac45f3928bfae66fe68e248ca1b0a1f676dfc14ad7d67b1d287f4fbc5dcf98e9"
+    },
+    "mixed": {
+      "path": "data/derived/codeswitch-test/manifest.jsonl",
+      "sha256": "a206ed67cd10b6a29afb95f2ff978c8cdfad8234151fc8229b3869090f61402b"
+    }
+  },
+  "selection": "Deployment chosen on dev by configs/selection_rule.json (reports/DEPLOYMENT_SELECTION.json). All listed models are reported on test; none is re-selected on test.",
+  "rule": "No model, checkpoint, decoding setting or normalization may change after this record. Test results are reported as obtained."
+}

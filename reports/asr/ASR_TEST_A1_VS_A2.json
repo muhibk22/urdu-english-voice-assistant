@@ -1,0 +1,281 @@
+{
+  "runs": {
+    "A1-run002": "reports/raw/asr/test-noisy-a1-run002",
+    "A2": "reports/raw/asr/test-noisy-a2"
+  },
+  "table": {
+    "A1-run002": {
+      "ur|original": {
+        "clips": 299,
+        "wer": 0.33250591016548464,
+        "cer": 0.1204012513250084,
+        "word_edits": 2813,
+        "reference_words": 8460
+      },
+      "all|original": {
+        "clips": 946,
+        "wer": 0.16576216732514218,
+        "cer": 0.05847943674381797,
+        "word_edits": 3818,
+        "reference_words": 23033
+      },
+      "ur|noise_20db": {
+        "clips": 299,
+        "wer": 0.3312056737588652,
+        "cer": 0.12109930453217509,
+        "word_edits": 2802,
+        "reference_words": 8460
+      },
+      "all|noise_20db": {
+        "clips": 946,
+        "wer": 0.16671731862979203,
+        "cer": 0.05977662291042889,
+        "word_edits": 3840,
+        "reference_words": 23033
+      },
+      "ur|noise_10db": {
+        "clips": 299,
+        "wer": 0.34113475177304964,
+        "cer": 0.12585640786990357,
+        "word_edits": 2886,
+        "reference_words": 8460
+      },
+      "all|noise_10db": {
+        "clips": 946,
+        "wer": 0.1737072895410932,
+        "cer": 0.06327657803920929,
+        "word_edits": 4001,
+        "reference_words": 23033
+      },
+      "ur|noise_5db": {
+        "clips": 299,
+        "wer": 0.3573286052009456,
+        "cer": 0.13562915277023707,
+        "word_edits": 3023,
+        "reference_words": 8460
+      },
+      "all|noise_5db": {
+        "clips": 946,
+        "wer": 0.18951070203620893,
+        "cer": 0.07269953415515652,
+        "word_edits": 4365,
+        "reference_words": 23033
+      },
+      "en|original": {
+        "clips": 647,
+        "wer": 0.06896315103273176,
+        "cer": 0.02993062674327127,
+        "word_edits": 1005,
+        "reference_words": 14573
+      },
+      "en|noise_20db": {
+        "clips": 647,
+        "wer": 0.0712276127084334,
+        "cer": 0.031504040813407394,
+        "word_edits": 1038,
+        "reference_words": 14573
+      },
+      "en|noise_10db": {
+        "clips": 647,
+        "wer": 0.0765113566184039,
+        "cer": 0.03442439268600853,
+        "word_edits": 1115,
+        "reference_words": 14573
+      },
+      "en|noise_5db": {
+        "clips": 647,
+        "wer": 0.09208810814520002,
+        "cer": 0.04368608005340072,
+        "word_edits": 1342,
+        "reference_words": 14573
+      }
+    },
+    "A2": {
+      "ur|original": {
+        "clips": 299,
+        "wer": 0.3392434988179669,
+        "cer": 0.12438273998810724,
+        "word_edits": 2870,
+        "reference_words": 8460
+      },
+      "all|original": {
+        "clips": 946,
+        "wer": 0.16788954977640777,
+        "cer": 0.06010295905297251,
+        "word_edits": 3867,
+        "reference_words": 23033
+      },
+      "ur|noise_20db": {
+        "clips": 299,
+        "wer": 0.33912529550827425,
+        "cer": 0.12484810879288503,
+        "word_edits": 2869,
+        "reference_words": 8460
+      },
+      "all|noise_20db": {
+        "clips": 946,
+        "wer": 0.16767246993444188,
+        "cer": 0.059988741403082246,
+        "word_edits": 3862,
+        "reference_words": 23033
+      },
+      "ur|noise_10db": {
+        "clips": 299,
+        "wer": 0.3442080378250591,
+        "cer": 0.1275627601540888,
+        "word_edits": 2912,
+        "reference_words": 8460
+      },
+      "all|noise_10db": {
+        "clips": 946,
+        "wer": 0.17188381886857987,
+        "cer": 0.061824382204890144,
+        "word_edits": 3959,
+        "reference_words": 23033
+      },
+      "ur|noise_5db": {
+        "clips": 299,
+        "wer": 0.3620567375886525,
+        "cer": 0.13883502675870626,
+        "word_edits": 3063,
+        "reference_words": 8460
+      },
+      "all|noise_5db": {
+        "clips": 946,
+        "wer": 0.20770199279294924,
+        "cer": 0.08009104778376967,
+        "word_edits": 4784,
+        "reference_words": 23033
+      },
+      "en|original": {
+        "clips": 647,
+        "wer": 0.06841419062650106,
+        "cer": 0.03046701790354495,
+        "word_edits": 997,
+        "reference_words": 14573
+      },
+      "en|noise_20db": {
+        "clips": 647,
+        "wer": 0.06813971042338571,
+        "cer": 0.030085584189572554,
+        "word_edits": 993,
+        "reference_words": 14573
+      },
+      "en|noise_10db": {
+        "clips": 647,
+        "wer": 0.07184519316544294,
+        "cer": 0.031515960616969034,
+        "word_edits": 1047,
+        "reference_words": 14573
+      },
+      "en|noise_5db": {
+        "clips": 647,
+        "wer": 0.11809510739037947,
+        "cer": 0.05300736643860109,
+        "word_edits": 1721,
+        "reference_words": 14573
+      }
+    }
+  },
+  "note": "Normalized corpus WER/CER. Bootstrap resamples clean parents (with their noisy variants) at utterance level; FLEURS has no speaker IDs, so intervals are optimistic.",
+  "bootstrap_vs_A1-run002": {
+    "A2": {
+      "en|original": {
+        "delta_wer_pp": -0.05489604062307006,
+        "ci95": [
+          -0.4070280170951767,
+          0.3767745408060284
+        ],
+        "resampling_units": 647
+      },
+      "all|original": {
+        "delta_wer_pp": 0.21273824512655753,
+        "ci95": [
+          -0.12211077191452246,
+          0.575576650487522
+        ],
+        "resampling_units": 946
+      },
+      "en|noise_10db": {
+        "delta_wer_pp": -0.4666163452960955,
+        "ci95": [
+          -0.8863763260748185,
+          -0.05557099194220617
+        ],
+        "resampling_units": 647
+      },
+      "all|noise_10db": {
+        "delta_wer_pp": -0.18234706725133504,
+        "ci95": [
+          -0.5460721503203336,
+          0.14517619110465885
+        ],
+        "resampling_units": 946
+      },
+      "en|noise_20db": {
+        "delta_wer_pp": -0.3087902285047691,
+        "ci95": [
+          -0.8078994614003591,
+          0.20085884471533452
+        ],
+        "resampling_units": 647
+      },
+      "all|noise_20db": {
+        "delta_wer_pp": 0.09551513046498503,
+        "ci95": [
+          -0.29663080533049985,
+          0.4847161572052402
+        ],
+        "resampling_units": 946
+      },
+      "en|noise_5db": {
+        "delta_wer_pp": 2.600699924517944,
+        "ci95": [
+          -0.5134966345153008,
+          8.517027229918789
+        ],
+        "resampling_units": 647
+      },
+      "all|noise_5db": {
+        "delta_wer_pp": 1.8191290756740328,
+        "ci95": [
+          -0.27207302088818675,
+          5.634233761692456
+        ],
+        "resampling_units": 946
+      },
+      "ur|original": {
+        "delta_wer_pp": 0.6737588652482269,
+        "ci95": [
+          0.022363860002236387,
+          1.3148542999289268
+        ],
+        "resampling_units": 299
+      },
+      "ur|noise_10db": {
+        "delta_wer_pp": 0.3073286052009456,
+        "ci95": [
+          -0.3151133195976245,
+          0.9320750320400792
+        ],
+        "resampling_units": 299
+      },
+      "ur|noise_20db": {
+        "delta_wer_pp": 0.7919621749408984,
+        "ci95": [
+          0.14223065070522697,
+          1.4559117059997653
+        ],
+        "resampling_units": 299
+      },
+      "ur|noise_5db": {
+        "delta_wer_pp": 0.4728132387706856,
+        "ci95": [
+          -0.2743797873556648,
+          1.2075836251660428
+        ],
+        "resampling_units": 299
+      }
+    }
+  }
+}

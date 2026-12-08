@@ -1,0 +1,33 @@
+{
+  "rule": "Deploy the candidate with the lowest pooled normalized development WER (660 FLEURS dev clips, standalone Transformers scoring, automatic language). Ties go to the earlier candidate. The A1 vs A2 augmentation comparison uses run 002 as the matched-budget clean control regardless of which checkpoint is deployed.",
+  "candidates": [
+    {
+      "name": "A1-run002",
+      "checkpoint": "checkpoints/fleurs-a1-clean-run-002/selected",
+      "dev_wer": 0.18434093161546086,
+      "dev_wer_ur": 0.3206997084548105,
+      "dev_wer_en": 0.07129909365558912,
+      "weights_sha256": "46a4c3826c18fa3494d215d25c9eab28d05b9af9497fc1e7aa3ff7383663f33b"
+    },
+    {
+      "name": "A1-run003",
+      "checkpoint": "checkpoints/fleurs-a1-clean-run-003/selected",
+      "dev_wer": 0.1777998017839445,
+      "dev_wer_ur": 0.29606413994169095,
+      "dev_wer_en": 0.0797583081570997,
+      "weights_sha256": "97493dbf6df712453e0b953674851ae571232bd179c488aa0bc842016f46303b"
+    },
+    {
+      "name": "A2-run001",
+      "checkpoint": "checkpoints/fleurs-a2-augmented-run-001/selected",
+      "dev_wer": 0.1897588371324744,
+      "dev_wer_ur": 0.3295918367346939,
+      "dev_wer_en": 0.0738368580060423,
+      "weights_sha256": "6a28aaf65d99fd3140322bfc2d07176a56941d9b4d2570433f45c68c1f3188e3"
+    }
+  ],
+  "selected": "A1-run003",
+  "checkpoint": "checkpoints/fleurs-a1-clean-run-003/selected",
+  "weights_sha256": "97493dbf6df712453e0b953674851ae571232bd179c488aa0bc842016f46303b",
+  "test_results_used": false
+}
