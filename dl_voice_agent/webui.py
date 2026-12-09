@@ -1,0 +1,208 @@
+"""Minimal local web UI for text and push-to-talk voice turns.
+
+Each turn runs: browser microphone WAV -> Whisper ASR -> retrieval -> configured LLM -> TTS.
+Everything is configured from .env, exactly as for the CLI and the voice console.
+
+Run: python -m dl_voice_agent.webui   then open http://127.0.0.1:8765
+"""
+import argparse
+import asyncio
+import base64
+import io
+import logging
+import os
+import threading
+import time
+import wave
+from pathlib import Path
+
+from aiohttp import web
+
+from common.paths import project_path
+from .config import Settings, default_asr_model
+from .dialogue import Dialogue, spoken_text
+from .providers import TextProvider
+from .retrieval import Retriever
+
+PAGE = Path(__file__).with_name("webui.html")
+MODES = {"rag", "norag", "retrieve"}
+logger = logging.getLogger(__name__)
+
+
+def _short(exc):
+    return f"{type(exc).__name__}: {str(exc)[:400]}"
+
+
+class Engine:
+    """Loads retrieval, ASR and TTS in the background and runs one turn at a time."""
+
+    def __init__(self):
+        self.settings = Settings.environment()
+        self.asr_name = os.getenv("DL_WHISPER_MODEL") or default_asr_model()
+        self.tts_provider = os.getenv("DL_TTS_PROVIDER", "piper").strip().lower()
+        language = os.getenv("DL_WHISPER_LANGUAGE", "auto").strip()
+        self.asr_language = None if language in {"", "auto"} else language
+        self.turn_lock = threading.Lock()
+        self.parts, self.errors, self.events = {}, {}, {}
+        self.dialogue = None
+        self.llm_error = None
+        try:
+            provider = TextProvider(self.settings.provider, self.settings.model)
+        except Exception as exc:
+            provider, self.llm_error = None, _short(exc)
+        self.provider = provider
+        for name, loader in (("retrieval", self._load_retriever), ("asr", self._load_asr), ("tts", self._load_tts)):
+            self.events[name] = threading.Event()
+            threading.Thread(target=self._load, args=(name, loader), daemon=True).start()
+
+    def _load(self, name, loader):
+        try:
+            self.parts[name] = loader()
+        except Exception as exc:
+            logger.exception("Could not load %s", name)
+            self.errors[name] = _short(exc)
+        finally:
+            self.events[name].set()
+
+    def _load_retriever(self):
+        return Retriever(project_path(self.settings.corpus), project_path(self.settings.index))
+
+    def _load_asr(self):
+        from .speech import WhisperSTT
+        return WhisperSTT(model=str(project_path(self.asr_name)), device=os.getenv("DL_WHISPER_DEVICE", "cpu"),
+                          compute_type=os.getenv("DL_WHISPER_COMPUTE_TYPE", "int8"), language=self.asr_language)
+
+    def _load_tts(self):
+        from .speech import ElevenLabsTTS, PiperTTS
+        if self.tts_provider == "elevenlabs":
+            return ElevenLabsTTS(api_key=os.getenv("ELEVEN_API_KEY", ""), voice_id=os.getenv("DL_ELEVENLABS_VOICE_ID", ""),
+                                 model=os.getenv("DL_ELEVENLABS_MODEL", "eleven_v3"),
+                                 sample_rate=int(os.getenv("DL_ELEVENLABS_SAMPLE_RATE", "22050")))
+        if self.tts_provider == "piper":
+            return PiperTTS(project_path(os.getenv("DL_PIPER_VOICE", "models/ur_PK-aegis_female-medium.onnx")),
+                            project_path(os.getenv("DL_PIPER_ENGLISH_VOICE", "models/en_US-lessac-medium.onnx")))
+        raise ValueError("DL_TTS_PROVIDER must be piper or elevenlabs")
+
+    def require(self, name):
+        self.events[name].wait()
+        if name in self.errors:
+            raise RuntimeError(f"{name} unavailable ({self.errors[name]})")
+        return self.parts[name]
+
+    def status(self):
+        def state(name):
+            if not self.events[name].is_set():
+                return "loading"
+            return "error" if name in self.errors else "ready"
+        s = self.settings
+        tts = f"elevenlabs:{os.getenv('DL_ELEVENLABS_MODEL', 'eleven_v3')}" if self.tts_provider == "elevenlabs" else self.tts_provider
+        return dict(llm=f"{s.provider}:{s.model}", llm_error=self.llm_error, asr=self.asr_name,
+                    asr_device=os.getenv("DL_WHISPER_DEVICE", "cpu"), asr_language=self.asr_language or "auto", tts=tts,
+                    rag_default=s.rag, top_k=s.top_k, threshold=s.threshold, history_turns=s.history_turns,
+                    components={n: state(n) for n in self.events}, errors=self.errors)
+
+    def reset(self):
+        with self.turn_lock:
+            if self.dialogue:
+                self.dialogue.reset()
+
+    def _dialogue(self):
+        if self.provider is None:
+            raise RuntimeError(f"LLM not configured ({self.llm_error})")
+        if self.dialogue is None:
+            s = self.settings
+            self.dialogue = Dialogue(self.provider, self.require("retrieval"), s.rag, s.threshold, s.history_turns, s.top_k)
+        return self.dialogue
+
+    def turn(self, text=None, wav=None, mode="rag", speak=True):
+        result = dict(mode=mode)
+        with self.turn_lock:
+            try:
+                if wav is not None:
+                    started = time.perf_counter()
+                    text, language, _ = self.require("asr")._transcribe(wav, self.asr_language)
+                    result.update(transcript=text, asr_language=language, asr_ms=(time.perf_counter()-started)*1000)
+                    if not any(ch.isalpha() for ch in text):  # silence often decodes to "." or nothing
+                        result["error"] = "No speech recognised. Try again, closer to the microphone."
+                        return result
+                if mode == "retrieve":
+                    started = time.perf_counter()
+                    s = self.settings
+                    result["passages"] = self.require("retrieval").search(text, k=s.top_k, threshold=s.threshold)
+                    result["retrieval_ms"] = (time.perf_counter()-started)*1000
+                    return result
+                dialogue = self._dialogue()
+                dialogue.rag = mode == "rag"
+                result.update(dialogue.answer(text))
+            except Exception as exc:
+                logger.exception("Turn failed")
+                result["error"] = _short(exc)
+                return result
+        if speak:
+            try:
+                started = time.perf_counter()
+                tts = self.require("tts")
+                pcm = tts._render(spoken_text(result["text"]))
+                result["tts_ms"] = (time.perf_counter()-started)*1000
+                result["audio"] = base64.b64encode(_wav(pcm, tts.sample_rate)).decode()
+            except Exception as exc:
+                logger.exception("TTS failed")
+                result["tts_error"] = _short(exc)
+        return result
+
+
+def _wav(pcm, rate):
+    buffer = io.BytesIO()
+    with wave.open(buffer, "wb") as out:
+        out.setnchannels(1)
+        out.setsampwidth(2)
+        out.setframerate(rate)
+        out.writeframes(pcm)
+    return buffer.getvalue()
+
+
+def make_app(engine):
+    async def page(_):
+        return web.FileResponse(PAGE)
+
+    async def status(_):
+        return web.json_response(engine.status())
+
+    async def reset(_):
+        await asyncio.to_thread(engine.reset)
+        return web.json_response({"ok": True})
+
+    async def turn(request):
+        mode = request.query.get("mode", "rag")
+        if mode not in MODES:
+            raise web.HTTPBadRequest(text="mode must be rag, norag or retrieve")
+        speak = request.query.get("speak", "1") == "1"
+        if request.content_type == "audio/wav":
+            wav = await request.read()
+            result = await asyncio.to_thread(engine.turn, wav=wav, mode=mode, speak=speak)
+        else:
+            text = ((await request.json()).get("text") or "").strip()
+            if not text:
+                raise web.HTTPBadRequest(text="Empty question")
+            result = await asyncio.to_thread(engine.turn, text=text, mode=mode, speak=speak)
+        return web.json_response(result, dumps=lambda o: __import__("json").dumps(o, ensure_ascii=False))
+
+    app = web.Application(client_max_size=50*1024*1024)
+    app.add_routes([web.get("/", page), web.get("/api/status", status),
+                    web.post("/api/reset", reset), web.post("/api/turn", turn)])
+    return app
+
+
+def main():
+    parser = argparse.ArgumentParser(description="Local web UI for the education voice assistant")
+    parser.add_argument("--port", type=int, default=8765)
+    args = parser.parse_args()
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
+    engine = Engine()
+    print(f"Open http://127.0.0.1:{args.port}  (Ctrl+C to stop)")
+    # Loopback only: the microphone needs a secure context, and the UI has no authentication.
+    web.run_app(make_app(engine), host="127.0.0.1", port=args.port, print=None)
+
+
+if __name__ == "__main__":
+    main()
