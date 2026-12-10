@@ -1,0 +1,32 @@
+{
+  "date": "2026-12-10",
+  "python": "3.11.9",
+  "executable": ".venv/Scripts/python.exe",
+  "platform": "Windows-10-10.0.26300-SP0",
+  "packages": {
+    "faster-whisper": "1.2.1",
+    "ctranslate2": "4.9.1",
+    "jiwer": "4.0.0",
+    "livekit-agents": "1.8.11",
+    "piper-tts": "1.8.0",
+    "sounddevice": "0.5.6"
+  },
+  "dependency_check": "No broken requirements found.",
+  "dependency_check_passed": true,
+  "cpu_compute_types": [
+    "float32",
+    "int8",
+    "int8_float32"
+  ],
+  "cuda_device_count": 1,
+  "cuda_inference_verified": false,
+  "silero_load_passed": true,
+  "piper_load_passed": true,
+  "piper_sample_rate": 22050,
+  "audio_device_count": 19,
+  "microphone_recorded": false,
+  "training_environment_ready": true,
+  "english_piper_available": true,
+  "neural_retrieval_index_available": true,
+  "notes": "Device listing only; no recording."
+}
