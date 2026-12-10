@@ -40,3 +40,12 @@ class Settings:
                    top_k=int(os.getenv("DL_RETRIEVAL_TOP_K", "3")),
                    threshold=float(os.getenv("DL_RETRIEVAL_THRESHOLD", "0.75")),
                    history_turns=int(os.getenv("DL_HISTORY_TURNS", "6")))
+
+
+def vad_options():
+    """Silero endpointing parameters, shared by the voice console and the web call."""
+    return dict(min_speech_duration=float(os.getenv("DL_VAD_MIN_SPEECH_S", "0.05")),
+                min_silence_duration=float(os.getenv("DL_VAD_MIN_SILENCE_S", "0.55")),
+                prefix_padding_duration=float(os.getenv("DL_VAD_PREFIX_PADDING_S", "0.5")),
+                max_buffered_speech=float(os.getenv("DL_VAD_MAX_SPEECH_S", "30")),
+                activation_threshold=float(os.getenv("DL_VAD_ACTIVATION", "0.5")))

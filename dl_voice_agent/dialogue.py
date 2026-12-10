@@ -26,6 +26,9 @@ NO_RAG_RULES = """NO-EVIDENCE MODE. No retrieved passages are supplied in this c
 Answer from your own knowledge, applying the same uncertainty rule."""
 
 
+# Opening line of a voice session.
+GREETING = "السلام علیکم! آپ کس یونیورسٹی یا پروگرام کے بارے میں جاننا چاہتے ہیں؟"
+
 URDU_SCRIPT = re.compile(r"[\u0600-\u06ff\u0750-\u077f\u08a0-\u08ff]")
 # One or more chunk IDs in square brackets, e.g. [man-cs-ib] or [man-cs-english, she-cs-english].
 CITATION = re.compile(r"\[\s*([A-Za-z0-9_-]+(?:\s*,\s*[A-Za-z0-9_-]+)*)\s*\]")
@@ -73,6 +76,46 @@ def spoken_text(text):
     return re.sub(r"\s+", " ", CITATION.sub("", re.sub(r"https?://\S+", "", text))).strip()
 
 
+class SpeechChunker:
+    """Cut streamed reply text into pieces that can be spoken while the rest is still generated.
+
+    A piece ends at a sentence end (Latin or Urdu full stop or question mark, plus any citation
+    right after it) that is followed by whitespace, or at a line break. The first piece may also
+    end at a clause comma once it is long enough, so speech starts sooner. Pieces never end inside
+    a citation bracket, and are returned already cleaned for speech.
+    """
+
+    SENTENCE = re.compile(r"[.!?\u06d4\u061f](?:\s*\[[^\]\n]*\])*(?=\s)|\n")
+    CLAUSE = re.compile(r"[,;:\u060c](?=\s)")
+
+    def __init__(self, first_clause_chars=12):
+        self.buffer, self.first_clause_chars, self.started = "", first_clause_chars, False
+
+    def push(self, text):
+        self.buffer += text
+        pieces = []
+        while (cut := self._cut()) is not None:
+            piece, self.buffer = spoken_text(self.buffer[:cut]), self.buffer[cut:]
+            if piece:
+                pieces.append(piece)
+                self.started = True
+        return pieces
+
+    def flush(self):
+        piece, self.buffer = spoken_text(self.buffer), ""
+        return [piece] if piece else []
+
+    def _cut(self):
+        ends = [m.end() for m in self.SENTENCE.finditer(self.buffer)]
+        if not self.started:
+            ends += [m.end() for m in self.CLAUSE.finditer(self.buffer) if m.end() >= self.first_clause_chars]
+        for end in sorted(ends):
+            head = self.buffer[:end]
+            if head.count("[") == head.count("]"):
+                return end
+        return None
+
+
 class Dialogue:
     def __init__(self, provider, retriever=None, rag=True, threshold=0.75, history_turns=6, top_k=3):
         self.provider, self.retriever, self.rag = provider, retriever, rag
@@ -82,21 +125,55 @@ class Dialogue:
     def reset(self):
         self.history.clear()
 
-    def answer(self, question):
+    def remember(self, question, reply):
+        """Add one exchange to the bounded session history."""
+        self.history.extend([{"role": "user", "content": question}, {"role": "assistant", "content": reply}])
+        self.history = self.history[-2*self.history_turns:]
+
+    def _passages(self, question):
         if not question.strip():
             raise ValueError("Question is empty")
-        started = time.perf_counter()
-        passages = self.retriever.search(retrieval_query(question, self.history), k=self.top_k, threshold=self.threshold) if self.rag and self.retriever else []
-        retrieved_at = time.perf_counter()
-        text = self.provider.generate(messages_for(question, self.history, passages, self.rag))
+        if self.rag and self.retriever:
+            return self.retriever.search(retrieval_query(question, self.history), k=self.top_k, threshold=self.threshold)
+        return []
+
+    def _result(self, text, passages, started, retrieved_at):
         valid_ids = {p["chunk_id"] for p in passages}
         cited = cited_ids(text)
         invalid_citations = [c for c in cited if c not in valid_ids]
         # Expose citation validity; it is not a factual-entailment guarantee.
-        result = dict(text=text, passages=passages, cited_chunk_ids=cited, invalid_citations=invalid_citations,
-                      rag=self.rag, retrieval_ms=(retrieved_at-started)*1000,
-                      generation_ms=(time.perf_counter()-retrieved_at)*1000,
-                      model=self.provider.model)
-        self.history.extend([{"role": "user", "content": question}, {"role": "assistant", "content": text}])
-        self.history = self.history[-2*self.history_turns:]
+        return dict(text=text, passages=passages, cited_chunk_ids=cited, invalid_citations=invalid_citations,
+                    rag=self.rag, retrieval_ms=(retrieved_at-started)*1000,
+                    generation_ms=(time.perf_counter()-retrieved_at)*1000,
+                    model=self.provider.model)
+
+    def answer(self, question):
+        started = time.perf_counter()
+        passages = self._passages(question)
+        retrieved_at = time.perf_counter()
+        text = self.provider.generate(messages_for(question, self.history, passages, self.rag))
+        result = self._result(text, passages, started, retrieved_at)
+        self.remember(question, text)
+        return result
+
+    def answer_stream(self, question, on_text, cancelled=lambda: False, remember=True):
+        """Same prompt and model settings as answer(), but passes reply text to on_text as it arrives.
+
+        A cancelled reply is not added to history: the caller knows how much of it was heard and
+        can record that with remember(). With remember=False the caller records every exchange itself.
+        """
+        started = time.perf_counter()
+        passages = self._passages(question)
+        retrieved_at = time.perf_counter()
+        parts, first = [], None
+        for piece in self.provider.stream(messages_for(question, self.history, passages, self.rag), cancelled):
+            if first is None:
+                first = time.perf_counter()
+            parts.append(piece)
+            on_text(piece)
+        text = "".join(parts)
+        result = self._result(text, passages, started, retrieved_at)
+        result.update(first_token_ms=(first-retrieved_at)*1000 if first else None, interrupted=cancelled())
+        if remember and not result["interrupted"]:
+            self.remember(question, text)
         return result

@@ -11,8 +11,8 @@ from livekit.agents import Agent, AgentServer, AgentSession, JobContext, cli
 from livekit.plugins import google, groq, openai, silero
 
 from common.paths import ROOT, project_path
-from .config import Settings, default_asr_model
-from .dialogue import SYSTEM, evidence_message, language_note, retrieval_query, spoken_text
+from .config import Settings, default_asr_model, vad_options
+from .dialogue import GREETING, SYSTEM, evidence_message, language_note, retrieval_query, spoken_text
 from .retrieval import Retriever
 from .speech import ElevenLabsTTS, PiperTTS, WhisperSTT
 from .telemetry import EventLog
@@ -31,7 +31,7 @@ class EducationAgent(Agent):
         self.retriever, self.settings, self.events = retriever, settings, events
 
     async def on_enter(self):
-        self.session.say("السلام علیکم! آپ کس یونیورسٹی یا پروگرام کے بارے میں جاننا چاہتے ہیں؟", allow_interruptions=True)
+        self.session.say(GREETING, allow_interruptions=True)
 
     async def llm_node(self, chat_ctx, tools, model_settings):
         recent = [dict(role=m.role, content=m.text_content) for m in chat_ctx.items
@@ -103,15 +103,6 @@ def build_llm(settings):
             raise ValueError("Set GROQ_API_KEY in .env")
         return groq.LLM(model=settings.model, api_key=key, temperature=0, max_completion_tokens=512)
     raise ValueError("DL_LLM_PROVIDER must be ollama, gemini or groq")
-
-
-def vad_options():
-    """Silero endpointing parameters, configurable for the VAD module."""
-    return dict(min_speech_duration=float(os.getenv("DL_VAD_MIN_SPEECH_S", "0.05")),
-                min_silence_duration=float(os.getenv("DL_VAD_MIN_SILENCE_S", "0.55")),
-                prefix_padding_duration=float(os.getenv("DL_VAD_PREFIX_PADDING_S", "0.5")),
-                max_buffered_speech=float(os.getenv("DL_VAD_MAX_SPEECH_S", "30")),
-                activation_threshold=float(os.getenv("DL_VAD_ACTIVATION", "0.5")))
 
 
 server = AgentServer()

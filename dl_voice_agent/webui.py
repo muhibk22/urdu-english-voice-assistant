@@ -1,6 +1,8 @@
-"""Minimal local web UI for text and push-to-talk voice turns.
+"""Local web UI: a hands-free voice call plus typed questions.
 
-Each turn runs: browser microphone WAV -> Whisper ASR -> retrieval -> configured LLM -> TTS.
+The page talks to /api/call (see call.py): microphone audio streams in, Silero VAD ends each turn,
+and the reply is spoken sentence by sentence while it is still being generated. /api/turn keeps the
+one-shot request (text or a WAV file -> full reply) for scripts.
 Everything is configured from .env, exactly as for the CLI and the voice console.
 
 Run: python -m dl_voice_agent.webui   then open http://127.0.0.1:8765
@@ -8,7 +10,9 @@ Run: python -m dl_voice_agent.webui   then open http://127.0.0.1:8765
 import argparse
 import asyncio
 import base64
+from concurrent.futures import ThreadPoolExecutor
 import io
+import json
 import logging
 import os
 import threading
@@ -17,10 +21,12 @@ import wave
 from pathlib import Path
 
 from aiohttp import web
+from livekit.plugins import silero  # LiveKit plugins must be imported on the main thread
 
 from common.paths import project_path
-from .config import Settings, default_asr_model
-from .dialogue import Dialogue, spoken_text
+from .call import CallSession
+from .config import Settings, default_asr_model, vad_options
+from .dialogue import GREETING, Dialogue, spoken_text
 from .providers import TextProvider
 from .retrieval import Retriever
 
@@ -34,7 +40,7 @@ def _short(exc):
 
 
 class Engine:
-    """Loads retrieval, ASR and TTS in the background and runs one turn at a time."""
+    """Loads and warms every model in the background, so the first turn is as fast as later ones."""
 
     def __init__(self):
         self.settings = Settings.environment()
@@ -42,7 +48,13 @@ class Engine:
         self.tts_provider = os.getenv("DL_TTS_PROVIDER", "piper").strip().lower()
         language = os.getenv("DL_WHISPER_LANGUAGE", "auto").strip()
         self.asr_language = None if language in {"", "auto"} else language
+        self.vad_options = vad_options()
+        # Slow work (LLM, TTS and ASR requests) gets its own pool: Silero VAD runs its 32 ms inference
+        # steps on the event loop's default pool and must never queue behind a stalled cloud request.
+        self.pool = ThreadPoolExecutor(max_workers=32, thread_name_prefix="turn")
         self.turn_lock = threading.Lock()
+        self.greeting_lock = threading.Lock()
+        self.greeting = None
         self.parts, self.errors, self.events = {}, {}, {}
         self.dialogue = None
         self.llm_error = None
@@ -51,7 +63,9 @@ class Engine:
         except Exception as exc:
             provider, self.llm_error = None, _short(exc)
         self.provider = provider
-        for name, loader in (("retrieval", self._load_retriever), ("asr", self._load_asr), ("tts", self._load_tts)):
+        loaders = (("retrieval", self._load_retriever), ("asr", self._load_asr), ("tts", self._load_tts),
+                   ("vad", self._load_vad), ("llm", self._load_llm))
+        for name, loader in loaders:
             self.events[name] = threading.Event()
             threading.Thread(target=self._load, args=(name, loader), daemon=True).start()
 
@@ -65,23 +79,48 @@ class Engine:
             self.events[name].set()
 
     def _load_retriever(self):
-        return Retriever(project_path(self.settings.corpus), project_path(self.settings.index))
+        retriever = Retriever(project_path(self.settings.corpus), project_path(self.settings.index))
+        retriever.search("warm-up", k=1, threshold=1.0)
+        return retriever
 
     def _load_asr(self):
         from .speech import WhisperSTT
-        return WhisperSTT(model=str(project_path(self.asr_name)), device=os.getenv("DL_WHISPER_DEVICE", "cpu"),
-                          compute_type=os.getenv("DL_WHISPER_COMPUTE_TYPE", "int8"), language=self.asr_language)
+        asr = WhisperSTT(model=str(project_path(self.asr_name)), device=os.getenv("DL_WHISPER_DEVICE", "cpu"),
+                         compute_type=os.getenv("DL_WHISPER_COMPUTE_TYPE", "int8"), language=self.asr_language)
+        asr._transcribe(_wav(b"\0\0" * 16000, 16000), self.asr_language)  # first decode initialises the GPU kernels
+        return asr
+
+    def _load_vad(self):
+        return silero.VAD.load(**self.vad_options)
+
+    def _load_llm(self):
+        if self.provider is None:
+            raise RuntimeError(self.llm_error)
+        self.provider.load()
+        return self.provider
 
     def _load_tts(self):
         from .speech import ElevenLabsTTS, PiperTTS
         if self.tts_provider == "elevenlabs":
             return ElevenLabsTTS(api_key=os.getenv("ELEVEN_API_KEY", ""), voice_id=os.getenv("DL_ELEVENLABS_VOICE_ID", ""),
                                  model=os.getenv("DL_ELEVENLABS_MODEL", "eleven_v3"),
-                                 sample_rate=int(os.getenv("DL_ELEVENLABS_SAMPLE_RATE", "22050")))
+                                 sample_rate=int(os.getenv("DL_ELEVENLABS_SAMPLE_RATE", "22050")),
+                                 fast_model=os.getenv("DL_ELEVENLABS_FAST_MODEL", ""))
         if self.tts_provider == "piper":
-            return PiperTTS(project_path(os.getenv("DL_PIPER_VOICE", "models/ur_PK-aegis_female-medium.onnx")),
-                            project_path(os.getenv("DL_PIPER_ENGLISH_VOICE", "models/en_US-lessac-medium.onnx")))
+            tts = PiperTTS(project_path(os.getenv("DL_PIPER_VOICE", "models/ur_PK-aegis_female-medium.onnx")),
+                           project_path(os.getenv("DL_PIPER_ENGLISH_VOICE", "models/en_US-lessac-medium.onnx")))
+            tts._render("Hello.", urdu=False)
+            tts._render("سلام", urdu=True)
+            return tts
         raise ValueError("DL_TTS_PROVIDER must be piper or elevenlabs")
+
+    def greeting_audio(self):
+        """The call's opening line, synthesised once and reused."""
+        with self.greeting_lock:
+            if self.greeting is None:
+                tts = self.require("tts")
+                self.greeting = (tts._render(GREETING, urdu=True), tts.sample_rate)
+            return self.greeting
 
     def require(self, name):
         self.events[name].wait()
@@ -99,6 +138,7 @@ class Engine:
         return dict(llm=f"{s.provider}:{s.model}", llm_error=self.llm_error, asr=self.asr_name,
                     asr_device=os.getenv("DL_WHISPER_DEVICE", "cpu"), asr_language=self.asr_language or "auto", tts=tts,
                     rag_default=s.rag, top_k=s.top_k, threshold=s.threshold, history_turns=s.history_turns,
+                    end_of_speech_s=self.vad_options["min_silence_duration"],
                     components={n: state(n) for n in self.events}, errors=self.errors)
 
     def reset(self):
@@ -161,7 +201,9 @@ def _wav(pcm, rate):
     return buffer.getvalue()
 
 
-def make_app(engine):
+def make_app(engine, port):
+    allowed_origins = {f"http://127.0.0.1:{port}", f"http://localhost:{port}"}
+
     async def page(_):
         return web.FileResponse(PAGE)
 
@@ -185,10 +227,19 @@ def make_app(engine):
             if not text:
                 raise web.HTTPBadRequest(text="Empty question")
             result = await asyncio.to_thread(engine.turn, text=text, mode=mode, speak=speak)
-        return web.json_response(result, dumps=lambda o: __import__("json").dumps(o, ensure_ascii=False))
+        return web.json_response(result, dumps=lambda o: json.dumps(o, ensure_ascii=False))
+
+    async def call(request):
+        # Browsers do not apply CORS to WebSockets, so refuse pages from any other origin.
+        if request.headers.get("Origin") not in allowed_origins:
+            raise web.HTTPForbidden(text="Open the UI from this server's own address")
+        ws = web.WebSocketResponse(heartbeat=30, max_msg_size=4*1024*1024)
+        await ws.prepare(request)
+        await CallSession(engine, ws).run()
+        return ws
 
     app = web.Application(client_max_size=50*1024*1024)
-    app.add_routes([web.get("/", page), web.get("/api/status", status),
+    app.add_routes([web.get("/", page), web.get("/api/status", status), web.get("/api/call", call),
                     web.post("/api/reset", reset), web.post("/api/turn", turn)])
     return app
 
@@ -201,7 +252,7 @@ def main():
     engine = Engine()
     print(f"Open http://127.0.0.1:{args.port}  (Ctrl+C to stop)")
     # Loopback only: the microphone needs a secure context, and the UI has no authentication.
-    web.run_app(make_app(engine), host="127.0.0.1", port=args.port, print=None)
+    web.run_app(make_app(engine, args.port), host="127.0.0.1", port=args.port, print=None)
 
 
 if __name__ == "__main__":

@@ -14,7 +14,7 @@ microphone → Silero VAD → Whisper Small (fine-tuned, CTranslate2 INT8 on CPU
            → Piper neural TTS (Urdu and English voices) → speaker
 ```
 
-LiveKit handles real-time audio, turn taking and barge-in. The same pipeline is available as a text CLI and as a local web UI.
+LiveKit handles real-time audio, turn taking and barge-in. The same pipeline is available as a text CLI and as a local web UI with a hands-free call mode, which starts speaking each reply while the rest is still being generated.
 
 ## Results
 
@@ -72,7 +72,7 @@ Windows, Python 3.11. See [docs/SETUP.md](docs/SETUP.md) for details and the tra
 .\scripts\setup\setup.ps1 -UseLock
 Copy-Item .env.example .env
 .\.venv\Scripts\python.exe -m unittest discover -s tests
-.\.venv\Scripts\python.exe -m dl_voice_agent.webui          # http://127.0.0.1:8765
+.\.venv\Scripts\python.exe -m dl_voice_agent.webui          # call + text, http://127.0.0.1:8765
 .\.venv\Scripts\python.exe -m dl_voice_agent.voice console  # microphone
 .\.venv\Scripts\python.exe -m dl_voice_agent.cli            # text
 ```

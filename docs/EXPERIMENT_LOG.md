@@ -65,3 +65,19 @@ The pipeline started at 02:07 and finished at 14:29, with all 21 stages complete
 - Rewrote the documentation.
 - No experiment settings, prompts, configs of completed runs or result values were changed. Rebuilding `reports/FINAL_RESULTS.md` gives the same content as before.
 - Paths and code hashes recorded inside earlier provenance files (for example `FINAL_FREEZE.json` and the FLEURS preparation summary) refer to the layout before this cleanup.
+
+## 11 December 2026: live call in the web UI
+
+- Replaced push-to-talk with a hands-free call over a WebSocket (`dl_voice_agent/call.py`): Silero VAD ends each turn, Whisper starts during the end-of-speech pause, the LLM reply is streamed and spoken sentence by sentence, and user speech interrupts the reply.
+- The web UI loads and warms every model at start-up and keeps the Ollama model loaded (`DL_OLLAMA_KEEP_ALIVE`).
+- `TextProvider.stream()` sends the same model settings as `generate()` with streaming on; `generate()`, `Dialogue.answer()` and the evaluations are unchanged.
+- Informal check, not the pending live-microphone latency report: a scripted caller streamed Piper-synthesised questions in real time to the WebSocket (RTX 4070, Ollama `qwen2.5:7b`, Piper, warm models). From the end of the question audio to the first reply audio received: 0.95, 1.05, 1.58 and 1.00 s, including the 0.55 s end-of-speech pause. The previous one-shot request took 1.28 to 1.99 s on the same machine, counted from the Stop click. Talking over a reply stopped it 0.35 s later. No human speech or acoustic echo was involved.
+- A first run by hand with Gemini (`gemini-3.5-flash-lite`) and ElevenLabs `eleven_v3` was slow and could not be interrupted. Gemini's first text took 1.2 to 12.5 s in that run and 1.3 to 19.9 s in six later requests with the same RAG prompt (setting the minimal thinking level did not help), and the short replies arrived in one or two pieces, so streaming could not start speech earlier. ElevenLabs took about 2 to 5 s per sentence before any audio. Changes:
+  - barge-in now counts speech at its own Silero probability (`DL_BARGE_IN_ACTIVATION`, 0.35), allowing dips of up to 0.2 s, because browser echo cancellation turns the user's voice down while the reply plays; the page lowers the reply's volume as soon as the server hears the user
+  - LLM, TTS and ASR requests run on the web UI's own thread pool, so stalled cloud requests cannot delay Silero's inference steps
+  - a cancelled reply settles history at once, so the next question no longer waits for the abandoned LLM request
+  - ElevenLabs uses its streaming endpoint, the next sentence is synthesised while the current one plays, and an optional faster model can be used for English (`DL_ELEVENLABS_FAST_MODEL`)
+- Informal checks after these changes, with the same scripted caller (no real microphone, speakers or echo):
+  - with Ollama and Piper, end of question audio to first reply audio was 1.00, 1.22, 8.55 and 1.24 s. In the 8.55 s turn (Urdu) the model's first sentence ended 6.1 s into the reply; typed Urdu questions gave first audio after 0.70 to 1.41 s
+  - with the LLM delayed by 6 s and every TTS sentence by 2.5 s to imitate the cloud providers, talking over a playing reply stopped it after 0.40 s and over a reply still being generated after 0.33 s. The next reply started 10.4 s after the user stopped, down from 13.2 s, of which 8.5 s was the added delay. A 32 s reply had no silent gaps between sentences
+  - ElevenLabs streaming was not measured: the account's quota was used up

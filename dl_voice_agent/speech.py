@@ -22,6 +22,7 @@ from piper import PiperVoice
 
 
 logger = logging.getLogger(__name__)
+URDU = re.compile(r"[\u0600-\u06ff\u0750-\u077f\u08a0-\u08ff]")
 HALLUCINATIONS = {"thank you", "thanks", "thanks for watching", "thank you for watching", "you", "bye"}
 
 
@@ -149,12 +150,19 @@ class PiperTTS(tts.TTS):
             raise FileNotFoundError(f"Piper needs both {path} and {path}.json. See README.md.")
         return PiperVoice.load(path)
 
-    def _render(self, text: str) -> bytes:
-        voice = self._urdu
-        if self._english and not re.search(r"[\u0600-\u06ff\u0750-\u077f\u08a0-\u08ff]", text):
-            voice = self._english
+    def _render(self, text: str, urdu: bool | None = None) -> bytes:
+        """Synthesise text. urdu=None picks the voice from the text; a live reply spoken in
+        pieces passes it explicitly so the voice does not change mid-reply."""
+        return b"".join(self.pcm_chunks(text, urdu))
+
+    def pcm_chunks(self, text: str, urdu: bool | None = None):
+        """Yield PCM16 as Piper produces it, one chunk per sentence it finds in text."""
+        if urdu is None:
+            urdu = bool(URDU.search(text))
+        voice = self._english if self._english and not urdu else self._urdu
         with self._lock:
-            return b"".join(chunk.audio_int16_bytes for chunk in voice.synthesize(text))
+            for chunk in voice.synthesize(text):
+                yield chunk.audio_int16_bytes
 
     def synthesize(self, text: str, *, conn_options=DEFAULT_API_CONNECT_OPTIONS) -> tts.ChunkedStream:
         return _PiperStream(tts=self, input_text=text, conn_options=conn_options)
@@ -174,30 +182,58 @@ class _PiperStream(tts.ChunkedStream):
 class ElevenLabsTTS(tts.TTS):
     """ElevenLabs cloud TTS over its REST API, returning raw PCM.
 
-    Urdu needs the Eleven v3 family (Multilingual v2 and Flash v2.5 do not list Urdu).
-    The whole reply is synthesised in one request, like the local Piper path.
+    Urdu needs the Eleven v3 family (Multilingual v2 and Flash v2.5 do not list Urdu). An optional
+    fast model (for example eleven_flash_v2_5) is used for text without Urdu script.
+    _render() returns a whole clip; pcm_chunks() uses the streaming endpoint and yields audio as it
+    arrives, which the live web call uses.
     """
 
-    def __init__(self, api_key: str, voice_id: str, model: str = "eleven_v3", sample_rate: int = 22050):
+    def __init__(self, api_key: str, voice_id: str, model: str = "eleven_v3", sample_rate: int = 22050,
+                 fast_model: str = ""):
         if not api_key:
             raise ValueError("Set ELEVEN_API_KEY in .env")
         if not voice_id:
             raise ValueError("Set DL_ELEVENLABS_VOICE_ID in .env (copy a voice ID from ElevenLabs)")
         super().__init__(capabilities=tts.TTSCapabilities(streaming=False), sample_rate=sample_rate, num_channels=1)
-        self._key, self._voice, self._model = api_key, voice_id, model
+        self._key, self._voice, self._model, self._fast_model = api_key, voice_id, model, fast_model
 
-    def _render(self, text: str) -> bytes:
-        url = (f"https://api.elevenlabs.io/v1/text-to-speech/{self._voice}"
+    def _request(self, text: str, urdu: bool | None, stream: bool) -> urllib.request.Request:
+        if urdu is None:
+            urdu = bool(URDU.search(text))
+        model = self._model if urdu or not self._fast_model else self._fast_model
+        url = (f"https://api.elevenlabs.io/v1/text-to-speech/{self._voice}{'/stream' if stream else ''}"
                f"?output_format=pcm_{self.sample_rate}")
-        body = json.dumps({"text": text, "model_id": self._model}).encode("utf-8")
-        request = urllib.request.Request(url, data=body, method="POST", headers={
+        body = json.dumps({"text": text, "model_id": model}).encode("utf-8")
+        return urllib.request.Request(url, data=body, method="POST", headers={
             "xi-api-key": self._key, "Content-Type": "application/json", "Accept": "audio/pcm"})
+
+    def _render(self, text: str, urdu: bool | None = None) -> bytes:
         try:
-            with urllib.request.urlopen(request, timeout=60) as response:
+            with urllib.request.urlopen(self._request(text, urdu, stream=False), timeout=60) as response:
                 return response.read()
         except urllib.error.HTTPError as error:
-            detail = error.read().decode("utf-8", "replace")[:300]
-            raise RuntimeError(f"ElevenLabs TTS failed ({error.code}): {detail}") from None
+            raise _eleven_error(error) from None
+
+    def pcm_chunks(self, text: str, urdu: bool | None = None):
+        """Yield PCM16 from the streaming endpoint as it arrives (whole samples only)."""
+        try:
+            with urllib.request.urlopen(self._request(text, urdu, stream=True), timeout=60) as response:
+                carry = b""
+                while chunk := response.read1(8192):
+                    chunk = carry + chunk
+                    cut = len(chunk) // 2 * 2
+                    carry = chunk[cut:]
+                    if cut:
+                        yield chunk[:cut]
+        except urllib.error.HTTPError as error:
+            raise _eleven_error(error) from None
 
     def synthesize(self, text: str, *, conn_options=DEFAULT_API_CONNECT_OPTIONS) -> tts.ChunkedStream:
         return _PiperStream(tts=self, input_text=text, conn_options=conn_options)
+
+
+def _eleven_error(error: urllib.error.HTTPError) -> RuntimeError:
+    detail = error.read().decode("utf-8", "replace")[:300]
+    if "quota_exceeded" in detail:
+        return RuntimeError("ElevenLabs quota used up: set DL_TTS_PROVIDER=piper, or wait for the quota to reset")
+    return RuntimeError(f"ElevenLabs TTS failed ({error.code}): {detail}")

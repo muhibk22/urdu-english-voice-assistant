@@ -13,7 +13,7 @@ A 3–5 minute voice conversation covering Urdu, English and mixed speech, a fol
 .\.venv\Scripts\python.exe -m dl_voice_agent.voice console
 ```
 
-With `DL_DEMO_ECHO=true`, the console prints for each turn: the transcript, retrieved passage IDs and source URLs, the reply, and stage timings. The web UI (`python -m dl_voice_agent.webui`) shows the same information in a browser.
+With `DL_DEMO_ECHO=true`, the console prints for each turn: the transcript, retrieved passage IDs and source URLs, the reply, and stage timings. The web UI (`python -m dl_voice_agent.webui`, then **Start call**) runs the same conversation in a browser and shows the transcript, sources, reply and timings of each turn.
 
 ## Script
 

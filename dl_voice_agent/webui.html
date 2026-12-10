@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Education Voice Assistant</title>
 <style>
-  :root { --bg:#f7f7f5; --panel:#fff; --ink:#1d1d1b; --muted:#6b6b66; --line:#e3e2dd; --accent:#2f5d50; --user:#eef3f1; --err:#a33a2b; }
+  :root { --bg:#f7f7f5; --panel:#fff; --ink:#1d1d1b; --muted:#6b6b66; --line:#e3e2dd; --accent:#2f5d50; --user:#eef3f1;
+          --err:#a33a2b; --go:#2e7d4f; --stop:#b23a2c; }
   * { box-sizing:border-box; }
   body { margin:0; font:15px/1.5 system-ui, "Segoe UI", "Noto Nastaliq Urdu", sans-serif; background:var(--bg); color:var(--ink);
          display:flex; flex-direction:column; height:100vh; }
@@ -18,21 +19,33 @@
   #log { flex:1; overflow-y:auto; padding:20px; display:flex; flex-direction:column; gap:12px; max-width:860px; width:100%; margin:0 auto; }
   .msg { padding:10px 14px; border-radius:10px; background:var(--panel); border:1px solid var(--line); max-width:90%; white-space:pre-wrap; }
   .msg.user { align-self:flex-end; background:var(--user); border-color:transparent; }
+  .msg.pending { color:var(--muted); font-style:italic; }
   .msg.err { color:var(--err); border-color:#e7c4bd; }
+  .msg.cut .body::after { content:" — interrupted"; color:var(--muted); font-style:italic; }
   .meta { font-size:12px; color:var(--muted); margin-top:6px; white-space:normal; }
+  .meta.lat { color:var(--accent); }
   details { margin-top:6px; font-size:13px; white-space:normal; }
   summary { cursor:pointer; color:var(--accent); }
   .src { border-top:1px solid var(--line); padding:6px 0; }
   .src code { font-size:12px; }
-  audio { display:block; margin-top:8px; height:32px; }
   footer { border-top:1px solid var(--line); background:var(--panel); padding:12px 20px; }
-  .bar { max-width:860px; margin:0 auto; display:flex; gap:8px; align-items:flex-end; }
-  textarea { flex:1; resize:none; font:inherit; padding:9px 12px; border:1px solid var(--line); border-radius:8px; height:42px; max-height:140px; }
+  .bar { max-width:860px; margin:0 auto; display:flex; flex-wrap:wrap; gap:10px; align-items:center; }
+  textarea { flex:1 1 260px; min-width:200px; resize:none; font:inherit; padding:9px 12px; border:1px solid var(--line); border-radius:8px; height:42px; max-height:140px; }
   button { font:inherit; border:1px solid var(--line); background:var(--panel); border-radius:8px; padding:9px 14px; cursor:pointer; }
   button.primary { background:var(--accent); color:#fff; border-color:var(--accent); }
   button:disabled { opacity:.5; cursor:default; }
-  #mic.rec { background:var(--err); color:#fff; border-color:var(--err); }
-  .opts { max-width:860px; margin:8px auto 0; display:flex; gap:16px; align-items:center; font-size:13px; color:var(--muted); }
+  #call { min-width:118px; border-radius:22px; font-weight:600; background:var(--go); color:#fff; border-color:var(--go); }
+  #call.on { background:var(--stop); border-color:var(--stop); }
+  .live { display:flex; align-items:center; gap:8px; min-width:190px; font-size:13px; color:var(--muted); }
+  .pulse { width:10px; height:10px; border-radius:50%; background:#c8c7c1; flex:none; }
+  .live.listening .pulse { background:var(--go); }
+  .live.hearing .pulse { background:var(--go); animation:beat .6s infinite alternate; }
+  .live.thinking .pulse { background:#c9a227; animation:beat .4s infinite alternate; }
+  .live.speaking .pulse { background:var(--accent); animation:beat .8s infinite alternate; }
+  @keyframes beat { from { transform:scale(.7); opacity:.6; } to { transform:scale(1.25); opacity:1; } }
+  .meter { width:56px; height:6px; border-radius:3px; background:var(--line); overflow:hidden; flex:none; }
+  .meter i { display:block; height:100%; width:0; background:var(--go); transition:width 60ms linear; }
+  .opts { max-width:860px; margin:8px auto 0; display:flex; flex-wrap:wrap; gap:8px 16px; align-items:center; font-size:13px; color:var(--muted); }
   select { font:inherit; font-size:13px; padding:3px 6px; border:1px solid var(--line); border-radius:6px; }
   .spacer { flex:1; }
 </style>
@@ -50,8 +63,9 @@
 
 <footer>
   <div class="bar">
-    <button id="mic" title="Click to start recording, click again to send">🎤 Speak</button>
-    <textarea id="q" placeholder="Ask about a programme, e.g. Leeds Computer Science BSc IELTS requirement for 2027" dir="auto"></textarea>
+    <button id="call" title="Start a hands-free call: just talk, pause, and the assistant answers">Start call</button>
+    <div class="live" id="live"><span class="pulse"></span><span class="meter"><i id="level"></i></span><span id="state">Not in a call</span></div>
+    <textarea id="q" placeholder="Or type a question, e.g. Leeds Computer Science BSc IELTS requirement for 2027" dir="auto"></textarea>
     <button id="send" class="primary">Send</button>
   </div>
   <div class="opts">
@@ -63,7 +77,8 @@
       </select>
     </label>
     <label><input type="checkbox" id="speak" checked> Speak replies</label>
-    <span id="state"></span>
+    <label title="Talking while the assistant speaks stops it. Use headphones if the assistant interrupts itself."><input type="checkbox" id="bargein" checked> Interrupt by talking</label>
+    <button id="stop" title="Stop the current reply">Stop reply</button>
     <span class="spacer"></span>
     <button id="reset">New conversation</button>
   </div>
@@ -72,137 +87,297 @@
 <script>
 const $ = id => document.getElementById(id);
 const log = $("log");
-let busy = false;
+const secs = v => (v / 1000).toFixed(2) + " s";
+const ms = v => v == null ? null : (v >= 1000 ? secs(v) : Math.round(v) + " ms");
+let endOfSpeechS = 0.55;
 
-function add(cls, text) {
+// ---------- conversation log ----------
+function bubble(cls, text) {
   const el = document.createElement("div");
   el.className = "msg " + cls;
   el.dir = "auto";
-  el.textContent = text;
+  const body = document.createElement("span");
+  body.className = "body";
+  body.textContent = text;
+  el.appendChild(body);
   log.appendChild(el);
-  log.scrollTop = log.scrollHeight;
+  scroll();
   return el;
 }
-const ms = v => v == null ? null : (v >= 1000 ? (v/1000).toFixed(2) + " s" : Math.round(v) + " ms");
-
-function render(r) {
-  if (r.transcript !== undefined) {
-    add("user", "🎤 " + (r.transcript || "(nothing recognised)"))
-      .appendChild(meta(`ASR ${ms(r.asr_ms)} · language ${r.asr_language || "?"}`));
+function meta(el, text, cls = "") {
+  const m = document.createElement("div");
+  m.className = "meta " + cls; m.textContent = text;
+  el.appendChild(m); scroll();
+}
+function scroll() { log.scrollTop = log.scrollHeight; }
+function sources(el, passages, open) {
+  if (!passages?.length) return;
+  const d = document.createElement("details");
+  d.open = open;
+  d.innerHTML = `<summary>Sources (${passages.length})</summary>`;
+  for (const p of passages) {
+    const s = document.createElement("div");
+    s.className = "src";
+    s.innerHTML = `<code></code> · score <b></b> · <span></span><br><span dir="auto"></span><br><a target="_blank" rel="noopener"></a>`;
+    s.querySelector("code").textContent = p.chunk_id;
+    s.querySelector("b").textContent = p.score.toFixed(3);
+    s.querySelectorAll("span")[0].textContent = `${p.university} — ${p.programme} (${p.intake})`;
+    s.querySelectorAll("span")[1].textContent = p.text;
+    const a = s.querySelector("a"); a.href = p.source_url; a.textContent = p.source_url;
+    d.appendChild(s);
   }
-  if (r.error) { add("err", r.error); return; }
-  const el = add("", r.text ?? (r.passages?.length ? "Retrieved evidence:" : "No passage passed the similarity threshold."));
-  const times = [r.retrieval_ms != null && "retrieval " + ms(r.retrieval_ms), r.generation_ms != null && "LLM " + ms(r.generation_ms),
-                 r.tts_ms != null && "TTS " + ms(r.tts_ms)].filter(Boolean).join(" · ");
-  const extra = [r.model, {rag: "RAG", norag: "no RAG", retrieve: "retrieve only"}[r.mode], times,
-                 r.cited_chunk_ids?.length ? "cited " + r.cited_chunk_ids.join(", ") : (r.mode === "rag" ? "no citations" : null),
-                 r.invalid_citations?.length ? "⚠ invalid citations " + r.invalid_citations.join(", ") : null].filter(Boolean).join(" · ");
-  el.appendChild(meta(extra));
-  if (r.passages?.length) {
-    const d = document.createElement("details");
-    if (r.mode === "retrieve") d.open = true;
-    d.innerHTML = `<summary>Sources (${r.passages.length})</summary>`;
-    for (const p of r.passages) {
-      const s = document.createElement("div");
-      s.className = "src";
-      s.innerHTML = `<code></code> · score <b></b> · <span></span><br><span dir="auto"></span><br><a target="_blank" rel="noopener"></a>`;
-      s.querySelector("code").textContent = p.chunk_id;
-      s.querySelector("b").textContent = p.score.toFixed(3);
-      s.querySelectorAll("span")[0].textContent = `${p.university} — ${p.programme} (${p.intake})`;
-      s.querySelectorAll("span")[1].textContent = p.text;
-      const a = s.querySelector("a"); a.href = p.source_url; a.textContent = p.source_url;
-      d.appendChild(s);
+  el.appendChild(d); scroll();
+}
+
+// ---------- live state ----------
+let state = "off";
+const label = s => ({off: "Not in a call", listening: "Listening…", hearing: "Hearing you…", thinking: "Thinking…",
+  speaking: $("bargein").checked ? "Speaking · talk to interrupt" : "Speaking…", offline: "Reconnecting…"}[s]);
+function setState(s) {
+  state = s;
+  $("live").className = "live " + s;
+  $("state").textContent = label(s);
+}
+const idle = () => setState(mic ? "listening" : "off");
+
+// ---------- server connection ----------
+let ws = null, open = false, outbox = [], pendingAudio = null, connectedOnce = false;
+function connect() {
+  ws = new WebSocket(`ws://${location.host}/api/call`);
+  ws.binaryType = "arraybuffer";
+  ws.onopen = () => {
+    open = true;
+    if (connectedOnce) bubble("err", "Connection restored. The server started a new conversation.");
+    connectedOnce = true;
+    sendSettings();
+    outbox.splice(0).forEach(m => ws.send(m));
+    if (mic) send({type: "call", active: true});
+    idle();
+  };
+  ws.onclose = () => { open = false; stopPlayback(false); setState("offline"); setTimeout(connect, 1000); };
+  ws.onmessage = e => {
+    if (typeof e.data !== "string") return onAudio(e.data);
+    const event = JSON.parse(e.data);
+    if (event.type === "audio") pendingAudio = event;  // the next binary frame is its PCM
+    else onEvent(event);
+  };
+}
+function send(obj) { const m = JSON.stringify(obj); open ? ws.send(m) : outbox.push(m); }
+function sendSettings() { send({type: "settings", mode: $("mode").value, speak: $("speak").checked, barge_in: $("bargein").checked}); }
+
+// ---------- turns ----------
+const turns = {};
+const cut = new Set();  // turns the server interrupted: drop any audio still in flight
+function turn(n) { return turns[n] ??= {}; }
+
+function onEvent(e) {
+  const t = e.turn != null ? turn(e.turn) : null;
+  switch (e.type) {
+    case "ready": endOfSpeechS = e.end_of_speech_s; break;
+    case "user_speaking":
+      if (state === "listening") setState("hearing");
+      if (playback.turn != null) duck(true);  // talking over the assistant: turn it down at once
+      break;
+    case "user_silent":
+      duck(false);
+      if (state === "hearing") idle();
+      break;
+    case "turn_start":
+      t.t0 = performance.now(); t.source = e.source;
+      if (e.source === "greeting") { t.bot = bubble("", e.text); break; }
+      t.user = e.source === "voice" ? bubble("user pending", "…") : bubble("user", e.text);
+      setState("thinking");
+      break;
+    case "transcript":
+      t.user.classList.remove("pending");
+      t.user.querySelector(".body").textContent = "🎤 " + e.text;
+      meta(t.user, `${e.language} · ASR ${ms(e.asr_ms)}, ready ${ms(e.asr_wait_ms)} after the pause was detected`);
+      break;
+    case "no_speech": t.user?.remove(); idle(); break;
+    case "delta":
+      t.bot ??= bubble("", "");
+      t.bot.querySelector(".body").textContent += e.text;
+      scroll();
+      break;
+    case "reply": {
+      t.bot ??= bubble("", "");
+      const mode = {true: "RAG", false: "no RAG"}[e.rag];
+      meta(t.bot, [e.model, mode, e.cited_chunk_ids.length ? "cited " + e.cited_chunk_ids.join(", ") : (e.rag ? "no citations" : null),
+                   e.invalid_citations.length ? "⚠ invalid citations " + e.invalid_citations.join(", ") : null].filter(Boolean).join(" · "));
+      sources(t.bot, e.passages, false);
+      break;
     }
-    el.appendChild(d);
+    case "retrieved":
+      t.bot = bubble("", e.passages.length ? "Retrieved evidence:" : "No passage passed the similarity threshold.");
+      meta(t.bot, "retrieval " + ms(e.retrieval_ms));
+      sources(t.bot, e.passages, true);
+      break;
+    case "turn_end":
+      t.ended = true; t.timings = e.timings;
+      if (playback.turn === e.turn) { if (!playback.sources.size) finishPlayback(); }
+      else { showTimings(e.turn); if (state === "thinking") idle(); }
+      break;
+    case "interrupted":
+      cut.add(e.turn);
+      if (playback.turn != null) cut.add(playback.turn);
+      t?.bot?.classList.add("cut");
+      stopPlayback();
+      if (e.reason === "voice" && mic) setState("hearing"); else idle();
+      break;
+    case "error": bubble("err", e.message); idle(); break;
   }
-  if (r.tts_error) el.appendChild(meta("⚠ TTS failed: " + r.tts_error));
-  if (r.audio) {
-    const a = document.createElement("audio");
-    a.controls = true; a.src = "data:audio/wav;base64," + r.audio;
-    el.appendChild(a); a.play().catch(() => {});
+}
+
+function showTimings(n) {
+  const t = turns[n], x = t.timings || {};
+  if (!t.bot || t.source === "greeting" || t.shown) return;
+  t.shown = true;
+  const parts = [];
+  if (t.audioAt != null) {
+    const waited = (t.audioAt - t.t0) / 1000;
+    parts.push(t.source === "voice"
+      ? `Reply started ${(endOfSpeechS + waited).toFixed(2)} s after you stopped talking (${endOfSpeechS.toFixed(2)} s pause detection + ${waited.toFixed(2)} s)`
+      : `Reply started ${waited.toFixed(2)} s after sending`);
   }
-  log.scrollTop = log.scrollHeight;
+  const detail = [x.asr_wait_ms != null && "transcript " + ms(x.asr_wait_ms), x.retrieval_ms != null && "retrieval " + ms(x.retrieval_ms),
+                  x.llm_first_token_ms != null && "LLM first word " + ms(x.llm_first_token_ms),
+                  x.first_sentence_ms != null && "first sentence " + ms(x.first_sentence_ms),
+                  x.first_audio_ms != null && "first audio ready " + ms(x.first_audio_ms),
+                  x.llm_ms != null && "full reply " + ms(x.llm_ms)].filter(Boolean);
+  if (detail.length) parts.push(detail.join(" · "));
+  if (parts.length) meta(t.bot, parts.join(" — "), "lat");
 }
-function meta(text) { const m = document.createElement("div"); m.className = "meta"; m.textContent = text; return m; }
 
-function setBusy(b, label = "") {
-  busy = b; $("send").disabled = b; $("mic").disabled = b && !rec; $("state").textContent = label;
+// ---------- playback: sentences are queued back to back as they arrive ----------
+let playCtx = null;
+const playback = {turn: null, sources: new Set(), next: 0};
+let volume = null;  // gain for all reply audio, lowered while the user talks over it
+function audioCtx() {
+  if (!playCtx) {
+    playCtx = new AudioContext();
+    volume = playCtx.createGain();
+    volume.connect(playCtx.destination);
+  }
+  if (playCtx.state === "suspended") playCtx.resume();
+  return playCtx;
+}
+function duck(on) {
+  if (!volume) return;
+  volume.gain.setTargetAtTime(on ? 0.25 : 1, playCtx.currentTime, 0.03);
+  if (state === "speaking") $("state").textContent = on ? "Speaking · hearing you…" : label("speaking");
+}
+function onAudio(buffer) {
+  const head = pendingAudio; pendingAudio = null;
+  if (!head || cut.has(head.turn)) return;
+  const ctx = audioCtx(), pcm = new Int16Array(buffer);
+  const clip = ctx.createBuffer(1, pcm.length, head.rate), ch = clip.getChannelData(0);
+  for (let i = 0; i < pcm.length; i++) ch[i] = pcm[i] / 32768;
+  if (playback.turn !== head.turn) {  // first sentence of a reply
+    stopPlayback();
+    playback.turn = head.turn;
+    playback.next = ctx.currentTime + 0.02;
+    turn(head.turn).audioAt = performance.now() + 20;
+    send({type: "playback", state: "start", turn: head.turn});
+    setTimeout(() => { if (playback.turn === head.turn) setState("speaking"); }, 20);
+  }
+  const src = ctx.createBufferSource();
+  src.buffer = clip; src.connect(volume);
+  const at = Math.max(ctx.currentTime + 0.02, playback.next);
+  src.start(at); playback.next = at + clip.duration;
+  playback.sources.add(src);
+  src.onended = () => {
+    playback.sources.delete(src);
+    if (!playback.sources.size && turns[playback.turn]?.ended) finishPlayback();
+  };
+}
+function finishPlayback() {
+  const n = playback.turn;
+  if (n == null) return;
+  playback.turn = null;
+  send({type: "playback", state: "end", turn: n});
+  showTimings(n);
+  idle();
+}
+function stopPlayback(notify = true) {
+  duck(false);
+  for (const s of playback.sources) { s.onended = null; try { s.stop(); } catch {} }
+  playback.sources.clear();
+  if (playback.turn != null && notify) send({type: "playback", state: "end", turn: playback.turn});
+  playback.turn = null;
 }
 
-async function turn(body, headers) {
-  setBusy(true, "Working…");
-  const url = `/api/turn?mode=${$("mode").value}&speak=${$("speak").checked ? 1 : 0}`;
+// ---------- microphone: 16 kHz mono PCM16 in 40 ms frames ----------
+const WORKLET = `
+class Mic extends AudioWorkletProcessor {
+  constructor() { super(); this.ratio = sampleRate / 16000; this.pos = 0; this.acc = 0; this.n = 0; this.sq = 0; this.k = 0; this.out = new Int16Array(640); }
+  process(inputs) {
+    const x = inputs[0][0];
+    if (!x) return true;
+    for (let i = 0; i < x.length; i++) {
+      this.acc += x[i]; this.n++; this.sq += x[i] * x[i];
+      if (++this.pos >= this.ratio) {
+        this.pos -= this.ratio;
+        const v = Math.max(-1, Math.min(1, this.acc / this.n)); this.acc = 0; this.n = 0;
+        this.out[this.k++] = v < 0 ? v * 0x8000 : v * 0x7fff;
+        if (this.k === this.out.length) {
+          this.port.postMessage({pcm: this.out.buffer, rms: Math.sqrt(this.sq / (this.out.length * this.ratio))}, [this.out.buffer]);
+          this.out = new Int16Array(640); this.k = 0; this.sq = 0;
+        }
+      }
+    }
+    return true;
+  }
+}
+registerProcessor("mic", Mic);`;
+let mic = null;
+async function startCall() {
+  audioCtx();  // unlock audio output on this click
   try {
-    const res = await fetch(url, {method: "POST", body, headers});
-    if (!res.ok) throw new Error(await res.text());
-    render(await res.json());
-  } catch (e) { add("err", "Request failed: " + e.message); }
-  setBusy(false);
+    const stream = await navigator.mediaDevices.getUserMedia({audio: {channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: true}});
+    const ctx = new AudioContext();
+    await ctx.audioWorklet.addModule(URL.createObjectURL(new Blob([WORKLET], {type: "application/javascript"})));
+    const node = new AudioWorkletNode(ctx, "mic");
+    node.port.onmessage = e => {
+      if (open && mic) ws.send(e.data.pcm);
+      $("level").style.width = Math.min(100, e.data.rms * 400) + "%";
+    };
+    ctx.createMediaStreamSource(stream).connect(node);
+    node.connect(ctx.destination);  // keeps the worklet running; it outputs silence
+    mic = {stream, ctx};
+    $("call").classList.add("on"); $("call").textContent = "End call";
+    send({type: "call", active: true});
+    idle();
+  } catch (e) { bubble("err", "Microphone unavailable: " + e.message); }
 }
+function endCall() {
+  if (!mic) return;
+  mic.stream.getTracks().forEach(t => t.stop());
+  mic.ctx.close();
+  mic = null;
+  send({type: "call", active: false});
+  stopPlayback();
+  $("level").style.width = "0";
+  $("call").classList.remove("on"); $("call").textContent = "Start call";
+  idle();
+}
+$("call").onclick = () => mic ? endCall() : startCall();
 
+// ---------- typed questions and options ----------
 function sendText() {
   const text = $("q").value.trim();
-  if (!text || busy) return;
-  add("user", text);
+  if (!text) return;
+  audioCtx();
+  stopPlayback();
   $("q").value = "";
-  turn(JSON.stringify({text}), {"Content-Type": "application/json"});
+  send({type: "text", text});
 }
 $("send").onclick = sendText;
 $("q").addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); sendText(); } });
-$("reset").onclick = async () => { await fetch("/api/reset", {method: "POST"}); log.innerHTML = ""; add("", "New conversation started."); };
+for (const id of ["mode", "speak", "bargein"]) $(id).onchange = sendSettings;
+$("stop").onclick = () => { stopPlayback(); send({type: "stop"}); };
+$("reset").onclick = () => { stopPlayback(); send({type: "reset"}); log.innerHTML = ""; bubble("", "New conversation started."); };
 
-// Microphone: capture raw PCM, downsample to 16 kHz mono and send as WAV.
-let rec = null;
-$("mic").onclick = async () => {
-  if (rec) return stopRec();
-  if (busy) return;
-  try {
-    const stream = await navigator.mediaDevices.getUserMedia({audio: {channelCount: 1, echoCancellation: true, noiseSuppression: true}});
-    const ctx = new AudioContext();
-    const src = ctx.createMediaStreamSource(stream);
-    const proc = ctx.createScriptProcessor(4096, 1, 1);
-    const chunks = [];
-    proc.onaudioprocess = e => chunks.push(new Float32Array(e.inputBuffer.getChannelData(0)));
-    src.connect(proc); proc.connect(ctx.destination);
-    rec = {stream, ctx, src, proc, chunks, started: Date.now()};
-    $("mic").classList.add("rec"); $("mic").textContent = "■ Stop";
-    rec.timer = setInterval(() => $("state").textContent = `Recording ${((Date.now() - rec.started)/1000).toFixed(0)} s — click Stop to send`, 250);
-  } catch (e) { add("err", "Microphone unavailable: " + e.message); }
-};
-async function stopRec() {
-  const r = rec; rec = null;
-  clearInterval(r.timer);
-  r.proc.disconnect(); r.src.disconnect(); r.stream.getTracks().forEach(t => t.stop());
-  const rate = r.ctx.sampleRate; await r.ctx.close();
-  $("mic").classList.remove("rec"); $("mic").textContent = "🎤 Speak";
-  const total = r.chunks.reduce((n, c) => n + c.length, 0);
-  if (total < rate * 0.3) { $("state").textContent = "Too short"; return; }
-  const all = new Float32Array(total); let o = 0;
-  for (const c of r.chunks) { all.set(c, o); o += c.length; }
-  turn(toWav(downsample(all, rate, 16000), 16000), {"Content-Type": "audio/wav"});
-}
-function downsample(x, from, to) {
-  if (from === to) return x;
-  const ratio = from / to, out = new Float32Array(Math.floor(x.length / ratio));
-  for (let i = 0; i < out.length; i++) {
-    const a = Math.floor(i * ratio), b = Math.min(x.length, Math.floor((i + 1) * ratio));
-    let s = 0; for (let j = a; j < b; j++) s += x[j];
-    out[i] = s / Math.max(1, b - a);
-  }
-  return out;
-}
-function toWav(samples, rate) {
-  const buf = new ArrayBuffer(44 + samples.length * 2), v = new DataView(buf);
-  const str = (o, s) => { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };
-  str(0, "RIFF"); v.setUint32(4, 36 + samples.length * 2, true); str(8, "WAVE"); str(12, "fmt ");
-  v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, rate, true);
-  v.setUint32(28, rate * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); str(36, "data");
-  v.setUint32(40, samples.length * 2, true);
-  for (let i = 0; i < samples.length; i++) { const s = Math.max(-1, Math.min(1, samples[i])); v.setInt16(44 + i * 2, s < 0 ? s * 0x8000 : s * 0x7fff, true); }
-  return new Blob([buf], {type: "audio/wav"});
-}
-
-// Status header: poll until every component has loaded.
+// ---------- status header: poll until every component has loaded ----------
 async function status() {
   try {
     const s = await (await fetch("/api/status")).json();
@@ -211,13 +386,15 @@ async function status() {
     $("s-tts").textContent = s.tts;
     $("s-parts").innerHTML = Object.entries(s.components)
       .map(([n, st]) => `<span title="${(s.errors[n] || st).replace(/"/g, "&quot;")}"><span class="dot ${st}"></span>${n}</span>`).join(" &nbsp; ");
-    if (!s.rag_default && !status.modeSet) $("mode").value = "norag";
+    if (!s.rag_default && !status.modeSet) { $("mode").value = "norag"; sendSettings(); }
     status.modeSet = true;
-    if (s.llm_error && !status.warned) { add("err", "LLM: " + s.llm_error); status.warned = true; }
+    if (s.llm_error && !status.warned) { bubble("err", "LLM: " + s.llm_error); status.warned = true; }
     if (Object.values(s.components).includes("loading")) setTimeout(status, 1500);
   } catch { setTimeout(status, 3000); }
 }
 status();
+connect();
+setState("off");
 </script>
 </body>
 </html>
