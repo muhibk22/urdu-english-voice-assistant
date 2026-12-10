@@ -235,5 +235,6 @@ class ElevenLabsTTS(tts.TTS):
 def _eleven_error(error: urllib.error.HTTPError) -> RuntimeError:
     detail = error.read().decode("utf-8", "replace")[:300]
     if "quota_exceeded" in detail:
-        return RuntimeError("ElevenLabs quota used up: set DL_TTS_PROVIDER=piper, or wait for the quota to reset")
+        return RuntimeError("ElevenLabs quota used up: choose the Piper voice (or set DL_TTS_PROVIDER=piper), "
+                            "or wait for the quota to reset")
     return RuntimeError(f"ElevenLabs TTS failed ({error.code}): {detail}")

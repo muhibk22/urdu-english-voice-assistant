@@ -76,6 +76,12 @@
         <option value="retrieve">Retrieve only</option>
       </select>
     </label>
+    <label title="Text-to-speech for the next reply">Voice
+      <select id="voice">
+        <option value="piper">Piper (local)</option>
+        <option value="elevenlabs">ElevenLabs (cloud)</option>
+      </select>
+    </label>
     <label><input type="checkbox" id="speak" checked> Speak replies</label>
     <label title="Talking while the assistant speaks stops it. Use headphones if the assistant interrupts itself."><input type="checkbox" id="bargein" checked> Interrupt by talking</label>
     <button id="stop" title="Stop the current reply">Stop reply</button>
@@ -163,7 +169,11 @@ function connect() {
   };
 }
 function send(obj) { const m = JSON.stringify(obj); open ? ws.send(m) : outbox.push(m); }
-function sendSettings() { send({type: "settings", mode: $("mode").value, speak: $("speak").checked, barge_in: $("bargein").checked}); }
+function sendSettings() {
+  localStorage.setItem("voice", $("voice").value);
+  $("s-tts").textContent = $("voice").selectedOptions[0]?.textContent ?? $("voice").value;
+  send({type: "settings", mode: $("mode").value, speak: $("speak").checked, barge_in: $("bargein").checked, voice: $("voice").value});
+}
 
 // ---------- turns ----------
 const turns = {};
@@ -373,7 +383,7 @@ function sendText() {
 }
 $("send").onclick = sendText;
 $("q").addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); sendText(); } });
-for (const id of ["mode", "speak", "bargein"]) $(id).onchange = sendSettings;
+for (const id of ["mode", "voice", "speak", "bargein"]) $(id).onchange = sendSettings;
 $("stop").onclick = () => { stopPlayback(); send({type: "stop"}); };
 $("reset").onclick = () => { stopPlayback(); send({type: "reset"}); log.innerHTML = ""; bubble("", "New conversation started."); };
 
@@ -383,7 +393,18 @@ async function status() {
     const s = await (await fetch("/api/status")).json();
     $("s-llm").textContent = s.llm + (s.llm_error ? " ⚠" : "");
     $("s-asr").textContent = `${s.asr.split("/").pop()} (${s.asr_device}, ${s.asr_language})`;
-    $("s-tts").textContent = s.tts;
+    for (const [v, name] of Object.entries(s.voices)) {  // label each voice and flag one that cannot load
+      const option = $("voice").querySelector(`option[value="${v}"]`), st = s.components[v];
+      option.textContent = name + (st === "error" ? " — unavailable" : st === "loading" ? " — loading" : "");
+      option.title = s.errors[v] || "";
+    }
+    if (!status.voiceSet) {  // last choice in this browser, else the server's DL_TTS_PROVIDER
+      const saved = localStorage.getItem("voice");
+      $("voice").value = saved && s.voices[saved] ? saved : s.tts;
+      status.voiceSet = true;
+      sendSettings();
+    }
+    $("s-tts").textContent = $("voice").selectedOptions[0].textContent;
     $("s-parts").innerHTML = Object.entries(s.components)
       .map(([n, st]) => `<span title="${(s.errors[n] || st).replace(/"/g, "&quot;")}"><span class="dot ${st}"></span>${n}</span>`).join(" &nbsp; ");
     if (!s.rag_default && !status.modeSet) { $("mode").value = "norag"; sendSettings(); }

@@ -1,5 +1,6 @@
 import asyncio
 import io
+from array import array
 import json
 import threading
 import unittest
@@ -7,7 +8,9 @@ import urllib.error
 from types import SimpleNamespace
 from unittest.mock import patch
 
-from dl_voice_agent.call import CallSession
+import numpy as np
+
+from dl_voice_agent.call import ECHO_MATCH, CallSession, _echo_score
 from dl_voice_agent.dialogue import Dialogue, SpeechChunker, messages_for
 from dl_voice_agent.providers import TextProvider
 from dl_voice_agent.speech import ElevenLabsTTS
@@ -72,12 +75,13 @@ class FakeEngine:
         self.settings = Settings(rag=True)
         self.provider, self.llm_error, self.asr_language = provider, None, None
         self.vad_options = dict(min_silence_duration=0.55)
-        self.tts = FakeTTS()
+        self.tts, self.cloud_tts = FakeTTS(), FakeTTS()
+        self.asr = None
 
     def require(self, name):
         if name == "vad":
             raise RuntimeError("no VAD in this test")
-        return {"retrieval": FakeRetriever(), "tts": self.tts}[name]
+        return {"retrieval": FakeRetriever(), "piper": self.tts, "elevenlabs": self.cloud_tts, "asr": self.asr}[name]
 
 
 class FakeSocket:
@@ -230,6 +234,16 @@ class CallSessionTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual([t for t, _ in engine.tts.texts], ["Leeds asks for 6.0.", "Each part needs 5.5 ."])
         self.assertEqual(call.dialogue.history[-1]["content"], "Leeds asks for 6.0. Each part needs 5.5 [one].")
 
+    async def test_the_chosen_voice_speaks_the_next_reply(self):
+        engine = FakeEngine(StreamingProvider(["One sentence."]))
+        call = CallSession(engine, FakeSocket())
+        await call._control({"type": "settings", "voice": "elevenlabs"})
+        await call._control({"type": "text", "text": "Hi"})
+        await call.turn.task
+        await call._control({"type": "settings", "voice": "nonsense"})  # ignored
+        self.assertEqual(call.voice, "elevenlabs")
+        self.assertEqual((len(engine.tts.texts), len(engine.cloud_tts.texts)), (0, 1))
+
     async def test_interrupting_keeps_only_what_was_spoken(self):
         gate = threading.Event()
         engine = FakeEngine(StreamingProvider(["First sentence here. ", "Second sentence never heard."], gate))
@@ -276,29 +290,77 @@ class CallSessionTests(unittest.IsolatedAsyncioTestCase):
 
 def window(probability):
     """One 32 ms VAD inference result."""
-    return SimpleNamespace(probability=probability, speaking=False, frames=[SimpleNamespace(samples_per_channel=512)])
+    return SimpleNamespace(probability=probability, speaking=False,
+                           frames=[SimpleNamespace(samples_per_channel=512, data=array("h", [0] * 512))])
+
+
+class FakeASR:
+    def __init__(self, text):
+        self.text, self.clips = text, []
+
+    def _transcribe(self, wav, language):
+        self.clips.append(wav)
+        return self.text, "en", 1.0
 
 
 class BargeInTests(unittest.IsolatedAsyncioTestCase):
-    async def listen(self, probabilities, busy=True):
+    async def listen(self, probabilities, heard="Wait, stop please", busy=True, reply=""):
         ws = FakeSocket()
-        call = CallSession(FakeEngine(StreamingProvider([])), ws)
+        engine = FakeEngine(StreamingProvider([]))
+        engine.asr = FakeASR(heard)
+        call = CallSession(engine, ws)
         call.playing = 3 if busy else None
+        call.reply_words = set(reply.lower().replace(".", "").split())
         for p in probabilities:
             await call._track_barge_in(window(p))
+            if call.barge_check:
+                await call.barge_check
+        self.clips = engine.asr.clips
         return ws.kinds()
 
-    async def test_talking_over_the_reply_for_the_minimum_time_interrupts_it(self):
-        self.assertEqual(await self.listen([0.4] * 9), ["user_speaking"])
-        self.assertEqual(await self.listen([0.4] * 10), ["user_speaking", "interrupted"])
+    async def test_words_spoken_over_the_reply_interrupt_it(self):
+        self.assertEqual(await self.listen([0.6] * 13), ["user_speaking", "interrupted"])  # 0.42 s
+        self.assertEqual(len(self.clips), 1)
+        self.assertEqual(await self.listen([0.6] * 12), ["user_speaking"])  # 0.38 s: not checked yet
+        self.assertEqual(self.clips, [])
+
+    async def test_noise_that_holds_no_words_does_not_interrupt(self):
+        self.assertEqual(await self.listen([0.9] * 13 + [0.1] * 10, heard=""), ["user_speaking", "user_silent"])
+
+    async def test_the_reply_heard_through_the_speakers_does_not_interrupt(self):
+        kinds = await self.listen([0.9] * 13, heard="IELTS 6.0 overall for Leeds.",
+                                  reply="Leeds asks for IELTS 6.0 overall.")
+        self.assertNotIn("interrupted", kinds)
+
+    async def test_a_failed_check_is_repeated_while_the_sound_goes_on(self):
+        await self.listen([0.9] * 52, heard="")
+        self.assertEqual(len(self.clips), 3)  # at 0.4 s, 1.0 s and 1.6 s of speech
 
     async def test_short_dips_are_bridged_but_a_pause_starts_again(self):
-        self.assertEqual(await self.listen([0.6] * 5 + [0.1] * 4 + [0.6] * 5), ["user_speaking", "interrupted"])
-        self.assertEqual(await self.listen([0.6] * 5 + [0.1] * 8 + [0.6] * 5), ["user_speaking", "user_silent", "user_speaking"])
+        self.assertEqual(await self.listen([0.6] * 7 + [0.1] * 4 + [0.6] * 6), ["user_speaking", "interrupted"])
+        self.assertEqual(await self.listen([0.6] * 7 + [0.1] * 9 + [0.6] * 6),
+                         ["user_speaking", "user_silent", "user_speaking"])
+
+    def test_echo_of_the_playing_reply_is_recognised_but_other_speech_is_not(self):
+        rng = np.random.default_rng(1)
+
+        def talk(seconds):  # noise shaped like speech: syllables of varying loudness and pauses
+            n = int(16000 * seconds)
+            shape = np.repeat(rng.choice([0.0, 0.3, 1.0], size=n // 1600 + 1), 1600)[:n]
+            return (rng.normal(0, 6000, n) * np.convolve(shape, np.ones(400) / 400, "same")).astype(np.int16)
+
+        reply = talk(6.0)
+        echo = (reply[3 * 16000:4 * 16000] * 0.4).astype(np.int16)  # 1 s of the reply, quieter
+        user = talk(1.0)
+        # The clip starts 3 s into playback; the true lag is unknown to the check, so it is told 2.8 s.
+        self.assertGreater(_echo_score(echo.tobytes(), reply.tobytes(), 16000, 2.8), 0.9)
+        self.assertLess(_echo_score(user.tobytes(), reply.tobytes(), 16000, 2.8), ECHO_MATCH)
+        mixed = (user * 0.8 + echo * 0.5).astype(np.int16)  # the user talking over a quieter echo
+        self.assertLess(_echo_score(mixed.tobytes(), reply.tobytes(), 16000, 2.8), ECHO_MATCH)
 
     async def test_speech_is_ignored_when_the_assistant_is_quiet_or_below_the_threshold(self):
         self.assertEqual(await self.listen([0.9] * 20, busy=False), [])
-        self.assertEqual(await self.listen([0.3] * 20), [])
+        self.assertEqual(await self.listen([0.45] * 20), [])
 
 
 if __name__ == "__main__":

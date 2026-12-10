@@ -32,6 +32,7 @@ from .retrieval import Retriever
 
 PAGE = Path(__file__).with_name("webui.html")
 MODES = {"rag", "norag", "retrieve"}
+VOICES = ("piper", "elevenlabs")  # TTS providers the page can choose between
 logger = logging.getLogger(__name__)
 
 
@@ -45,7 +46,9 @@ class Engine:
     def __init__(self):
         self.settings = Settings.environment()
         self.asr_name = os.getenv("DL_WHISPER_MODEL") or default_asr_model()
-        self.tts_provider = os.getenv("DL_TTS_PROVIDER", "piper").strip().lower()
+        self.tts_provider = os.getenv("DL_TTS_PROVIDER", "piper").strip().lower()  # the page's default voice
+        if self.tts_provider not in VOICES:
+            raise ValueError("DL_TTS_PROVIDER must be piper or elevenlabs")
         language = os.getenv("DL_WHISPER_LANGUAGE", "auto").strip()
         self.asr_language = None if language in {"", "auto"} else language
         self.vad_options = vad_options()
@@ -54,7 +57,7 @@ class Engine:
         self.pool = ThreadPoolExecutor(max_workers=32, thread_name_prefix="turn")
         self.turn_lock = threading.Lock()
         self.greeting_lock = threading.Lock()
-        self.greeting = None
+        self.greetings = {}
         self.parts, self.errors, self.events = {}, {}, {}
         self.dialogue = None
         self.llm_error = None
@@ -63,8 +66,8 @@ class Engine:
         except Exception as exc:
             provider, self.llm_error = None, _short(exc)
         self.provider = provider
-        loaders = (("retrieval", self._load_retriever), ("asr", self._load_asr), ("tts", self._load_tts),
-                   ("vad", self._load_vad), ("llm", self._load_llm))
+        loaders = (("retrieval", self._load_retriever), ("asr", self._load_asr), ("piper", self._load_piper),
+                   ("elevenlabs", self._load_elevenlabs), ("vad", self._load_vad), ("llm", self._load_llm))
         for name, loader in loaders:
             self.events[name] = threading.Event()
             threading.Thread(target=self._load, args=(name, loader), daemon=True).start()
@@ -99,28 +102,33 @@ class Engine:
         self.provider.load()
         return self.provider
 
-    def _load_tts(self):
-        from .speech import ElevenLabsTTS, PiperTTS
-        if self.tts_provider == "elevenlabs":
-            return ElevenLabsTTS(api_key=os.getenv("ELEVEN_API_KEY", ""), voice_id=os.getenv("DL_ELEVENLABS_VOICE_ID", ""),
-                                 model=os.getenv("DL_ELEVENLABS_MODEL", "eleven_v3"),
-                                 sample_rate=int(os.getenv("DL_ELEVENLABS_SAMPLE_RATE", "22050")),
-                                 fast_model=os.getenv("DL_ELEVENLABS_FAST_MODEL", ""))
-        if self.tts_provider == "piper":
-            tts = PiperTTS(project_path(os.getenv("DL_PIPER_VOICE", "models/ur_PK-aegis_female-medium.onnx")),
-                           project_path(os.getenv("DL_PIPER_ENGLISH_VOICE", "models/en_US-lessac-medium.onnx")))
-            tts._render("Hello.", urdu=False)
-            tts._render("سلام", urdu=True)
-            return tts
-        raise ValueError("DL_TTS_PROVIDER must be piper or elevenlabs")
+    def _load_piper(self):
+        from .speech import PiperTTS
+        tts = PiperTTS(project_path(os.getenv("DL_PIPER_VOICE", "models/ur_PK-aegis_female-medium.onnx")),
+                       project_path(os.getenv("DL_PIPER_ENGLISH_VOICE", "models/en_US-lessac-medium.onnx")))
+        tts._render("Hello.", urdu=False)
+        tts._render("سلام", urdu=True)
+        return tts
 
-    def greeting_audio(self):
-        """The call's opening line, synthesised once and reused."""
+    def _load_elevenlabs(self):
+        from .speech import ElevenLabsTTS
+        return ElevenLabsTTS(api_key=os.getenv("ELEVEN_API_KEY", ""), voice_id=os.getenv("DL_ELEVENLABS_VOICE_ID", ""),
+                             model=os.getenv("DL_ELEVENLABS_MODEL", "eleven_v3"),
+                             sample_rate=int(os.getenv("DL_ELEVENLABS_SAMPLE_RATE", "22050")),
+                             fast_model=os.getenv("DL_ELEVENLABS_FAST_MODEL", ""))
+
+    def voices(self):
+        """Labels for the page's voice picker."""
+        return {"piper": "Piper (local)", "elevenlabs": f"ElevenLabs {os.getenv('DL_ELEVENLABS_MODEL', 'eleven_v3')} (cloud)"}
+
+    def greeting_audio(self, voice=None):
+        """The call's opening line, synthesised once per voice and reused."""
+        voice = voice or self.tts_provider
         with self.greeting_lock:
-            if self.greeting is None:
-                tts = self.require("tts")
-                self.greeting = (tts._render(GREETING, urdu=True), tts.sample_rate)
-            return self.greeting
+            if voice not in self.greetings:
+                tts = self.require(voice)
+                self.greetings[voice] = (tts._render(GREETING, urdu=True), tts.sample_rate)
+            return self.greetings[voice]
 
     def require(self, name):
         self.events[name].wait()
@@ -134,9 +142,9 @@ class Engine:
                 return "loading"
             return "error" if name in self.errors else "ready"
         s = self.settings
-        tts = f"elevenlabs:{os.getenv('DL_ELEVENLABS_MODEL', 'eleven_v3')}" if self.tts_provider == "elevenlabs" else self.tts_provider
         return dict(llm=f"{s.provider}:{s.model}", llm_error=self.llm_error, asr=self.asr_name,
-                    asr_device=os.getenv("DL_WHISPER_DEVICE", "cpu"), asr_language=self.asr_language or "auto", tts=tts,
+                    asr_device=os.getenv("DL_WHISPER_DEVICE", "cpu"), asr_language=self.asr_language or "auto",
+                    tts=self.tts_provider, voices=self.voices(),
                     rag_default=s.rag, top_k=s.top_k, threshold=s.threshold, history_turns=s.history_turns,
                     end_of_speech_s=self.vad_options["min_silence_duration"],
                     components={n: state(n) for n in self.events}, errors=self.errors)
@@ -154,7 +162,7 @@ class Engine:
             self.dialogue = Dialogue(self.provider, self.require("retrieval"), s.rag, s.threshold, s.history_turns, s.top_k)
         return self.dialogue
 
-    def turn(self, text=None, wav=None, mode="rag", speak=True):
+    def turn(self, text=None, wav=None, mode="rag", speak=True, voice=None):
         result = dict(mode=mode)
         with self.turn_lock:
             try:
@@ -181,7 +189,7 @@ class Engine:
         if speak:
             try:
                 started = time.perf_counter()
-                tts = self.require("tts")
+                tts = self.require(voice or self.tts_provider)
                 pcm = tts._render(spoken_text(result["text"]))
                 result["tts_ms"] = (time.perf_counter()-started)*1000
                 result["audio"] = base64.b64encode(_wav(pcm, tts.sample_rate)).decode()
@@ -219,14 +227,17 @@ def make_app(engine, port):
         if mode not in MODES:
             raise web.HTTPBadRequest(text="mode must be rag, norag or retrieve")
         speak = request.query.get("speak", "1") == "1"
+        voice = request.query.get("voice", engine.tts_provider)
+        if voice not in VOICES:
+            raise web.HTTPBadRequest(text="voice must be piper or elevenlabs")
         if request.content_type == "audio/wav":
             wav = await request.read()
-            result = await asyncio.to_thread(engine.turn, wav=wav, mode=mode, speak=speak)
+            result = await asyncio.to_thread(engine.turn, wav=wav, mode=mode, speak=speak, voice=voice)
         else:
             text = ((await request.json()).get("text") or "").strip()
             if not text:
                 raise web.HTTPBadRequest(text="Empty question")
-            result = await asyncio.to_thread(engine.turn, text=text, mode=mode, speak=speak)
+            result = await asyncio.to_thread(engine.turn, text=text, mode=mode, speak=speak, voice=voice)
         return web.json_response(result, dumps=lambda o: json.dumps(o, ensure_ascii=False))
 
     async def call(request):

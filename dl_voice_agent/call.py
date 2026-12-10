@@ -22,9 +22,12 @@ import functools
 import json
 import logging
 import os
+import re
 import threading
+from collections import deque
 import time
 
+import numpy as np
 from aiohttp import WSMsgType
 from livekit import rtc
 from livekit.agents.vad import VADEventType
@@ -33,7 +36,13 @@ from .dialogue import GREETING, URDU_SCRIPT, Dialogue, SpeechChunker
 
 RATE = 16000
 MODES = {"rag", "norag", "retrieve"}
+VOICES = {"piper", "elevenlabs"}
 PREFETCH = 2  # sentences being synthesised at once: the one being sent and the next
+DUCK_S = 0.15  # speech over the reply after which the page turns the reply down
+RECHECK_S = 0.6  # more speech before a failed barge-in check is repeated
+ECHO_SHARE = 0.7  # share of heard words found in the reply that marks the sound as echo
+ECHO_MATCH = 0.75  # loudness-pattern correlation with the playing reply that marks the sound as echo
+WORD = re.compile(r"[^\W\d_]{2,}")  # words of two or more letters, any script
 logger = logging.getLogger(__name__)
 
 
@@ -43,6 +52,42 @@ def _now():
 
 def _ms(start, end=None):
     return round(((end or _now()) - start) * 1000)
+
+
+def _words(text):
+    return [w.lower() for w in WORD.findall(text or "")]
+
+
+def _echo_score(mic, reply, rate, offset):
+    """How closely the microphone clip follows the reply audio that was playing at the same time.
+
+    Compares 10 ms loudness envelopes (log RMS) by correlation, at every lag up to 1 s either side of
+    where the clip should sit in the reply (offset, in seconds from the start of playback), because
+    output and input latency are not known exactly. Echo of the reply scores near 1; the user's voice,
+    with or without some echo under it, scores low.
+    """
+    x = np.frombuffer(mic, dtype=np.int16).astype(np.float32)
+    y = np.frombuffer(reply, dtype=np.int16).astype(np.float32)
+    if rate != RATE and len(y):
+        y = np.interp(np.arange(0, len(y) - 1, rate / RATE), np.arange(len(y)), y)
+    start = max(0, int((offset - 1.0) * RATE))
+    y = y[start:max(start, int((offset + 1.0) * RATE) + len(x))]
+
+    def envelope(a, hop=160):
+        n = len(a) // hop
+        return np.log1p(np.sqrt((a[:n * hop].reshape(n, hop) ** 2).mean(axis=1)))
+
+    ex, ey = envelope(x), envelope(y)
+    if len(ex) < 20 or len(ey) < len(ex) or ex.std() < 1e-6:
+        return 0.0
+    ex = (ex - ex.mean()) / ex.std()
+    windows = np.lib.stride_tricks.sliding_window_view(ey, len(ex))
+    spread = windows.std(axis=1)
+    ok = spread > 1e-6
+    if not ok.any():
+        return 0.0
+    scores = ((windows[ok] - windows[ok].mean(axis=1, keepdims=True)) / spread[ok, None] * ex).mean(axis=1)
+    return float(scores.max())
 
 
 def _quiet(future):
@@ -74,12 +119,19 @@ class CallSession:
         s = engine.settings
         self.dialogue = Dialogue(engine.provider, None, s.rag, s.threshold, s.history_turns, s.top_k)
         self.mode = "rag" if s.rag else "norag"
+        self.voice = getattr(engine, "tts_provider", "piper")  # TTS used from the next reply on
         self.speak, self.barge_in, self.mic = True, True, False
-        self.barge_in_s = float(os.getenv("DL_BARGE_IN_MIN_S", "0.3"))
-        # Browser echo cancellation turns the user's voice down while the assistant plays, so barge-in
-        # uses its own, lower speech threshold and tolerates short dips below it.
-        self.barge_in_threshold = float(os.getenv("DL_BARGE_IN_ACTIVATION", "0.35"))
-        self.barge_speech = self.barge_gap = 0.0  # speech heard over the assistant, and the dip since
+        # Barge-in: seconds of speech over the reply before Whisper checks it, the Silero probability
+        # that counts as speech, and how many words the check must find.
+        self.barge_in_s = float(os.getenv("DL_BARGE_IN_MIN_S", "0.4"))
+        self.barge_in_threshold = float(os.getenv("DL_BARGE_IN_ACTIVATION", "0.5"))
+        self.barge_in_words = int(os.getenv("DL_BARGE_IN_MIN_WORDS", "1"))
+        self.recent = deque(maxlen=8)  # last 0.26 s of microphone audio, the lead-in of an interruption
+        self.barge_check, self.ducked = None, False
+        self.reply_words = set()  # words of the reply being spoken, to recognise its echo
+        self.reply_pcm, self.reply_rate, self.reply_turn = bytearray(), RATE, None  # its audio, as sent
+        self.playback_t0 = None  # when the browser started playing it
+        self._reset_barge_in()
         self.early_asr_s = float(os.getenv("DL_EARLY_ASR_S", "0.2"))
         self.turn, self.count, self.carry = None, 0, ""
         self.playing = None  # number of the turn whose audio the browser is playing
@@ -103,7 +155,7 @@ class CallSession:
             listener = asyncio.create_task(self._listen())
         except RuntimeError as exc:  # typed questions still work without voice activity detection
             await self._send(type="error", message=f"Voice call unavailable: {exc}")
-        await self._send(type="ready", mode=self.mode, rate=RATE, voice=self.vad is not None,
+        await self._send(type="ready", mode=self.mode, rate=RATE, listening=self.vad is not None, tts=self.voice,
                          barge_in_min_s=self.barge_in_s, end_of_speech_s=self.engine.vad_options["min_silence_duration"])
         try:
             async for message in self.ws:
@@ -144,9 +196,13 @@ class CallSession:
                 self.mode = message["mode"]
             self.speak = bool(message.get("speak", self.speak))
             self.barge_in = bool(message.get("barge_in", self.barge_in))
+            if message.get("voice") in VOICES:
+                self.voice = message["voice"]
         elif kind == "playback":
             if message.get("state") == "start":
                 self.playing = message.get("turn")
+                if self.playing == self.reply_turn:
+                    self.playback_t0 = _now()
             elif self.playing == message.get("turn"):
                 self.playing = None
         elif kind == "stop":
@@ -202,26 +258,76 @@ class CallSession:
             logger.exception("VAD loop stopped")
 
     async def _track_barge_in(self, event):
-        """Interrupt once the user has talked over the assistant for barge_in_s, allowing dips of
-        up to 0.2 s. The browser lowers the assistant's volume while it hears the user."""
+        """Decide whether the user is really talking over the assistant.
+
+        Speech at the barge-in threshold (dips of up to 0.25 s allowed) is collected with a short
+        lead-in. After DUCK_S the page turns the reply down; after barge_in_s Whisper transcribes what
+        was heard, and the reply is cut only if that holds real words that are not the assistant's own
+        reply coming back through the speakers. Noise, clicks and echo decode to nothing or to the
+        reply's words, so they never interrupt. If the check fails while the sound goes on, it is
+        repeated with more audio.
+        """
+        pcm = b"".join(f.data.tobytes() for f in event.frames)
+        lead_in = b"".join(self.recent)
+        self.recent.append(pcm)
         if not self._busy():
-            self.barge_speech = self.barge_gap = 0.0
+            self._reset_barge_in()
             return
         window = sum(f.samples_per_channel for f in event.frames) / RATE or 0.032
         if event.probability >= self.barge_in_threshold:
-            if self.barge_speech == 0:
-                await self._send(type="user_speaking")
+            if not self.barge_speech:
+                self.barge_audio = bytearray(lead_in)
+                self.barge_t0 = _now() - (len(lead_in) + len(pcm)) / 2 / RATE
             self.barge_speech += window
             self.barge_gap = 0.0
         elif self.barge_speech:
             self.barge_gap += window
-            if self.barge_gap > 0.2:
-                self.barge_speech = self.barge_gap = 0.0
-                await self._send(type="user_silent")
-        if self.barge_speech >= self.barge_in_s:
-            logger.info("Barge-in after %.2f s of speech", self.barge_speech)
-            self.barge_speech = self.barge_gap = 0.0
+            if self.barge_gap > 0.25:
+                self._reset_barge_in()
+                if self.ducked and self.barge_check is None:
+                    self.ducked = False
+                    await self._send(type="user_silent")
+                return
+        if not self.barge_speech:
+            return
+        self.barge_audio += pcm
+        if self.barge_speech >= DUCK_S and not self.ducked:
+            self.ducked = True
+            await self._send(type="user_speaking")
+        if self.barge_speech >= self.barge_next and self.barge_check is None:
+            self.barge_next = self.barge_speech + RECHECK_S
+            self.barge_check = asyncio.ensure_future(self._confirm_barge_in(bytes(self.barge_audio), self.barge_t0))
+
+    def _reset_barge_in(self):
+        self.barge_speech = self.barge_gap = 0.0
+        self.barge_next = self.barge_in_s
+        self.barge_audio = bytearray()
+
+    async def _confirm_barge_in(self, pcm, started):
+        match = 0.0
+        try:
+            wav = rtc.AudioFrame(pcm, RATE, 1, len(pcm)//2).to_wav_bytes()
+            transcription = asyncio.ensure_future(self._transcribe(wav))
+            if self.playback_t0 is not None:
+                match = await self._job(_echo_score, pcm, bytes(self.reply_pcm), self.reply_rate, started - self.playback_t0)
+            text, _, _ = await transcription
+        except Exception:
+            logger.exception("Barge-in check failed")
+            text = ""
+        finally:
+            self.barge_check = None
+        heard = _words(text)
+        echo = match >= ECHO_MATCH or bool(heard) and sum(w in self.reply_words for w in heard) / len(heard) >= ECHO_SHARE
+        if self._busy() and len(heard) >= self.barge_in_words and not echo:
+            logger.info("Barge-in (echo match %.2f): %r", match, text)
+            self._reset_barge_in()
+            self.ducked = False
             await self._interrupt("voice")
+            return
+        logger.info("Not an interruption (%s, echo match %.2f): %r", "echo of the reply" if echo else "no words", match, text)
+        if not self.barge_speech and self.ducked:  # the sound has already stopped
+            self.ducked = False
+            await self._send(type="user_silent")
 
     def _track_pause(self, event):
         """Follow the utterance window by window and start Whisper once a pause is long enough."""
@@ -371,7 +477,8 @@ class CallSession:
     async def _speak(self, turn, speech):
         """Synthesise sentences in order, the next one while the current one is still being sent, and
         forward each sentence's audio in chunks as the TTS produces it."""
-        tts = await self._job(self.engine.require, "tts")
+        tts = await self._job(self.engine.require, self.voice)
+        self.reply_words = set()
         renders = asyncio.Queue()
         slots = asyncio.Semaphore(PREFETCH)
 
@@ -400,6 +507,7 @@ class CallSession:
                     if await self._send_audio(turn, pcm, tts.sample_rate) and not sent:
                         sent = True
                         turn.spoken.append(sentence)
+                        self.reply_words.update(_words(sentence))
                 turn.timings["tts_ms"] = turn.timings.get("tts_ms", 0) + _ms(started)
         finally:
             planner.cancel()
@@ -428,8 +536,9 @@ class CallSession:
         await self._job(work)
 
     async def _speak_greeting(self, turn):
+        self.reply_words = set(_words(GREETING))
         if self.speak:
-            pcm, rate = await self._job(self.engine.greeting_audio)
+            pcm, rate = await self._job(self.engine.greeting_audio, self.voice)
             await self._send_audio(turn, pcm, rate)
         await self._send(type="turn_end", turn=turn.number, timings={})
 
@@ -438,6 +547,10 @@ class CallSession:
             if turn.cancel.is_set() or self.ws.closed or not pcm:
                 return False
             turn.timings.setdefault("first_audio_ms", _ms(turn.started))
+            if self.reply_turn != turn.number:
+                self.reply_pcm, self.reply_turn, self.playback_t0 = bytearray(), turn.number, None
+            self.reply_pcm += pcm
+            self.reply_rate = rate
             await self.ws.send_str(json.dumps(dict(type="audio", turn=turn.number, rate=rate)))
             await self.ws.send_bytes(pcm)
         return True

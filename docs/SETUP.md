@@ -55,10 +55,10 @@ Copy `.env.example` to `.env` and edit it. `.env` is git-ignored; put real keys 
 | `DL_HISTORY_TURNS` | `6` | Conversation turns kept in the prompt |
 | `DL_WHISPER_MODEL` | empty (use `DEPLOYED.json`) | ASR model directory |
 | `DL_WHISPER_LANGUAGE` | `auto` | `auto`, `ur` or `en` |
-| `DL_TTS_PROVIDER` | `piper` | `piper` (local) or `elevenlabs` (cloud; needs `ELEVEN_API_KEY` and a voice ID) |
+| `DL_TTS_PROVIDER` | `piper` | `piper` (local) or `elevenlabs` (cloud; needs `ELEVEN_API_KEY` and a voice ID). In the web UI this is the default; the Voice menu switches between them |
 | `DL_ELEVENLABS_MODEL`, `DL_ELEVENLABS_FAST_MODEL` | `eleven_v3`, empty | ElevenLabs model; optional faster model (for example `eleven_flash_v2_5`) for text with no Urdu script |
 | `DL_VAD_*` | see file | Silero endpointing thresholds. `DL_VAD_MIN_SILENCE_S` is the pause that ends a turn |
-| `DL_BARGE_IN_MIN_S`, `DL_BARGE_IN_ACTIVATION` | `0.3`, `0.35` | Web UI call: seconds of speech, at this Silero probability or above, that interrupt a reply. Lower the probability if talking over the assistant does not stop it; raise it if the assistant interrupts itself |
+| `DL_BARGE_IN_MIN_S`, `DL_BARGE_IN_ACTIVATION`, `DL_BARGE_IN_MIN_WORDS` | `0.4`, `0.5`, `1` | Web UI call: after this much speech over a reply (at this Silero probability), Whisper checks it; the reply stops only if it holds this many words that are not the reply's own echo. Noise and clicks only turn the reply down for a moment. Lower the probability if talking over the assistant is not noticed; raise the word count if background talk interrupts it |
 | `DL_EARLY_ASR_S` | `0.2` | Web UI call: pause after which Whisper starts early |
 | `DL_OLLAMA_KEEP_ALIVE` | `30m` | How long Ollama keeps the model loaded between turns |
 | `DL_DEMO_ECHO` | `true` | Print the transcript, evidence and timings for each turn in the console |
@@ -75,7 +75,7 @@ For a local LLM, install [Ollama](https://ollama.com) and run `ollama pull qwen2
 .\.venv\Scripts\python.exe -m dl_voice_agent.cli --retrieve-only --question "Leeds Computer Science BSc IELTS"
 ```
 
-- **Web UI** (`http://127.0.0.1:8765`): a hands-free call and typed questions, RAG / no-RAG / retrieve-only modes, sources, citations and per-stage timings. Press **Start call**, talk, and pause: the turn ends by itself, and the reply is spoken sentence by sentence while the rest is still being generated. Talking over the reply stops it. Use headphones, or untick **Interrupt by talking** if the assistant hears itself through the speakers. The server loads and warms every model at start-up; wait for the five status dots to turn green.
+- **Web UI** (`http://127.0.0.1:8765`): a hands-free call and typed questions, RAG / no-RAG / retrieve-only modes, sources, citations and per-stage timings. Press **Start call**, talk, and pause: the turn ends by itself, and the reply is spoken sentence by sentence while the rest is still being generated. Talking over the reply stops it. Use headphones, or untick **Interrupt by talking** if the assistant hears itself through the speakers. **Voice** picks the text-to-speech for the next reply: Piper (local, fastest) or ElevenLabs (cloud, needs a key and quota); the browser remembers the choice. The server loads and warms every model at start-up; wait for the status dots to turn green (the ElevenLabs dot is red when no key is set, which matters only if you pick it).
 - **Voice console**: microphone conversation through LiveKit, with barge-in. Use headphones so the assistant does not hear itself.
 - **CLI**: text conversation. `/reset` clears the history and `/quit` exits. `--no-rag` disables retrieval.
 
