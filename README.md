@@ -88,6 +88,7 @@ The default LLM is a local Ollama `qwen2.5:7b`. Gemini and Groq also work: set `
 - [DEMO](docs/DEMO.md): live demonstration script
 - [STATUS](docs/STATUS.md): what is complete and what remains
 - [EXPERIMENT_LOG](docs/EXPERIMENT_LOG.md): dated record of the work
+- [Project report, two pages (PDF)](docs/PROJECT_REPORT.pdf)
 - [Project overview (PDF)](docs/PROJECT_OVERVIEW.pdf) and [report draft](docs/SEMESTER_REPORT_DRAFT.md)
 
 ## Data and licences
