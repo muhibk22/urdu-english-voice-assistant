@@ -1,0 +1,365 @@
+{
+  "status": {
+    "state": "ready",
+    "errors": {},
+    "device": "cuda",
+    "compute": "float16",
+    "partial_s": 1.0,
+    "finetuned": true,
+    "finetuned_name": "A1-run003-ct2-fp16",
+    "lanes": [
+      {
+        "key": "a",
+        "title": "No language hint",
+        "model": "pretrained",
+        "language": "auto",
+        "path": "asr-small/536b0662742c02347bc0e980a01041f333bce120"
+      },
+      {
+        "key": "b",
+        "title": "Urdu hint",
+        "model": "pretrained",
+        "language": "ur",
+        "path": "asr-small/536b0662742c02347bc0e980a01041f333bce120"
+      },
+      {
+        "key": "c",
+        "title": "Fine-tuned",
+        "model": "finetuned",
+        "language": "auto",
+        "path": "asr-deploy/A1-run003-ct2-fp16"
+      }
+    ]
+  },
+  "pooled_wer": {
+    "a": 0.75,
+    "b": 1.552,
+    "c": 0.353
+  },
+  "rows": [
+    {
+      "card": "ur-1",
+      "lane": "a",
+      "wer": 1.0,
+      "script": "devanagari",
+      "wrong_script": true,
+      "decode_ms": 518,
+      "text": "माजिस्चर के भी इस्ची कम्पिल्टर साँईन्स के लिए अएदी में कितने पौईंट्स चाहें?"
+    },
+    {
+      "card": "ur-1",
+      "lane": "b",
+      "wer": 0.4,
+      "script": "urdu",
+      "wrong_script": false,
+      "decode_ms": 320,
+      "text": "مانجسٹر کے بی ایسی کمپلٹر سائنس کے لیے آئی بی میں کتنے پوائنٹs چاہیں"
+    },
+    {
+      "card": "ur-1",
+      "lane": "c",
+      "wer": 0.133,
+      "script": "urdu",
+      "wrong_script": false,
+      "decode_ms": 460,
+      "text": "مانچسٹر کے بی ایس سی کمپیوٹر سائنس کے لئے آئی بی میں کتنے پوائنٹس جاہیں۔"
+    },
+    {
+      "card": "en-1",
+      "lane": "a",
+      "wer": 0.111,
+      "script": "latin",
+      "wrong_script": false,
+      "decode_ms": 237,
+      "text": "What about the yields requirement for the same course?"
+    },
+    {
+      "card": "en-1",
+      "lane": "b",
+      "wer": 1.0,
+      "script": "urdu",
+      "wrong_script": true,
+      "decode_ms": 229,
+      "text": "کیا ہے کہ ایلٹس کی حالت لہذا حالت ہے؟"
+    },
+    {
+      "card": "en-1",
+      "lane": "c",
+      "wer": 0.222,
+      "script": "latin",
+      "wrong_script": false,
+      "decode_ms": 195,
+      "text": "What about the yield's requirement for the same course?"
+    },
+    {
+      "card": "mx-1",
+      "lane": "a",
+      "wer": 1.0,
+      "script": "devanagari",
+      "wrong_script": true,
+      "decode_ms": 375,
+      "text": "लीज देट साँईज भीश्ची का युकस तोट की आए,"
+    },
+    {
+      "card": "mx-1",
+      "lane": "b",
+      "wer": 0.667,
+      "script": "urdu",
+      "wrong_script": false,
+      "decode_ms": 195,
+      "text": "لیٹھ دیٹھ سائنس بیسی کا یکس توت کیا ہے"
+    },
+    {
+      "card": "mx-1",
+      "lane": "c",
+      "wer": 0.889,
+      "script": "urdu",
+      "wrong_script": false,
+      "decode_ms": 311,
+      "text": "لیڈز ڈیٹر سائنس بی ایس سی کا یوکس ستود کیا ہے۔"
+    },
+    {
+      "card": "en-2",
+      "lane": "a",
+      "wer": 0.0,
+      "script": "latin",
+      "wrong_script": false,
+      "decode_ms": 198,
+      "text": "Sorry, I meant Leeds Computer Science, not Manchester."
+    },
+    {
+      "card": "en-2",
+      "lane": "b",
+      "wer": 1.5,
+      "script": "urdu",
+      "wrong_script": true,
+      "decode_ms": 263,
+      "text": "اسی طرح میں مجھے سیونٹی کی مجھے مجھے مجھے سیونٹی نہیں ہے"
+    },
+    {
+      "card": "en-2",
+      "lane": "c",
+      "wer": 0.0,
+      "script": "latin",
+      "wrong_script": false,
+      "decode_ms": 190,
+      "text": "Sorry, I meant Leeds computer science, not Manchester."
+    },
+    {
+      "card": "ur-2",
+      "lane": "a",
+      "wer": 1.0,
+      "script": "devanagari",
+      "wrong_script": true,
+      "decode_ms": 373,
+      "text": "लेड़्स यूनीवर्सिती में दाखली की आखरी तारीष किया है"
+    },
+    {
+      "card": "ur-2",
+      "lane": "b",
+      "wer": 0.444,
+      "script": "urdu",
+      "wrong_script": false,
+      "decode_ms": 217,
+      "text": "لیبز یونیوورسٹی میں داخلی کی آخری تاریش کیا ہے۔"
+    },
+    {
+      "card": "ur-2",
+      "lane": "c",
+      "wer": 0.222,
+      "script": "urdu",
+      "wrong_script": false,
+      "decode_ms": 283,
+      "text": "لیڈز یونیورسٹی میں داخلہ کی آخری تاریش کیا ہے۔"
+    },
+    {
+      "card": "mx-2",
+      "lane": "a",
+      "wer": 1.0,
+      "script": "devanagari",
+      "wrong_script": true,
+      "decode_ms": 1103,
+      "text": "मच्छिष्च्च्च्च्च्च्च्च्च्च्च्च्च्च्च्च्च्च्च्च्च्च्च्च्च्च्च्च्च्च्च्च्च्च्च्च्च्च्च्च्च्च्च्च्च्च्च्च्च्च्च्च्च्च्च्च्च्च्च्च्च्च्च्च्च्च्च्च्च्च्च्"
+    },
+    {
+      "card": "mx-2",
+      "lane": "b",
+      "wer": 0.7,
+      "script": "urdu",
+      "wrong_script": false,
+      "decode_ms": 230,
+      "text": "مجھس چمہ کمپیوٹر سائنس کے لیے ایلس کو کتنا چاہیئے؟"
+    },
+    {
+      "card": "mx-2",
+      "lane": "c",
+      "wer": 0.9,
+      "script": "urdu",
+      "wrong_script": false,
+      "decode_ms": 339,
+      "text": "مچھسچمیں کمپیوٹل سائنس کیلئے ایلس کو کتنا چاہئے؟"
+    },
+    {
+      "card": "en-3",
+      "lane": "a",
+      "wer": 0.0,
+      "script": "latin",
+      "wrong_script": false,
+      "decode_ms": 205,
+      "text": "What is the international tuition fee for it in 2027?"
+    },
+    {
+      "card": "en-3",
+      "lane": "b",
+      "wer": 1.0,
+      "script": "urdu",
+      "wrong_script": true,
+      "decode_ms": 215,
+      "text": "ہمارے کیا ہے کہ ایسا ایسا بیٹنے کیا ہے؟"
+    },
+    {
+      "card": "en-3",
+      "lane": "c",
+      "wer": 0.0,
+      "script": "latin",
+      "wrong_script": false,
+      "decode_ms": 189,
+      "text": "What is the international tuition fee for it in 2027?"
+    },
+    {
+      "card": "ur-3",
+      "lane": "a",
+      "wer": 1.0,
+      "script": "devanagari",
+      "wrong_script": true,
+      "decode_ms": 360,
+      "text": "क्या मुछे अंग्रेजी जबान का इम्तिहान देना होगा?"
+    },
+    {
+      "card": "ur-3",
+      "lane": "b",
+      "wer": 0.0,
+      "script": "urdu",
+      "wrong_script": false,
+      "decode_ms": 194,
+      "text": "کیا مجھے انگریزی زبان کا امتحان دینا ہوگا؟"
+    },
+    {
+      "card": "ur-3",
+      "lane": "c",
+      "wer": 0.25,
+      "script": "urdu",
+      "wrong_script": false,
+      "decode_ms": 278,
+      "text": "کہ مُچھے انگریزی زبان کا امتحان دینا ہوگا؟"
+    },
+    {
+      "card": "mx-3",
+      "lane": "a",
+      "wer": 1.0,
+      "script": "devanagari",
+      "wrong_script": true,
+      "decode_ms": 476,
+      "text": "क्या अलेपल्स के बगर भीएश्ठी में अद्मिशन हुसकता है?"
+    },
+    {
+      "card": "mx-3",
+      "lane": "b",
+      "wer": 0.364,
+      "script": "urdu",
+      "wrong_script": false,
+      "decode_ms": 214,
+      "text": "کیا علیپلز کے بغیر بیسی میں ادمشن ہو سکتا ہے؟"
+    },
+    {
+      "card": "mx-3",
+      "lane": "c",
+      "wer": 0.545,
+      "script": "urdu",
+      "wrong_script": false,
+      "decode_ms": 301,
+      "text": "کیا علی پلز کے بغیر بی ایس سی میں ادمشن ہو سکتا ہے؟"
+    },
+    {
+      "card": "en-4",
+      "lane": "a",
+      "wer": 0.25,
+      "script": "latin",
+      "wrong_script": false,
+      "decode_ms": 195,
+      "text": "Wait, how many Yuka's choices can I make?"
+    },
+    {
+      "card": "en-4",
+      "lane": "b",
+      "wer": 13.875,
+      "script": "urdu",
+      "wrong_script": true,
+      "decode_ms": 1102,
+      "text": "حیرت کسی ایک ایک ایک ایک ایک ایک ایک ایک ایک ایک ایک ایک ایک ایک ایک ایک ایک ایک ایک ایک ایک ایک ایک ایک ایک ایک ایک ایک ایک ایک ایک ایک ایک ایک ایک ایک ایک ایک ایک ایک ایک ایک ایک ایک ایک ایک ایک ایک ایک ایک ایک ایک ایک ایک ایک ایک ایک ایک ایک ایک ایک ایک ایک ایک ایک ایک ایک ایک ایک ایک ایک ایک ایک ایک ایک ایک ایک ایک ایک ایک ایک ایک ایک ایک ایک ایک ایک ایک ایک ایک ایک ایک ایک ایک ایک ایک ایک ایک ایک ایک ایک ایک ایک ایک ایک ایک ایک ایک ا"
+    },
+    {
+      "card": "en-4",
+      "lane": "c",
+      "wer": 0.125,
+      "script": "latin",
+      "wrong_script": false,
+      "decode_ms": 226,
+      "text": "Wait, how many Yukis' choices can I make?"
+    },
+    {
+      "card": "ur-4",
+      "lane": "a",
+      "wer": 1.182,
+      "script": "devanagari",
+      "wrong_script": true,
+      "decode_ms": 407,
+      "text": "या कास के जरिये में तिक्नी उने विस्टीयो में दर्खास दे सकता हूँ"
+    },
+    {
+      "card": "ur-4",
+      "lane": "b",
+      "wer": 0.545,
+      "script": "urdu",
+      "wrong_script": false,
+      "decode_ms": 260,
+      "text": "یہاں کاس کے ذریعے میں تکنی یونیو رسیوں میں درخواس دے سکتا ہوں"
+    },
+    {
+      "card": "ur-4",
+      "lane": "c",
+      "wer": 0.273,
+      "script": "urdu",
+      "wrong_script": false,
+      "decode_ms": 340,
+      "text": "یہ قاس کے ذریعے میں ٹکنی یونیورسٹیوں میں درخواست دے سکتا ہوں۔"
+    },
+    {
+      "card": "mx-4",
+      "lane": "a",
+      "wer": 1.125,
+      "script": "devanagari",
+      "wrong_script": true,
+      "decode_ms": 377,
+      "text": "योखुस परसनल स्थाएप मन्त कितने बैज्स का होना चाहीए"
+    },
+    {
+      "card": "mx-4",
+      "lane": "b",
+      "wer": 0.625,
+      "script": "urdu",
+      "wrong_script": false,
+      "decode_ms": 213,
+      "text": "یک اس پرسنلس ٹائٹمنٹ کتنے بیٹس کا ہونا چاہیے؟"
+    },
+    {
+      "card": "mx-4",
+      "lane": "c",
+      "wer": 0.75,
+      "script": "urdu",
+      "wrong_script": false,
+      "decode_ms": 314,
+      "text": "یوکس پرسنل اسٹائکمنٹ کنے بیڈز کا ہونا چاہئے۔"
+    }
+  ]
+}

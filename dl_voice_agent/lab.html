@@ -1,0 +1,969 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ASR Lab · Education Voice Assistant</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@400;600&family=Noto+Sans+Devanagari:wght@400;500&display=swap">
+<style>
+  :root { --bg:#f7f7f5; --panel:#fff; --ink:#1d1d1b; --muted:#6b6b66; --line:#e3e2dd; --soft:#efeee9; --accent:#2f5d50;
+          --err:#a33a2b; --go:#2e7d4f; --stop:#b23a2c; --warn-bg:#fdf1dc; --warn-line:#e9c98a; --warn-ink:#6e4400;
+          --ok-bg:#e7f2ec; --ok-line:#b7d8c4; --ok-ink:#1f5e3b; --blue-bg:#e8eef8; --blue-line:#b5c6e3; --blue-ink:#24406e; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:15px/1.5 system-ui, "Segoe UI", sans-serif; background:var(--bg); color:var(--ink); }
+  .mono { font-family:ui-monospace, "Cascadia Mono", Consolas, monospace; }
+  .ur { font-family:"Noto Nastaliq Urdu", "Urdu Typesetting", "Jameel Noori Nastaleeq", serif; font-size:21px; line-height:2.25; }
+  .dv { font-family:"Noto Sans Devanagari", "Nirmala UI", sans-serif; font-size:19px; line-height:1.75; }
+  .lt { font-size:17px; line-height:1.6; }
+  header { display:flex; flex-wrap:wrap; align-items:center; gap:10px 22px; padding:12px 24px; background:var(--panel); border-bottom:1px solid var(--line); }
+  header h1 { font-size:15px; margin:0; font-weight:600; }
+  nav { display:flex; gap:18px; font-size:14px; }
+  nav a { color:var(--muted); text-decoration:none; padding:6px 0; border-bottom:2px solid transparent; }
+  nav a.on { color:var(--ink); font-weight:600; border-color:var(--accent); }
+  .spacer { flex:1; }
+  .chip { display:inline-flex; align-items:center; gap:6px; font-size:12px; padding:3px 10px; border-radius:999px; border:1px solid var(--line); color:#55554f; background:#fff; white-space:nowrap; }
+  .chip.ok { background:var(--ok-bg); border-color:var(--ok-line); color:var(--ok-ink); font-weight:600; }
+  .chip.warn { background:var(--warn-bg); border-color:var(--warn-line); color:var(--warn-ink); font-weight:600; }
+  .chip.blue { background:var(--blue-bg); border-color:var(--blue-line); color:var(--blue-ink); font-weight:600; }
+  .chip.fill { background:var(--accent); border-color:var(--accent); color:#fff; font-weight:600; }
+  .dot { width:7px; height:7px; border-radius:50%; background:#c9a227; display:inline-block; }
+  .dot.ready { background:#3a8a5c; } .dot.error { background:var(--err); }
+  main { max-width:1360px; margin:0 auto; padding:20px 24px 40px; display:flex; flex-direction:column; gap:16px; }
+  .titlerow { display:flex; flex-wrap:wrap; align-items:flex-end; gap:12px 18px; }
+  .titlerow h2 { margin:0; font-size:26px; letter-spacing:-.01em; }
+  .titlerow p { margin:2px 0 0; color:var(--muted); font-size:14px; }
+  button { font:inherit; border:1px solid var(--line); background:var(--panel); border-radius:9px; padding:8px 14px; cursor:pointer; color:var(--ink); }
+  button:disabled { opacity:.5; cursor:default; }
+  button.primary { background:var(--accent); border-color:var(--accent); color:#fff; font-weight:600; }
+  .seg { display:flex; border:1px solid var(--line); border-radius:9px; overflow:hidden; background:#fff; }
+  .seg button { border:0; border-radius:0; font-size:13px; padding:8px 14px; color:#55554f; }
+  .seg button.on { background:var(--accent); color:#fff; font-weight:600; }
+  label.check { display:flex; align-items:center; gap:7px; font-size:13px; color:#55554f; cursor:pointer; }
+  input[type=checkbox], input[type=radio] { accent-color:var(--accent); width:16px; height:16px; }
+  .panel { background:var(--panel); border:1px solid var(--line); border-radius:12px; }
+  .bar { display:flex; flex-wrap:wrap; align-items:center; gap:12px 18px; padding:12px 16px; }
+  #micbtn { width:48px; height:48px; border-radius:50%; border:0; background:var(--go); color:#fff; display:flex; align-items:center; justify-content:center; padding:0; }
+  #micbtn.on { background:var(--stop); }
+  .live { display:flex; flex-direction:column; min-width:150px; }
+  .live b { font-size:14px; display:flex; align-items:center; gap:8px; }
+  .pulse { width:10px; height:10px; border-radius:50%; background:#c8c7c1; }
+  .hearing .pulse { background:var(--go); animation:beat .6s infinite alternate; }
+  .listening .pulse { background:var(--go); }
+  .busy .pulse { background:#c9a227; animation:beat .4s infinite alternate; }
+  @keyframes beat { from { transform:scale(.7); opacity:.6; } to { transform:scale(1.25); opacity:1; } }
+  @media (prefers-reduced-motion: reduce) { .pulse { animation:none !important; } }
+  .meter { width:70px; height:6px; border-radius:3px; background:var(--line); overflow:hidden; }
+  .meter i { display:block; height:100%; width:0; background:var(--go); transition:width 60ms linear; }
+  .stable-demo { font-size:13px; } .tent-demo { font-size:13px; }
+  .tent { color:#6e6e68; text-decoration:underline dashed #b4b3ac; text-underline-offset:6px; }
+  /* read-this card */
+  #card { display:none; align-items:center; gap:22px; padding:18px 22px; background:#1f3a33; color:#fff; border-radius:14px; flex-wrap:wrap; }
+  #card.show { display:flex; }
+  #card .meta { display:flex; flex-direction:column; gap:6px; min-width:130px; }
+  #card .count { font-size:12px; color:#b8d0c7; }
+  #card .cat { border:1px solid #5d7f74; color:#dfece7; background:transparent; align-self:flex-start; }
+  #cardtext { flex:1 1 420px; margin:0; text-align:center; font-size:28px; line-height:2; }
+  #cardtext.lt { font-size:24px; }
+  #card button { background:transparent; color:#fff; border-color:#5d7f74; }
+  #card button.primary { background:#fff; color:#1f3a33; border-color:#fff; }
+  #card button.pulse-next { box-shadow:0 0 0 3px #9dd4bd; }
+  #card button.play { background:#E8A15A; color:#1f2a27; border-color:#E8A15A; font-weight:600; }
+  #card button.play.on { background:#b23a2c; color:#fff; border-color:#b23a2c; }
+  #card button:disabled { opacity:.45; cursor:not-allowed; }
+  #card .scored { background:#d8efe4; border-color:#d8efe4; color:#1f3a33; font-weight:700; display:none; }
+  #card.done .scored { display:inline-flex; } #card.done #cardtext { opacity:.75; }
+  #cardagain { display:none; } #card.done #cardagain { display:inline-block; }
+  .hrow .count { display:flex; align-items:center; gap:6px; font-size:12px; color:#55554f; flex:none; }
+  .hrow.off .lines span:first-child { text-decoration:line-through; color:var(--muted); }
+  /* lanes */
+  #lanes { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:14px; }
+  @media (max-width: 980px) { #lanes { grid-template-columns:1fr; } }
+  .lane { display:flex; flex-direction:column; min-height:400px; overflow:hidden; }
+  .lane.main { border:2px solid var(--accent); }
+  .lane .head { display:flex; gap:10px; align-items:flex-start; padding:14px 16px 10px; border-bottom:1px solid var(--soft); }
+  .lane .head h3 { margin:2px 0 0; font-size:18px; }
+  .lbl { font-size:11px; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); font-weight:600; margin:0; }
+  .lane .path { margin:0; font-size:12px; color:var(--muted); overflow-wrap:anywhere; }
+  .lane .body { flex:1; padding:14px 16px; display:flex; flex-direction:column; gap:10px; }
+  .lane .text, .lane .tokens { margin:0; min-height:56px; max-height:260px; overflow-y:auto; overflow-wrap:anywhere; }
+  .lane .text.empty { color:#9a9993; font-size:14px; font-style:italic; font-family:inherit; line-height:1.5; }
+  .lane .score { display:flex; align-items:baseline; gap:6px; }
+  .lane .score b { font-size:26px; font-weight:500; }
+  .good { color:var(--go); } .bad { color:var(--err); } .mid { color:#8a5a00; }
+  .formed { display:flex; flex-direction:column; gap:3px; font-size:12px; color:#7d7d77; }
+  .formed span.rev { color:var(--err); }
+  .formed .t { font-size:13px; }
+  .formed > span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .badges { display:flex; flex-wrap:wrap; gap:6px; padding:0 16px 12px; }
+  .stats { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); border-top:1px solid var(--soft); font-size:12px; color:var(--muted); }
+  .stats div { padding:8px 16px; }
+  .stats b { display:block; color:var(--ink); font-size:14px; font-weight:500; }
+  .tokens { display:flex; flex-wrap:wrap; gap:5px; }
+  .tok { padding:0 7px; border-radius:6px; border:1px solid transparent; background:#f2f1ed; }
+  .tokens.ur { font-size:17px; line-height:2.05; } .tokens.dv { font-size:16px; line-height:1.7; } .tokens.lt { font-size:15px; line-height:1.6; }
+  .tokens { gap:4px; }
+  .tok.sub { background:var(--warn-bg); border-color:var(--warn-line); color:#5f3b00; }
+  .tok.ins { background:var(--blue-bg); border-color:var(--blue-line); color:var(--blue-ink); text-decoration:underline; text-underline-offset:5px; }
+  .tok.del { background:#fbeae7; border-color:#efc1b9; color:#8a2a1e; text-decoration:line-through; }
+  .legend { display:flex; flex-wrap:wrap; gap:8px; align-items:center; font-size:12px; color:#55554f; }
+  .legend .tok { font-size:12px; }
+  /* scoreboard and history */
+  table { width:100%; border-collapse:collapse; font-size:14px; }
+  th, td { text-align:left; padding:9px 14px; border-bottom:1px solid var(--soft); }
+  th { font-size:12px; color:var(--muted); font-weight:600; }
+  tr.best td { background:#f3f8f5; font-weight:600; }
+  tr.now td { background:#eef3f1; } tr.now td:first-child { box-shadow:inset 3px 0 0 var(--accent); }
+  #cardrows tr { cursor:pointer; }
+  .sechead { display:flex; flex-wrap:wrap; align-items:center; gap:8px 14px; padding:12px 16px; border-bottom:1px solid var(--soft); }
+  .sechead h3 { margin:0; font-size:16px; flex:1; }
+  #drawer { position:fixed; top:0; right:0; bottom:0; width:min(560px, 100vw); background:#fff; border-left:1px solid var(--line); box-shadow:-12px 0 30px rgba(0,0,0,.08);
+            transform:translateX(105%); transition:transform .2s ease; display:flex; flex-direction:column; z-index:5; }
+  #drawer.open { transform:none; }
+  @media (prefers-reduced-motion: reduce) { #drawer { transition:none; } }
+  #hist { overflow-y:auto; flex:1; }
+  .hrow { display:flex; cursor:pointer; gap:10px; align-items:flex-start; width:100%; text-align:left; border:0; border-bottom:1px solid var(--soft); border-radius:0; padding:12px 16px; background:#fff; }
+  .hrow.sel { background:#eef3f1; box-shadow:inset 3px 0 0 var(--accent); }
+  .hrow .n { width:34px; color:var(--muted); }
+  .hrow .lines { flex:1; display:flex; flex-direction:column; gap:2px; min-width:0; }
+  .hrow .lines span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .notice { padding:10px 14px; border-radius:10px; font-size:14px; }
+  .notice.err { background:#fbeae7; color:var(--err); border:1px solid #efc1b9; }
+  .notice.info { background:#fff7e6; color:var(--warn-ink); border:1px solid #ecd5a4; }
+  .live-score { display:flex; align-items:baseline; gap:6px; flex-wrap:wrap; }
+  .live-score b { font-size:22px; font-weight:500; }
+  .live-score .tag { font-size:11px; padding:1px 7px; border-radius:999px; background:#e8eef8; color:var(--blue-ink); border:1px solid var(--blue-line); font-weight:600; }
+  .noisebar { display:flex; flex-wrap:wrap; align-items:center; gap:8px 16px; padding:10px 16px; border-top:1px solid var(--soft); font-size:13px; color:#55554f; }
+  .recording .pulse { background:var(--stop); animation:beat .5s infinite alternate; }
+  #recorder { display:none; align-items:center; gap:16px; padding:12px 16px; }
+  #recorder.show { display:flex; }
+  #recbtn { display:flex; align-items:center; gap:10px; border-radius:999px; padding:11px 22px; font-size:15px; font-weight:600; user-select:none; touch-action:none; min-width:170px; justify-content:center; }
+  #recbtn .dot { width:14px; height:14px; border-radius:50%; background:var(--stop); flex:none; }
+  #recbtn.on { background:var(--stop); border-color:var(--stop); color:#fff; }
+  #recbtn.on .dot { background:#fff; border-radius:3px; }
+  #recbtn:disabled { opacity:.5; cursor:not-allowed; }
+  .recinfo { display:flex; flex-direction:column; gap:2px; flex:1; min-width:0; }
+  #rectime { font-size:20px; font-variant-numeric:tabular-nums; } #rectime.on { color:var(--stop); }
+  #rechint { font-size:12px; color:var(--muted); }
+  #reccancel { display:none; } #reccancel.show { display:inline-block; }
+  tr.progress td { color:var(--muted); font-style:italic; }
+  .sr { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); }
+</style>
+</head>
+<body>
+<header>
+  <h1>Education Voice Assistant</h1>
+  <nav aria-label="Pages"><a href="/">Call</a><a href="/lab" class="on" aria-current="page">ASR Lab</a></nav>
+  <span class="spacer"></span>
+  <span class="chip" id="s-state"><span class="dot"></span>Models loading…</span>
+  <span class="chip mono" id="s-device">–</span>
+  <span class="chip" id="s-ft">–</span>
+</header>
+
+<main>
+  <div id="notices"></div>
+  <div class="titlerow">
+    <div style="flex:1 1 420px">
+      <h2>ASR Lab</h2>
+      <p>One microphone, three decoders, side by side. Speak and watch each model write.</p>
+    </div>
+    <div class="seg" role="group" aria-label="Decode mode">
+      <button id="m-live" class="on" aria-pressed="true">Live partials</button>
+      <button id="m-final" aria-pressed="false">Final only</button>
+    </div>
+    <label class="check"><input type="checkbox" id="cards-on"> Read-this cards</label>
+    <button id="histbtn">History (0)</button>
+  </div>
+
+  <section id="card" aria-label="Read-this card">
+    <div class="meta"><span class="count mono" id="cardcount">CARD 1 / 12</span><span class="chip cat" id="cardcat">Urdu</span>
+      <span class="chip scored" id="cardscored">Scored</span>
+      <span id="cardhint" style="font-size:11px;color:#b8d0c7;max-width:160px"></span></div>
+    <p id="cardtext" dir="auto"></p>
+    <div style="display:flex; gap:8px">
+      <button id="cardplay" class="play" style="display:none" title="Play this card's recording through the speakers and straight into the three models (the microphone is muted meanwhile)">▶ Play recording</button>
+      <button id="playall" class="play" style="display:none" title="Play every card's recording in turn; each one is scored like a reading">Play all</button>
+      <button id="cardprev" aria-label="Previous card">Back</button>
+      <button id="cardagain" title="Your next utterance replaces this card's score">Read again</button>
+      <button id="cardskip">Skip</button>
+      <button id="cardnext" class="primary">Next card</button>
+    </div>
+  </section>
+
+  <div id="scorednote" class="notice info" style="display:none"><b>This card has its score.</b> Anything you say now still shows in the lanes but is not scored. Press <b>Next card</b>, or <b>Read again</b> to replace this attempt.</div>
+
+  <section class="panel bar" aria-label="Microphone">
+    <button id="micbtn" aria-label="Start listening" title="Start listening">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"></rect><path d="M5 11a7 7 0 0 0 14 0M12 18v3"></path></svg>
+    </button>
+    <div class="live" id="live"><b><span class="pulse"></span><span id="livestate">Not listening</span></b><span class="mono" id="livemeta" style="font-size:12px;color:var(--muted)">press the button and speak</span></div>
+    <span class="meter" aria-hidden="true"><i id="level"></i></span>
+    <span class="spacer"></span>
+    <span style="font-size:13px;color:#55554f" id="partialinfo">Partial decode about every 1.0 s</span>
+    <span style="width:1px;height:26px;background:var(--line)"></span>
+    <span class="stable-demo">Stable word</span><span class="tent tent-demo">Still changing</span>
+    <div class="noisebar" style="flex-basis:100%; margin:4px -16px -12px">
+      <button id="calib" title="Record 2 s of the room so quieter sounds are not taken as speech">Calibrate noise</button>
+      <label class="check" title="Only sound clearly louder than the room reaches the speech detector. The room level is re-measured every second; Calibrate gives it a clean start."><input type="checkbox" id="gate-on"> Noise gate</label>
+      <span id="gateinfo" class="mono" style="font-size:12px;color:var(--muted)">not calibrated</span>
+      <span class="spacer"></span>
+      <label class="check" title="Cut Whisper's noise artefacts on all three lanes: loops, stock phrases such as 'Thank you.', low-confidence and no-speech segments. Off shows the raw output."><input type="checkbox" id="guards-on" checked> Clean-up filters</label>
+      <label title="Hands-free: talk and pause. Tap to record: Record starts, Stop decodes and scores the whole clip. Hold to talk: speak while holding the button or Space. The microphone stays on in every mode.">Microphone
+        <select id="micmode">
+          <option value="free">Hands-free</option>
+          <option value="tap">Tap to record</option>
+          <option value="hold">Hold to talk</option>
+        </select>
+      </label>
+    </div>
+  </section>
+
+  <section class="panel" id="recorder" aria-live="polite">
+    <button id="recbtn" aria-pressed="false"><span class="dot"></span><span id="reclabel">Record</span></button>
+    <div class="recinfo"><b id="rectime">0:00</b><span id="rechint">Start the microphone first.</span></div>
+    <button id="reccancel" title="Throw this recording away without decoding it (Esc)">Discard</button>
+  </section>
+
+  <div id="viewing" class="notice info" style="display:none"></div>
+
+  <section id="lanes" aria-live="polite"></section>
+
+  <div class="legend" id="legend" style="display:none">
+    <span class="tok">correct</span><span class="tok sub">substituted</span><span class="tok ins">inserted</span><span class="tok del">deleted</span>
+    <span class="spacer"></span><span>Scored on normalised text (evaluation/normalize_text.py): case, punctuation, Arabic/Persian letter and digit variants folded.</span>
+  </div>
+
+  <section class="panel" id="board" aria-label="Session scoreboard">
+    <div class="sechead"><h3>Session scoreboard</h3><span class="mono" id="boardmeta" style="font-size:12px;color:var(--muted)"></span></div>
+    <p id="boardempty" style="margin:0;padding:14px 16px;color:var(--muted);font-size:14px">No cards scored yet. Tick <b>Read-this cards</b>, read the card aloud, and each lane's score appears here. Free speech is shown in the lanes but never scored, because there is no reference text to compare against.</p>
+    <div id="boardbody">
+    <p class="lbl" style="padding:12px 16px 0">Session total · every word of the counted cards pooled together</p>
+    <div style="overflow-x:auto"><table>
+      <thead><tr><th>Lane</th><th>WER</th><th>CER</th><th>Urdu WER</th><th>English WER</th><th>Mixed WER</th><th>Wrong script</th><th>Median decode</th></tr></thead>
+      <tbody id="boardrows"></tbody>
+    </table></div>
+    <p class="lbl" style="padding:14px 16px 0">Per card · the totals above combine these rows</p>
+    <div style="overflow-x:auto"><table>
+      <thead><tr><th>Utterance</th><th>Card</th><th>Category</th><th>Words</th><th>Lane A</th><th>Lane B</th><th>Lane C</th><th></th></tr></thead>
+      <tbody id="cardrows"></tbody>
+    </table></div>
+    </div>
+  </section>
+
+  <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:center">
+    <span style="font-size:13px;color:var(--muted)" id="sessmeta">No utterances yet.</span>
+    <span class="spacer"></span>
+    <button id="dlcsv">Download CSV</button>
+    <button id="dljson" class="primary">Download JSON</button>
+  </div>
+</main>
+
+<aside id="drawer" aria-label="History" aria-hidden="true">
+  <div class="sechead"><h3>This session</h3><button id="histclose">Close</button></div>
+  <div style="padding:12px 16px; display:flex; flex-direction:column; gap:10px; border-bottom:1px solid var(--soft)">
+    <div style="display:flex; gap:8px; flex-wrap:wrap">
+      <button id="hplay" disabled>
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4v16l13-8z"></path></svg> Listen</button>
+      <button id="hrerun" class="primary" disabled>Re-run all 3 lanes</button>
+      <button id="hshow" disabled>Show in lanes</button>
+    </div>
+    <div style="display:flex; gap:16px; font-size:13px; color:#55554f; flex-wrap:wrap">
+      <label class="check"><input type="radio" name="rp" id="rp-live" checked> Replay partials at 1×</label>
+      <label class="check"><input type="radio" name="rp" id="rp-fast"> Finals only</label>
+    </div>
+    <p style="margin:0;font-size:12px;color:var(--muted)">Audio stays in the server's memory for this session only (last 30 utterances). Re-runs use the card that was active when you spoke. Untick <b>Count</b> to drop an utterance from the scoreboard; nothing is deleted.</p>
+  </div>
+  <div id="hist"></div>
+</aside>
+
+<script>
+const $ = id => document.getElementById(id);
+const LANES = [
+  {key: "a", label: "Lane A · A0", title: "No language hint"},
+  {key: "b", label: "Lane B · A0", title: "Urdu hint"},
+  {key: "c", label: "Lane C · A1 run 003", title: "Fine-tuned"},
+];
+const CAT = {ur: "Urdu", en: "English", mixed: "Code-switched"};
+let status = null, cards = [], cardIdx = 0, cardsOn = false;
+const utts = {};          // n -> {n, at, duration, reference, partials:{a:[]}, finals:{a:{}}, live}
+let shown = null;         // utterance number in the lanes
+let selected = null;      // utterance number selected in history
+let partialsOn = true;
+const scoredBy = {};      // card id -> utterance number that holds its score
+let readAgain = false;    // the next utterance re-scores the current card
+const counts = u => !!u.reference && !u.ignored && u.counted !== false && !u.replacedBy;
+
+// ---------- helpers ----------
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
+const pct = v => v == null ? "–" : (v * 100).toFixed(1) + "%";
+const ms = v => v == null ? "–" : v >= 1000 ? (v / 1000).toFixed(2) + " s" : Math.round(v) + " ms";
+function scriptOf(text) {
+  let u = 0, d = 0, l = 0;
+  for (const ch of text || "") {
+    const o = ch.codePointAt(0);
+    if ((o >= 0x600 && o <= 0x6ff) || (o >= 0x750 && o <= 0x77f) || (o >= 0x8a0 && o <= 0x8ff) || (o >= 0xfb50 && o <= 0xfeff)) u++;
+    else if (o >= 0x900 && o <= 0x97f) d++;
+    else if (/[A-Za-z]/.test(ch)) l++;
+  }
+  return {u, d, l};
+}
+function textClass(text) {
+  const s = scriptOf(text);
+  if (s.d > s.u && s.d >= s.l) return "dv";
+  if (s.u >= s.l && s.u > 0) return "ur";
+  return "lt";
+}
+function scriptBadge(label, wrong) {
+  if (!label || label === "none") return "";
+  if (label.includes("devanagari")) return `<span class="chip warn"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M12 3 2 21h20L12 3zM12 10v5M12 18h.01"></path></svg>Devanagari — wrong script</span>`;
+  const names = {urdu: "Urdu script", latin: "Latin script", "urdu+latin": "Urdu + Latin"};
+  const name = names[label] || label;
+  if (wrong) return `<span class="chip warn">${esc(name)} — not the card's script</span>`;
+  const cls = label === "latin" ? "blue" : "ok";
+  return `<span class="chip ${cls}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M4 12l5 5L20 6"></path></svg>${esc(name)}</span>`;
+}
+function median(xs) { if (!xs.length) return null; const s = [...xs].sort((a, b) => a - b); return s[Math.floor(s.length / 2)]; }
+function notice(text, kind = "err") {
+  const el = document.createElement("div");
+  el.className = "notice " + kind; el.textContent = text;
+  $("notices").appendChild(el);
+  setTimeout(() => el.remove(), 12000);
+}
+
+// ---------- lanes ----------
+function laneShell() {
+  $("lanes").innerHTML = LANES.map(l => `
+    <article class="panel lane${l.key === "c" ? " main" : ""}" id="lane-${l.key}">
+      <div class="head"><div style="flex:1;min-width:0"><p class="lbl">${esc(l.label)}</p><h3 id="title-${l.key}">${esc(l.title)}</h3>
+        <p class="path mono" id="path-${l.key}">loading…</p></div>${l.key === "c" ? '<span class="chip fill">Drives the reply</span>' : ""}</div>
+      <div class="body"><div id="score-${l.key}"></div><div id="text-${l.key}"><p class="text empty">Waiting for speech</p></div>
+        <div><p class="lbl" id="formedlbl-${l.key}" style="display:none">How it formed</p><div class="formed" id="formed-${l.key}"></div></div></div>
+      <div class="badges" id="badges-${l.key}"></div>
+      <div class="stats"><div>Partials<b class="mono" id="np-${l.key}">0</b></div><div>Last decode<b class="mono" id="dec-${l.key}">–</b></div><div>RTF<b class="mono" id="rtf-${l.key}">–</b></div></div>
+    </article>`).join("");
+}
+function renderLane(key) {
+  const u = utts[shown];
+  const textBox = $("text-" + key), formed = $("formed-" + key), badges = $("badges-" + key), scoreBox = $("score-" + key);
+  if (!u) { textBox.innerHTML = '<p class="text empty">Waiting for speech</p>'; formed.innerHTML = ""; badges.innerHTML = ""; scoreBox.innerHTML = ""; return; }
+  const parts = u.partials[key] || [], fin = u.finals[key];
+  const last = fin || parts[parts.length - 1];
+  $("np-" + key).textContent = parts.length;
+  $("dec-" + key).textContent = last ? ms(last.decode_ms) : "–";
+  $("rtf-" + key).textContent = last ? last.rtf.toFixed(2) : "–";
+  scoreBox.innerHTML = "";
+  const live = !fin && last?.live_score;
+  if (live && live.wer != null) {
+    const w = live.wer, cls = w <= 0.2 ? "good" : w <= 0.4 ? "mid" : "bad";
+    scoreBox.innerHTML = `<div class="live-score"><b class="mono ${cls}">${pct(w)}</b><span class="mono" style="font-size:12px;color:var(--muted)">WER so far · ${live.heard} of ${live.total} words heard</span><span class="tag">live</span></div>`;
+  } else if (live) {
+    scoreBox.innerHTML = `<div class="live-score"><span class="mono" style="font-size:12px;color:var(--muted)">No card words heard yet · 0 of ${live.total}</span><span class="tag">live</span></div>`;
+  }
+  if (fin && fin.score) {
+    const w = fin.score.wer, cls = w <= 0.2 ? "good" : w <= 0.4 ? "mid" : "bad";
+    scoreBox.innerHTML = `<div class="score"><b class="mono ${cls}">${pct(w)}</b><span class="mono" style="font-size:12px;color:var(--muted)">WER · CER ${pct(fin.score.cer)} · ${fin.score.substitutions} sub · ${fin.score.insertions} ins · ${fin.score.deletions} del</span></div>`;
+  }
+  if (!last) {
+    textBox.innerHTML = `<p class="text empty">${u.live ? "Listening… first partial after about " + (status?.partial_s ?? 1) + " s" : "Decoding…"}</p>`;
+  } else if (fin && fin.score) {
+    const cls = textClass(fin.text || u.reference?.text || "");
+    const toks = fin.score.alignment.map(t => {
+      const word = t.op === "del" ? t.ref : t.hyp;
+      const title = t.op === "sub" ? ` title="reference: ${esc(t.ref)}"` : t.op === "del" ? ' title="missing word"' : t.op === "ins" ? ' title="extra word"' : "";
+      return `<span class="tok ${t.op === "ok" ? "" : t.op}"${title}>${esc(word)}</span>`;
+    }).join("");
+    textBox.innerHTML = `<div class="tokens ${cls}" dir="${cls === "ur" ? "rtl" : "ltr"}">${toks}</div>`;
+  } else {
+    const words = (last.text || "").split(/\s+/).filter(Boolean);
+    const cls = textClass(last.text);
+    const k = fin ? words.length : Math.min(last.stable || 0, words.length);
+    const html = words.length
+      ? esc(words.slice(0, k).join(" ")) + (k < words.length ? ` <span class="tent">${esc(words.slice(k).join(" "))}</span>` : "")
+      : '<span class="tent">(nothing recognised yet)</span>';
+    textBox.innerHTML = `<p class="text ${cls}" dir="auto">${html}</p>`;
+  }
+  $("formedlbl-" + key).style.display = parts.length ? "" : "none";
+  formed.innerHTML = parts.slice(-6).map(p => `<span><span class="mono">${p.at_s.toFixed(1)} s ·</span> <span class="t ${textClass(p.text)}" dir="auto" style="font-size:13px;line-height:1.9">${esc(p.text || "…")}</span>${p.revised ? ' <span class="rev">↺ revised</span>' : ""}</span>`).join("");
+  const lang = last ? (last.probability == null ? `lang ${last.language} · forced` : `lang ${last.language} · ${last.probability.toFixed(2)}`) : "";
+  badges.innerHTML = last ? scriptBadge(last.script, fin ? fin.wrong_script && !last.script.includes("devanagari") : false) + `<span class="chip mono">${esc(lang)}</span>` + (fin ? '<span class="chip">final</span>' : '<span class="chip">partial</span>')
+    + (last.cleaned?.length ? `<span class="chip warn" title="Removed by the clean-up filters">cleaned: ${esc([...new Set(last.cleaned)].join(", "))}</span>` : "") : "";
+}
+function renderAll() {
+  for (const l of LANES) renderLane(l.key);
+  for (const tr of document.querySelectorAll("#cardrows tr")) tr.classList.toggle("now", Number(tr.dataset.n) === shown);
+  const u = utts[shown];
+  const v = $("viewing");
+  if (u && u.ignored) { v.style.display = ""; v.textContent = `Utterance #${u.n} was ignored as noise: ${u.reason}. It is not scored and the card stays open.`; }
+  else if (u && u.replaying) { v.style.display = ""; v.textContent = `Re-running utterance #${u.n} through all three lanes…`; }
+  else if (u && u.n !== latestN()) { v.style.display = ""; v.textContent = `Showing utterance #${u.n} from history. New speech will take over the lanes.`; }
+  else v.style.display = "none";
+  $("legend").style.display = u && Object.values(u.finals).some(f => f.score) ? "" : "none";
+}
+const latestN = () => Math.max(0, ...Object.keys(utts).map(Number));
+
+// ---------- scoreboard, history, export ----------
+function laneStats(key) {
+  const st = {errors: 0, words: 0, edits: 0, chars: 0, n: 0, wrong: 0, decodes: [], cat: {ur: [0, 0], en: [0, 0], mixed: [0, 0]}};
+  for (const u of Object.values(utts)) {
+    const f = u.finals[key];
+    if (!f) continue;
+    st.decodes.push(f.decode_ms);
+    if (!f.score || !counts(u)) continue;
+    st.n++; st.errors += f.score.errors; st.words += f.score.ref_words; st.edits += f.score.char_edits; st.chars += f.score.ref_chars;
+    if (f.wrong_script) st.wrong++;
+    const c = st.cat[f.reference?.category];
+    if (c) { c[0] += f.score.errors; c[1] += f.score.ref_words; }
+  }
+  return st;
+}
+function renderBoard() {
+  const rows = LANES.map(l => ({l, s: laneStats(l.key)}));
+  const scored = Object.values(utts).some(u => u.reference && !u.ignored);
+  $("boardempty").style.display = scored ? "none" : "";
+  $("boardbody").style.display = scored ? "" : "none";
+  if (scored) {
+    const key = r => [r.s.words ? r.s.errors / r.s.words : Infinity, r.s.chars ? r.s.edits / r.s.chars : Infinity];
+    let best = 0;  // lowest WER, ties broken by CER
+    rows.forEach((r, i) => { const [w, c] = key(r), [bw, bc] = key(rows[best]); if (w < bw || (w === bw && c < bc)) best = i; });
+    const cnt = {ur: 0, en: 0, mixed: 0};
+    let excluded = 0, replaced = 0;
+    for (const u of Object.values(utts)) {
+      if (!u.reference) continue;
+      if (u.replacedBy) replaced++; else if (u.counted === false) excluded++;
+      else if (Object.keys(u.finals).length) cnt[u.reference.category]++;
+    }
+    $("boardmeta").textContent = `${rows[2].s.n} counted · ${excluded} excluded · ${replaced} replaced · ${cnt.ur} Urdu · ${cnt.en} English · ${cnt.mixed} mixed · WER pooled over all words`;
+    $("boardrows").innerHTML = rows.map((r, i) => {
+      const c = k => r.s.cat[k][1] ? pct(r.s.cat[k][0] / r.s.cat[k][1]) : "–";
+      return `<tr class="${i === best ? "best" : ""}"><td>${esc(r.l.label.split(" · ")[0])} · ${esc($("title-" + r.l.key).textContent)}</td>
+        <td class="mono">${r.s.words ? pct(r.s.errors / r.s.words) : "–"}</td><td class="mono">${r.s.chars ? pct(r.s.edits / r.s.chars) : "–"}</td>
+        <td class="mono">${c("ur")}</td><td class="mono">${c("en")}</td><td class="mono">${c("mixed")}</td>
+        <td class="mono">${r.s.wrong} / ${r.s.n}</td><td class="mono">${ms(median(r.s.decodes))}</td></tr>`;
+    }).join("");
+  }
+  const inProgress = u => !u.done && !u.ignored;
+  const perCard = Object.values(utts).filter(u => u.reference && !u.ignored && (Object.keys(u.finals).length || inProgress(u))).sort((a, b) => a.n - b.n);
+  $("cardrows").innerHTML = perCard.map(u => {
+    const colour = w => `<span class="${w <= 0.2 ? "good" : w <= 0.4 ? "mid" : "bad"}">${pct(w)}</span>`;
+    const cell = k => {
+      const f = u.finals[k];
+      if (f?.score) return colour(f.score.wer);
+      const live = (u.partials[k] || []).at(-1)?.live_score;
+      return live?.wer != null ? colour(live.wer) + ` <small>(${live.heard}/${live.total})</small>` : "–";
+    };
+    const state = inProgress(u) ? "in progress · live, not in the totals" : u.replacedBy ? `replaced by #${u.replacedBy}`
+      : u.extra ? "after the card was scored" : u.counted === false ? "excluded" : "counted";
+    const words = Object.values(u.finals).find(f => f.score)?.score.ref_words ?? u.reference.text.split(/\s+/).length;
+    return `<tr data-n="${u.n}" class="${u.n === shown ? "now" : ""}${inProgress(u) ? " progress" : ""}" style="${counts(u) || inProgress(u) ? "" : "opacity:.55"}"><td class="mono">#${u.n}</td><td class="mono">${esc(u.reference.id)}</td>
+      <td>${esc((CAT[u.reference.category] || u.reference.category) + (u.reference.source?.startsWith("fleurs") ? " · FLEURS" : ""))}</td><td class="mono">${words}</td><td class="mono">${cell("a")}</td><td class="mono">${cell("b")}</td><td class="mono">${cell("c")}</td>
+      <td style="font-size:12px;color:var(--muted)">${state}${u.n === shown ? " · in the lanes" : ""}</td></tr>`;
+  }).join("");
+  for (const tr of $("cardrows").querySelectorAll("tr")) tr.onclick = () => { shown = Number(tr.dataset.n); renderAll(); renderBoard(); };
+  const n = Object.keys(utts).length, speech = Object.values(utts).reduce((a, u) => a + (u.duration || 0), 0);
+  $("sessmeta").textContent = n ? `${n} utterance${n > 1 ? "s" : ""} · ${speech.toFixed(1)} s of speech this session` : "No utterances yet.";
+  $("histbtn").textContent = `History (${n})`;
+}
+function renderHistory() {
+  const list = Object.values(utts).sort((a, b) => b.n - a.n);
+  $("hist").innerHTML = list.length ? list.map(u => {
+    const c = u.finals.c, a = u.finals.a;
+    const line = c?.text || a?.text || "…";
+    const wer = LANES.map(l => u.finals[l.key]?.score ? `${l.key.toUpperCase()} ${pct(u.finals[l.key].score.wer)}` : null).filter(Boolean).join(" · ");
+    const status = u.ignored ? ` · ignored: ${u.reason}` : u.replacedBy ? ` · replaced by #${u.replacedBy}` : u.extra ? " · after the card was scored"
+      : u.notScored ? " · not scored" : u.counted === false ? " · excluded" : "";
+    const box = u.reference && !u.ignored ? `<label class="count"><input type="checkbox" data-count="${u.n}" ${counts(u) ? "checked" : ""} ${u.replacedBy ? "disabled" : ""}>Count</label>` : "";
+    return `<div class="hrow${u.n === selected ? " sel" : ""}${u.reference && !counts(u) ? " off" : ""}" data-n="${u.n}" role="button" tabindex="0"><span class="n mono">#${u.n}</span><span class="lines">
+      <span class="${textClass(line)}" dir="auto" style="font-size:15px;line-height:1.9">${esc(line)}</span>
+      <span class="mono" style="font-size:11px;color:var(--muted)">${(u.duration || 0).toFixed(1)} s · ${esc(u.at)}${u.reference ? " · card " + esc(u.reference.id) : ""}${status}${wer ? " · " + wer : ""}</span></span>${box}</div>`;
+  }).join("") : '<p style="padding:16px;color:var(--muted)">Nothing recorded yet.</p>';
+  for (const b of $("hist").querySelectorAll(".hrow")) {
+    b.onclick = e => { if (e.target.closest("label")) return; selected = Number(b.dataset.n); renderHistory(); };
+    b.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); b.onclick(e); } };
+  }
+  for (const box of $("hist").querySelectorAll("input[data-count]")) box.onchange = () => {
+    utts[box.dataset.count].counted = box.checked;
+    renderHistory(); renderBoard();
+  };
+  for (const id of ["hplay", "hrerun", "hshow"]) $(id).disabled = selected == null || !utts[selected];
+}
+function exportRows() {
+  return Object.values(utts).sort((a, b) => a.n - b.n).flatMap(u => LANES.map(l => {
+    const f = u.finals[l.key] || {};
+    return {utterance: u.n, time: u.at, duration_s: u.duration, lane: l.key, lane_title: $("title-" + l.key).textContent,
+            model: status?.lanes?.find(x => x.key === l.key)?.path, language_hint: status?.lanes?.find(x => x.key === l.key)?.language,
+            card: u.reference?.id ?? null, category: u.reference?.category ?? null, reference: u.reference?.text ?? null,
+            text: f.text ?? null, detected_language: f.language ?? null, language_probability: f.probability ?? null,
+            script: f.script ?? null, wrong_script: f.wrong_script ?? null, wer: f.score?.wer ?? null, cer: f.score?.cer ?? null,
+            substitutions: f.score?.substitutions ?? null, insertions: f.score?.insertions ?? null, deletions: f.score?.deletions ?? null,
+            decode_ms: f.decode_ms ?? null, rtf: f.rtf ?? null, partials: (u.partials[l.key] || []).length,
+            counted: u.reference ? counts(u) : null, replaced_by: u.replacedBy ?? null, ignored: u.ignored ? u.reason : null};
+  }));
+}
+function download(name, text, type) {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([text], {type}));
+  a.download = name; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+const stamp = () => new Date().toISOString().slice(0, 16).replace(/[:T]/g, "-");
+$("dljson").onclick = () => {
+  const summary = Object.fromEntries(LANES.map(l => {
+    const s = laneStats(l.key);
+    return [l.key, {scored: s.n, wer: s.words ? s.errors / s.words : null, cer: s.chars ? s.edits / s.chars : null, wrong_script: s.wrong,
+                    median_decode_ms: median(s.decodes)}];
+  }));
+  const doc = {exported: new Date().toISOString(), device: status?.device, compute_type: status?.compute, partial_interval_s: status?.partial_s,
+               lanes: status?.lanes, normaliser: "evaluation/normalize_text.py", summary, rows: exportRows(),
+               partials: Object.values(utts).map(u => ({utterance: u.n, lanes: u.partials}))};
+  download(`asr_lab_session_${stamp()}.json`, JSON.stringify(doc, null, 2), "application/json");
+};
+$("dlcsv").onclick = () => {
+  const rows = exportRows();
+  if (!rows.length) return notice("Nothing to export yet.", "info");
+  const cols = Object.keys(rows[0]);
+  const cell = v => v == null ? "" : /[",\n]/.test(String(v)) ? `"${String(v).replace(/"/g, '""')}"` : String(v);
+  download(`asr_lab_session_${stamp()}.csv`, "\ufeff" + [cols.join(","), ...rows.map(r => cols.map(c => cell(r[c])).join(","))].join("\n"), "text/csv");
+};
+
+// ---------- cards ----------
+function showCard() {
+  const c = cards[cardIdx];
+  $("card").classList.toggle("show", cardsOn && !!c);
+  if (!c) return;
+  $("cardcount").textContent = `CARD ${cardIdx + 1} / ${cards.length}`;
+  $("cardcat").textContent = (CAT[c.category] || c.category) + (c.source === "fleurs-test" ? " · FLEURS test" : c.source === "fleurs-train" ? " · FLEURS training" : "");
+  $("cardcat").title = c.category === "mixed" ? "The reference keeps English words in Latin script; writing them in Urdu script counts as an error." : "";
+  $("cardhint").textContent = c.source === "fleurs-test" ? `Held-out FLEURS test sentence #${c.fleurs_id}: the model never saw it in training` : c.source === "fleurs-train" ? `A sentence the model was trained on (FLEURS #${c.fleurs_id}): compare it with the app's own questions` : c.category === "mixed" ? "English words are scored in Latin script" : "";
+  $("cardtext").textContent = c.text;
+  $("cardtext").className = textClass(c.text);
+  const done = scoredBy[c.id] != null && !readAgain;
+  $("card").classList.toggle("done", done);
+  $("cardscored").textContent = done ? `Scored · #${scoredBy[c.id]}` : "";
+  $("scorednote").style.display = cardsOn && done ? "" : "none";
+  $("cardnext").classList.toggle("pulse-next", done);
+  send({type: "reference", card: cardsOn && !done ? c : null});
+  renderFileButtons();
+}
+$("cards-on").onchange = e => { cardsOn = e.target.checked; showCard(); if (!cardsOn) { send({type: "reference", card: null}); $("scorednote").style.display = "none"; } };
+$("cardnext").onclick = () => { readAgain = false; cardIdx = (cardIdx + 1) % cards.length; showCard(); };
+$("cardagain").onclick = () => { readAgain = true; showCard(); };
+$("cardskip").onclick = $("cardnext").onclick;
+$("cardprev").onclick = () => { readAgain = false; cardIdx = (cardIdx - 1 + cards.length) % cards.length; showCard(); };
+
+// ---------- connection ----------
+let ws = null, open = false, outbox = [], pendingAudio = null;
+function connect() {
+  ws = new WebSocket(`ws://${location.host}/api/lab`);
+  ws.binaryType = "arraybuffer";
+  ws.onopen = () => {
+    open = true;
+    outbox.splice(0).forEach(m => ws.send(m));
+    send({type: "partials", active: partialsOn});
+    if (guardsChoice != null) send({type: "guards", active: guardsChoice});
+    if (cardsOn) showCard();
+    if (mic) send({type: "mic", active: true});
+  };
+  ws.onclose = () => { open = false; setLive("off", "Reconnecting…"); setTimeout(connect, 1000); };
+  ws.onmessage = e => {
+    if (typeof e.data !== "string") return playPcm(e.data);
+    const ev = JSON.parse(e.data);
+    if (ev.type === "audio") pendingAudio = ev; else onEvent(ev);
+  };
+}
+function send(obj) { const m = JSON.stringify(obj); open ? ws.send(m) : outbox.push(m); }
+
+function applyStatus(s) {
+  status = s;
+  const st = s.state;
+  $("s-state").innerHTML = `<span class="dot ${st === "ready" ? "ready" : st === "error" ? "error" : ""}"></span>` +
+    (st === "ready" ? "3 lanes ready" : st === "error" ? "Models failed" : "Loading 3 Whisper models…");
+  $("s-device").textContent = s.device ? `${s.device} · ${s.compute || "…"}` : "–";
+  $("s-ft").className = "chip " + (s.finetuned ? "ok" : "warn");
+  $("s-ft").textContent = s.finetuned ? `Fine-tuned: ${s.finetuned_name}` : "Fine-tuned model missing";
+  $("partialinfo").innerHTML = `Partial decode about every <b class="mono" style="font-weight:500">${s.partial_s} s</b>`;
+  for (const l of s.lanes || []) {
+    const p = $("path-" + l.key);
+    if (p) { p.textContent = `${(l.path || "…").replace(/([0-9a-f]{7})[0-9a-f]{20,}/g, "$1…")} · language=${l.language}`; p.title = l.path || ""; }
+  }
+  if (!s.finetuned) $("title-c").textContent = "Pretrained (fine-tuned missing)";
+  if (st === "error") notice("Models failed to load: " + Object.values(s.errors || {}).join("; "));
+  $("micbtn").disabled = st !== "ready";
+}
+
+function onEvent(e) {
+  const u = e.n != null ? (utts[e.n] ??= {n: e.n, at: new Date().toLocaleTimeString(), partials: {}, finals: {}, live: true}) : null;
+  switch (e.type) {
+    case "status": applyStatus(e); break;
+    case "guards": if (guardsChoice == null) $("guards-on").checked = e.active; break;
+    case "utterance_start":
+      u.reference = e.reference ? cards.find(c => c.id === e.reference) || null : null;
+      if (u.reference) u.replacing = readAgain ? scoredBy[u.reference.id] ?? null : null;  // the card locks when this ends, unless it was noise
+      else if (cardsOn) u.notScored = true;
+      shown = e.n; setLive("hearing", "Hearing you"); $("livemeta").textContent = `utterance #${e.n}`;
+      renderAll(); renderBoard();
+      break;
+    case "partial":
+      (u.partials[e.lane] ??= []).push(e);
+      if (shown === e.n) renderLane(e.lane);
+      if (u.reference) renderBoard();
+      break;
+    case "utterance_end":
+      u.duration = e.duration_s; u.live = false;
+      if (e.replay) u.finals = {};
+      if (!e.replay) { setLive(mic ? "busy" : "off", "Decoding finals…"); $("livemeta").textContent = `utterance #${e.n} · ${e.duration_s.toFixed(1)} s`; }
+      if (shown === e.n) renderAll();
+      break;
+    case "final":
+      u.finals[e.lane] = e;
+      if (shown === e.n) renderLane(e.lane);
+      break;
+    case "utterance_done":
+      u.replaying = false; u.done = true;
+      if (!e.replay && FILES.wait) { const w = FILES.wait; FILES.wait = null; setTimeout(() => w(e), 0); }
+      if (!e.replay && e.ignored) {
+        u.ignored = true; u.reason = e.reason;
+        const previous = Object.values(utts).filter(x => !x.ignored && x.n < e.n).at(-1);
+        if (shown === e.n && previous) shown = previous.n;
+        notice(e.reason === "discarded" ? `Recording discarded.${u.reference ? " The card stays open." : ""}`
+          : `Ignored a sound as noise: ${e.reason}.${u.reference ? " The card stays open." : ""}`, "info");
+      } else if (!e.replay && u.reference) {
+        const id = u.reference.id;
+        if (scoredBy[id] == null || u.replacing != null) {
+          if (u.replacing != null && utts[u.replacing]) utts[u.replacing].replacedBy = e.n;
+          scoredBy[id] = e.n; readAgain = false;
+        } else if (scoredBy[id] !== e.n) { u.extra = true; u.counted = false; }
+        if (cardsOn && cards[cardIdx]?.id === id) showCard();
+      }
+      if (!e.replay) setLive(mic ? "listening" : "off", mic ? "Listening" : "Not listening");
+      renderAll(); renderBoard(); renderHistory();
+      break;
+    case "replay_start":
+      u.replaying = true; u.partials = {}; shown = e.n; renderAll();
+      break;
+    case "error": notice(e.message); break;
+  }
+}
+
+// ---------- microphone (same capture as the Call page: 16 kHz mono PCM16, 40 ms frames) ----------
+const WORKLET = `
+class Mic extends AudioWorkletProcessor {
+  constructor() { super(); this.ratio = sampleRate / 16000; this.pos = 0; this.acc = 0; this.n = 0; this.sq = 0; this.k = 0; this.out = new Int16Array(640); }
+  process(inputs) {
+    const x = inputs[0][0];
+    if (!x) return true;
+    for (let i = 0; i < x.length; i++) {
+      this.acc += x[i]; this.n++; this.sq += x[i] * x[i];
+      if (++this.pos >= this.ratio) {
+        this.pos -= this.ratio;
+        const v = Math.max(-1, Math.min(1, this.acc / this.n)); this.acc = 0; this.n = 0;
+        this.out[this.k++] = v < 0 ? v * 0x8000 : v * 0x7fff;
+        if (this.k === this.out.length) {
+          this.port.postMessage({pcm: this.out.buffer, rms: Math.sqrt(this.sq / (this.out.length * this.ratio))}, [this.out.buffer]);
+          this.out = new Int16Array(640); this.k = 0; this.sq = 0;
+        }
+      }
+    }
+    return true;
+  }
+}
+registerProcessor("mic", Mic);`;
+// ---------- noise gate and push-to-talk (same code on the Call page and the ASR Lab) ----------
+// The microphone sends 40 ms frames. With the gate on, a frame passes only while the sound is clearly
+// louder than the room's own noise (measured by "Calibrate noise"); otherwise silence is sent in its
+// place, so the speech detector never hears the fan or the room. Frames are delayed by 80 ms so the
+// gate can open just before a word starts, and it stays open 400 ms after the voice drops so word
+// endings are kept. With push-to-talk on, audio passes only while the button or the Space bar is held.
+const GATE = {floor: null, on: false, ptt: false, held: false, margin: 3.2, hang: 0, queue: [], calibrating: null,
+              recent: [], tick: 0, auto: true};  // auto: the floor follows the room (quietest 20% of the last 8 s)
+const SILENT = () => new Int16Array(640).buffer;
+const dB = v => (20 * Math.log10(Math.max(v, 1e-6))).toFixed(0);
+try {
+  const saved = JSON.parse(localStorage.getItem("noiseGate") || "null");
+  if (saved?.floor) { GATE.floor = saved.floor; GATE.on = !!saved.on; }
+  GATE.ptt = localStorage.getItem("pushToTalk") === "1";
+} catch {}
+function adaptFloor(rms) {
+  GATE.recent.push(rms); if (GATE.recent.length > 200) GATE.recent.shift();
+  if (++GATE.tick % 25 || GATE.recent.length < 50 || !GATE.auto) return;  // once a second, after 2 s of audio
+  const xs = [...GATE.recent].sort((a, b) => a - b);
+  const room = Math.max(xs[Math.floor(xs.length * 0.2)] * 1.5, 0.002);  // pauses between words reach the room level
+  GATE.floor = GATE.floor ? GATE.floor * 0.7 + room * 0.3 : room;  // smooth, so a single loud second barely moves it
+  if (GATE.tick % 250 === 0) gateSave();
+  if (typeof renderGateInfo === "function") renderGateInfo();
+}
+function gateFrame(pcm, rms) {
+  if (GATE.calibrating) GATE.calibrating.push(rms);
+  else adaptFloor(rms);
+  GATE.queue.push({pcm, rms});
+  if (GATE.queue.length < 3) return null;  // 80 ms look-ahead
+  const frame = GATE.queue.shift();
+  if (GATE.ptt || GATE.forced) return GATE.held ? frame.pcm : SILENT();
+  if (!GATE.on || !GATE.floor) return frame.pcm;
+  const loud = [frame, ...GATE.queue].some(f => f.rms >= GATE.floor * GATE.margin);
+  GATE.hang = loud ? 10 : Math.max(0, GATE.hang - 1);
+  return GATE.hang > 0 ? frame.pcm : SILENT();
+}
+function gateOpen() { return GATE.ptt ? GATE.held : !GATE.on || GATE.hang > 0; }
+function gateSave() {
+  try { localStorage.setItem("noiseGate", JSON.stringify({floor: GATE.floor, on: GATE.on})); localStorage.setItem("pushToTalk", GATE.ptt ? "1" : ""); } catch {}
+}
+function gateInfo() {
+  if (!GATE.floor) return GATE.on ? "measuring the room…" : "not calibrated";
+  return `room ${dB(GATE.floor)} dB · speech above ${dB(GATE.floor * GATE.margin)} dB${GATE.auto ? " · auto" : ""}`;
+}
+async function calibrate(onDone) {  // 2 s of the room: the gate opens well above its loudest steady noise
+  GATE.calibrating = [];
+  await new Promise(r => setTimeout(r, 2000));
+  const xs = GATE.calibrating.sort((a, b) => a - b); GATE.calibrating = null;
+  if (xs.length < 20) return onDone("Start the microphone first, then calibrate in a quiet moment.");
+  GATE.floor = Math.max(xs[Math.floor(xs.length * 0.9)], 0.002);
+  GATE.recent = xs.slice();  // start the running estimate from the calibrated room
+  GATE.on = true; gateSave(); onDone(null);
+}
+// ---------- manual recording: Record/Stop decides where an utterance starts and ends ----------
+// Frames between Record and Stop go straight to the three lanes (live partials while recording, finals and
+// the card's score on Stop); the speech detector is bypassed, so pauses and room noise outside do not count.
+const REC = {mode: "free", on: false, t0: 0, timer: null};
+try { REC.mode = localStorage.getItem("labMicMode") || (localStorage.getItem("pushToTalk") === "1" ? "hold" : "free"); } catch {}
+GATE.ptt = REC.mode !== "free";
+const fmtClock = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
+function recStart() {
+  if (REC.on) return;
+  if (!mic) { notice("Start the microphone first (the round button), then Record.", "info"); return; }
+  REC.on = true; GATE.held = true; REC.t0 = performance.now();
+  send({type: "record", state: "start"});
+  REC.timer = setInterval(renderRec, 200); renderRec();
+}
+function recStop(cancel = false) {
+  if (!REC.on) return;
+  REC.on = false; clearInterval(REC.timer); renderRec();
+  // the gate holds frames back 80 ms: keep it open a moment so the last word reaches the lanes
+  setTimeout(() => { if (!REC.on) GATE.held = false; send({type: "record", state: cancel ? "cancel" : "stop"}); }, 120);
+}
+function renderRec() {
+  const btn = $("recbtn");
+  $("recorder").classList.toggle("show", REC.mode !== "free");
+  btn.disabled = !mic;
+  btn.classList.toggle("on", REC.on); btn.setAttribute("aria-pressed", REC.on ? "true" : "false");
+  $("rectime").textContent = fmtClock(REC.on ? (performance.now() - REC.t0) / 1000 : 0); $("rectime").classList.toggle("on", REC.on);
+  $("reccancel").classList.toggle("show", REC.on);
+  const hold = REC.mode === "hold";
+  $("reclabel").textContent = REC.on ? (hold ? "Recording… release" : "Stop") : (hold ? "Hold to talk" : "Record");
+  $("rechint").textContent = !mic ? "Start the microphone first (the round button above)."
+    : REC.on ? (hold ? "Release to decode and score. Esc discards." : "Read the card, then Stop (or Space) to decode and score. Esc discards.")
+    : (hold ? "Hold the button or Space while you read the card." : "Record (or Space), read the card, then Stop. The microphone stays on.");
+  if (REC.on) setLive("recording", "Recording…");
+}
+(function setupRecorder() {
+  const btn = $("recbtn");
+  btn.addEventListener("pointerdown", e => { if (REC.mode !== "hold") return; e.preventDefault(); btn.setPointerCapture?.(e.pointerId); recStart(); });
+  const release = () => { if (REC.mode === "hold") recStop(); };
+  btn.addEventListener("pointerup", release); btn.addEventListener("pointercancel", release); btn.addEventListener("lostpointercapture", release);
+  btn.addEventListener("click", () => { if (REC.mode === "tap") REC.on ? recStop() : recStart(); });
+  $("reccancel").onclick = () => recStop(true);
+  const typing = el => el && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName));
+  document.addEventListener("keydown", e => {
+    if (e.code === "Escape" && REC.on) { recStop(true); return; }
+    if (e.code !== "Space" || REC.mode === "free" || e.repeat || typing(document.activeElement)) return;
+    e.preventDefault();
+    if (REC.mode === "hold") recStart(); else REC.on ? recStop() : recStart();
+  });
+  document.addEventListener("keyup", e => { if (e.code === "Space" && REC.mode === "hold") recStop(); });
+  window.addEventListener("blur", () => { if (REC.mode === "hold") recStop(); });
+})();
+
+let mic = null, playing = 0;
+function setLive(cls, text) { $("live").className = "live " + cls; $("livestate").textContent = text; }
+function onMicFrame(e) {
+  const out = gateFrame(e.data.pcm, e.data.rms);
+  if (out && open && mic && !playing) ws.send(out);
+  $("level").style.width = Math.min(100, e.data.rms * 400) + "%";
+}
+async function startMic() {
+  if (FILES.busy) { notice("Wait for the recording to finish, or press Stop.", "info"); return; }
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({audio: {channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: true}});
+    const ctx = new AudioContext();
+    await ctx.audioWorklet.addModule(URL.createObjectURL(new Blob([WORKLET], {type: "application/javascript"})));
+    const node = new AudioWorkletNode(ctx, "mic");
+    node.port.onmessage = onMicFrame;
+    const src = ctx.createMediaStreamSource(stream);
+    if (!FILES.busy) src.connect(node);  // while a recording plays, the room microphone stays muted
+    node.connect(ctx.destination);
+    if (mic?.fileOnly) { try { mic.ctx.close(); } catch {} }
+    mic = {stream, ctx, node, src};
+    $("micbtn").classList.add("on"); $("micbtn").setAttribute("aria-label", "Stop listening"); $("micbtn").title = "Stop listening";
+    send({type: "mic", active: true});
+    setLive("listening", REC.mode === "hold" ? "Hold Space to talk" : REC.mode === "tap" ? "Press Record (or Space)" : "Listening");
+    renderRec();
+  } catch (err) { notice("Microphone unavailable: " + err.message); }
+}
+function stopMic() {
+  if (!mic) return;
+  if (REC.on) { REC.on = false; clearInterval(REC.timer); }  // the server decodes what was recorded so far
+  GATE.held = false;
+  if (FILES.busy) stopRecordings();
+  mic.stream?.getTracks().forEach(t => t.stop()); mic.ctx.close(); mic = null;
+  send({type: "mic", active: false});
+  renderRec();
+  $("level").style.width = "0";
+  $("micbtn").classList.remove("on"); $("micbtn").setAttribute("aria-label", "Start listening"); $("micbtn").title = "Start listening";
+  setLive("off", "Not listening");
+}
+$("micbtn").onclick = () => (mic && !mic.fileOnly) ? stopMic() : startMic();
+
+// ---------- playback of a recorded utterance (the mic is paused meanwhile, so it is not re-heard) ----------
+let playCtx = null;
+function playPcm(buffer) {
+  const head = pendingAudio; pendingAudio = null;
+  if (!head) return;
+  playCtx ??= new AudioContext();
+  const pcm = new Int16Array(buffer), clip = playCtx.createBuffer(1, pcm.length, head.rate), ch = clip.getChannelData(0);
+  for (let i = 0; i < pcm.length; i++) ch[i] = pcm[i] / 32768;
+  const src = playCtx.createBufferSource();
+  src.buffer = clip; src.connect(playCtx.destination);
+  playing++; src.onended = () => { playing--; };
+  src.start();
+}
+
+// ---------- modes and drawer ----------
+function setPartials(on) {
+  partialsOn = on;
+  $("m-live").classList.toggle("on", on); $("m-final").classList.toggle("on", !on);
+  $("m-live").setAttribute("aria-pressed", on); $("m-final").setAttribute("aria-pressed", !on);
+  send({type: "partials", active: on});
+}
+$("m-live").onclick = () => setPartials(true);
+$("m-final").onclick = () => setPartials(false);
+function drawer(openIt) {
+  $("drawer").classList.toggle("open", openIt);
+  $("drawer").setAttribute("aria-hidden", !openIt);
+  if (openIt) { renderHistory(); $("histclose").focus(); }
+}
+$("histbtn").onclick = () => drawer(true);
+$("histclose").onclick = () => drawer(false);
+document.addEventListener("keydown", e => { if (e.key === "Escape" && $("drawer").classList.contains("open")) drawer(false); });
+$("hplay").onclick = () => { playCtx ??= new AudioContext(); send({type: "play", n: selected}); };
+$("hrerun").onclick = () => { send({type: "replay", n: selected, partials: $("rp-live").checked}); drawer(false); };
+$("hshow").onclick = () => { shown = selected; renderAll(); drawer(false); };
+
+// ---------- noise controls ----------
+function renderGateInfo() { $("gateinfo").textContent = GATE.ptt ? "manual recording: the gate is not needed" : gateInfo(); }
+function renderNoise() {
+  $("gate-on").disabled = GATE.ptt; $("gate-on").checked = GATE.on;
+  renderGateInfo();
+  $("micmode").value = REC.mode; renderRec();
+}
+$("calib").onclick = async () => {
+  $("calib").disabled = true; $("gateinfo").textContent = "listening to the room… stay quiet for 2 s";
+  await calibrate(err => { if (err) notice(err, "info"); });
+  $("calib").disabled = false; renderNoise();
+};
+$("gate-on").onchange = e => { GATE.on = e.target.checked; gateSave(); renderNoise(); };
+$("micmode").onchange = e => {
+  if (REC.on) recStop(true);
+  REC.mode = e.target.value; GATE.ptt = REC.mode !== "free"; GATE.held = false;
+  try { localStorage.setItem("labMicMode", REC.mode); } catch {}
+  gateSave(); renderNoise();
+  if (mic) setLive("listening", REC.mode === "hold" ? "Hold Space to talk" : REC.mode === "tap" ? "Press Record (or Space)" : "Listening");
+};
+let guardsChoice = null;
+try { const g = localStorage.getItem("labGuards"); if (g) guardsChoice = g === "1"; } catch {}
+$("guards-on").onchange = e => {
+  guardsChoice = e.target.checked;
+  try { localStorage.setItem("labGuards", guardsChoice ? "1" : "0"); } catch {}
+  send({type: "guards", active: guardsChoice});
+};
+renderNoise();
+
+// ---------- recorded card readings ("card recordings" folder: 1.ogg is card 1, ...) ----------
+// A recording is decoded in the page, played on the speakers and fed into the same 16 kHz pipeline as the
+// microphone, as one Record/Stop utterance with its card as the reference, so it is scored like a reading.
+const FILES = {list: {}, busy: false, stop: false, wait: null, source: null};
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+async function loadRecordings() {
+  try { const r = await (await fetch("/api/lab/recordings")).json(); FILES.list = Object.fromEntries(r.files.map(f => [f.card, f])); }
+  catch { FILES.list = {}; }
+  renderFileButtons();
+}
+function renderFileButtons() {
+  const c = cards[cardIdx], n = Object.keys(FILES.list).length;
+  $("cardplay").style.display = cardsOn && c && FILES.list[c.id] ? "" : "none";
+  $("playall").style.display = cardsOn && n ? "" : "none";
+  $("cardplay").disabled = FILES.busy;
+  $("playall").classList.toggle("on", FILES.busy);
+  $("playall").textContent = FILES.busy ? "■ Stop" : `Play all ${n}`;
+  ["cardprev", "cardagain", "cardskip", "cardnext"].forEach(id => $(id).disabled = FILES.busy);
+}
+async function filePipeline() {  // the microphone's pipeline without a microphone
+  if (mic) return;
+  const ctx = new AudioContext();
+  await ctx.audioWorklet.addModule(URL.createObjectURL(new Blob([WORKLET], {type: "application/javascript"})));
+  const node = new AudioWorkletNode(ctx, "mic");
+  node.port.onmessage = onMicFrame;
+  node.connect(ctx.destination);
+  mic = {stream: null, ctx, node, src: null, fileOnly: true};
+  send({type: "mic", active: true});
+}
+async function playRecording(id) {
+  const f = FILES.list[id];
+  if (!f || !open) return null;
+  const idx = cards.findIndex(c => c.id === id);
+  readAgain = scoredBy[id] != null;  // a played recording replaces an earlier score of this card
+  cardIdx = idx; showCard();
+  await filePipeline();
+  await mic.ctx.resume();
+  const audio = await mic.ctx.decodeAudioData(await (await fetch(`/api/lab/recordings/${f.n}`)).arrayBuffer());
+  const src = mic.ctx.createBufferSource(); src.buffer = audio;
+  try { mic.src?.disconnect(); } catch {}
+  src.connect(mic.node); src.connect(mic.ctx.destination);  // to the models and to the speakers
+  FILES.source = src; GATE.forced = true;
+  const done = new Promise(res => FILES.wait = res);
+  recStart();
+  setLive("recording", `Playing recording ${f.n}`); $("livemeta").textContent = `${f.name} · ${audio.duration.toFixed(1)} s`;
+  await sleep(150);
+  const ended = new Promise(r => src.onended = r);
+  src.start(); await ended;
+  FILES.source = null;
+  await sleep(250);
+  recStop(FILES.stop);
+  await sleep(300);
+  GATE.forced = false;
+  if (mic?.src && !FILES.stop) { try { mic.src.connect(mic.node); } catch {} }
+  return FILES.stop ? null : Promise.race([done, sleep(30000)]);
+}
+async function playRecordings(ids) {
+  if (FILES.busy) return;
+  if (!cardsOn) { $("cards-on").checked = true; cardsOn = true; }
+  FILES.busy = true; FILES.stop = false; renderFileButtons();
+  try {
+    for (const id of ids) {
+      if (FILES.stop) break;
+      await playRecording(id);
+      if (!FILES.stop) await sleep(400);
+    }
+  } catch (err) { notice("Could not play the recording: " + err.message); }
+  finally {
+    FILES.busy = false; FILES.wait = null; GATE.forced = false;
+    if (mic?.src) { try { mic.src.connect(mic.node); } catch {} }
+    renderFileButtons();
+    if (mic) setLive("listening", mic.fileOnly ? "Recordings finished" : "Listening");
+    if (ids.length > 1 && !FILES.stop) notice(`Played ${ids.length} recordings. Each card's score is in the scoreboard.`, "info");
+  }
+}
+function stopRecordings() { FILES.stop = true; try { FILES.source?.stop(); } catch {} }
+$("cardplay").onclick = () => playRecordings([cards[cardIdx].id]);
+$("playall").onclick = () => FILES.busy ? stopRecordings() : playRecordings(cards.map(c => c.id).filter(id => FILES.list[id]));
+
+// ---------- start ----------
+laneShell();
+(async () => {
+  try { cards = await (await fetch("/api/lab/cards")).json(); } catch { cards = []; }
+  if (!cards.length) $("cards-on").disabled = true;
+  connect();
+  loadRecordings();
+})();
+setLive("off", "Not listening");
+$("micbtn").disabled = true;
+</script>
+</body>
+</html>

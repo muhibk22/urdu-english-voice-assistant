@@ -25,12 +25,15 @@ from livekit.plugins import silero  # LiveKit plugins must be imported on the ma
 
 from common.paths import project_path
 from .call import CallSession
-from .config import Settings, default_asr_model, vad_options
+from .config import DEPLOYED_ASR_RECORD, Settings, default_asr_model, vad_options
 from .dialogue import GREETING, Dialogue, spoken_text
 from .providers import TextProvider
 from .retrieval import Retriever
 
 PAGE = Path(__file__).with_name("webui.html")
+RECORDING_TYPES = {".ogg": "audio/ogg", ".opus": "audio/ogg", ".wav": "audio/wav", ".mp3": "audio/mpeg",
+                   ".m4a": "audio/mp4", ".webm": "audio/webm", ".flac": "audio/flac"}
+LAB_PAGE = Path(__file__).with_name("lab.html")
 MODES = {"rag", "norag", "retrieve"}
 VOICES = ("piper", "elevenlabs")  # TTS providers the page can choose between
 logger = logging.getLogger(__name__)
@@ -61,16 +64,49 @@ class Engine:
         self.parts, self.errors, self.events = {}, {}, {}
         self.dialogue = None
         self.llm_error = None
-        try:
-            provider = TextProvider(self.settings.provider, self.settings.model)
-        except Exception as exc:
-            provider, self.llm_error = None, _short(exc)
-        self.provider = provider
+        self.lab = None  # ASR Lab models, loaded on the first visit to /lab
+        self.lab_lock = threading.Lock()
+        self.providers, self.provider_errors = self._providers()
+        self.provider = self.providers.get(self.settings.provider)
+        self.llm_error = self.provider_errors.get(self.settings.provider)
         loaders = (("retrieval", self._load_retriever), ("asr", self._load_asr), ("piper", self._load_piper),
                    ("elevenlabs", self._load_elevenlabs), ("vad", self._load_vad), ("llm", self._load_llm))
         for name, loader in loaders:
             self.events[name] = threading.Event()
             threading.Thread(target=self._load, args=(name, loader), daemon=True).start()
+
+    def _providers(self):
+        """The text models the call page can switch between: local Qwen through Ollama, and Gemini
+        when GEMINI_API_KEY is set. DL_LLM_PROVIDER / DL_LLM_MODEL still choose the default."""
+        s = self.settings
+        models = {"ollama": os.getenv("DL_OLLAMA_MODEL") or (s.model if s.provider == "ollama" else "") or "qwen2.5:7b",
+                  "gemini": os.getenv("DL_GEMINI_MODEL") or (s.model if s.provider == "gemini" else "") or "gemini-3.5-flash-lite"}
+        if s.provider not in models:
+            models[s.provider] = s.model
+        providers, errors = {}, {}
+        for name, model in models.items():
+            if name == "gemini" and not os.getenv("GEMINI_API_KEY", "").strip():
+                errors[name] = "Set GEMINI_API_KEY in .env and restart"
+                continue
+            try:
+                providers[name] = TextProvider(name, model)
+            except Exception as exc:
+                errors[name] = _short(exc)
+        return providers, errors
+
+    def llm_options(self):
+        labels = {"ollama": ("Qwen 2.5 7B", "local · Ollama"), "gemini": ("Gemini", "cloud · Google"), "groq": ("Groq", "cloud")}
+        options = []
+        for name in dict.fromkeys(["ollama", "gemini", self.settings.provider]):
+            provider = self.providers.get(name)
+            title, where = labels.get(name, (name, ""))
+            if name == "ollama" and provider and not provider.model.startswith("qwen2.5:7b"):
+                title = provider.model
+            if name == "gemini" and provider:
+                title = provider.model.replace("gemini-", "Gemini ").replace("-flash-lite", " Flash-Lite").replace("-flash", " Flash")
+            options.append(dict(id=name, title=title, where=where, model=provider.model if provider else None,
+                                available=provider is not None, error=self.provider_errors.get(name)))
+        return options
 
     def _load(self, name, loader):
         try:
@@ -130,6 +166,13 @@ class Engine:
                 self.greetings[voice] = (tts._render(GREETING, urdu=True), tts.sample_rate)
             return self.greetings[voice]
 
+    def lab_models(self):
+        from .lab import LabModels
+        with self.lab_lock:
+            if self.lab is None:
+                self.lab = LabModels(self)
+            return self.lab
+
     def require(self, name):
         self.events[name].wait()
         if name in self.errors:
@@ -142,7 +185,10 @@ class Engine:
                 return "loading"
             return "error" if name in self.errors else "ready"
         s = self.settings
-        return dict(llm=f"{s.provider}:{s.model}", llm_error=self.llm_error, asr=self.asr_name,
+        deployed = project_path(DEPLOYED_ASR_RECORD)
+        finetuned = deployed.is_file() and json.loads(deployed.read_text(encoding="utf-8"))["ct2_directory"] == self.asr_name
+        return dict(llm=f"{s.provider}:{s.model}", llm_error=self.llm_error, llm_default=s.provider, llm_options=self.llm_options(),
+                    asr=self.asr_name, asr_finetuned=finetuned,
                     asr_device=os.getenv("DL_WHISPER_DEVICE", "cpu"), asr_language=self.asr_language or "auto",
                     tts=self.tts_provider, voices=self.voices(),
                     rag_default=s.rag, top_k=s.top_k, threshold=s.threshold, history_turns=s.history_turns,
@@ -240,6 +286,52 @@ def make_app(engine, port):
             result = await asyncio.to_thread(engine.turn, text=text, mode=mode, speak=speak, voice=voice)
         return web.json_response(result, dumps=lambda o: json.dumps(o, ensure_ascii=False))
 
+    async def lab_page(_):
+        return web.FileResponse(LAB_PAGE)
+
+    async def lab_status(_):
+        status = engine.lab.status() if engine.lab else {"state": "not_loaded"}
+        return web.json_response(status)
+
+    async def lab_cards(_):
+        from .lab import load_cards
+        return web.json_response(load_cards(), dumps=lambda o: json.dumps(o, ensure_ascii=False))
+
+    def recordings_folder():
+        return Path(__file__).resolve().parents[1]/os.getenv("DL_LAB_RECORDINGS", "card recordings")
+
+    def recording_files():
+        """Recorded card readings: files named 1.ogg, 2.wav, ... in the recordings folder, number n = card n."""
+        folder, found = recordings_folder(), {}
+        if folder.is_dir():
+            for f in folder.iterdir():
+                if f.is_file() and f.stem.isdigit() and f.suffix.lower() in RECORDING_TYPES:
+                    found.setdefault(int(f.stem), f)
+        return found
+
+    async def lab_recordings(_):
+        from .lab import load_cards
+        cards, files = load_cards(), recording_files()
+        listed = [dict(n=n, card=cards[n-1]["id"], name=f.name, bytes=f.stat().st_size)
+                  for n, f in sorted(files.items()) if 1 <= n <= len(cards)]
+        return web.json_response(dict(folder=recordings_folder().name, files=listed))
+
+    async def lab_recording(request):
+        name = request.match_info["n"]
+        f = recording_files().get(int(name)) if name.isdigit() else None
+        if f is None:
+            raise web.HTTPNotFound(text="No recording with that number")
+        return web.FileResponse(f, headers={"Content-Type": RECORDING_TYPES[f.suffix.lower()], "Cache-Control": "no-store"})
+
+    async def lab(request):
+        if request.headers.get("Origin") not in allowed_origins:
+            raise web.HTTPForbidden(text="Open the UI from this server's own address")
+        from .lab import LabSession
+        ws = web.WebSocketResponse(heartbeat=30, max_msg_size=4*1024*1024)
+        await ws.prepare(request)
+        await LabSession(engine, ws).run()
+        return ws
+
     async def call(request):
         # Browsers do not apply CORS to WebSockets, so refuse pages from any other origin.
         if request.headers.get("Origin") not in allowed_origins:
@@ -251,7 +343,10 @@ def make_app(engine, port):
 
     app = web.Application(client_max_size=50*1024*1024)
     app.add_routes([web.get("/", page), web.get("/api/status", status), web.get("/api/call", call),
-                    web.post("/api/reset", reset), web.post("/api/turn", turn)])
+                    web.post("/api/reset", reset), web.post("/api/turn", turn),
+                    web.get("/lab", lab_page), web.get("/api/lab/status", lab_status),
+                    web.get("/api/lab/cards", lab_cards), web.get("/api/lab", lab),
+                    web.get("/api/lab/recordings", lab_recordings), web.get("/api/lab/recordings/{n}", lab_recording)])
     return app
 
 

@@ -1,5 +1,7 @@
 # Urdu-English Education Voice Assistant
 
+> **Branch `asr-lab`:** adds a live ASR Lab, call-page additions and noise handling. See [README_asr-lab.md](README_asr-lab.md) for every change and its known limitations.
+
 A real-time voice assistant that answers university-admissions questions in Urdu, English and mixed Urdu-English speech. It is a deep learning semester project with two research questions:
 
 1. **Speech recognition.** Does fine-tuning multilingual Whisper Small improve recognition of Urdu and English, in clean and noisy audio and across language switches? Does training-time audio augmentation add to that?
@@ -72,7 +74,7 @@ Windows, Python 3.11. See [docs/SETUP.md](docs/SETUP.md) for details and the tra
 .\scripts\setup\setup.ps1 -UseLock
 Copy-Item .env.example .env
 .\.venv\Scripts\python.exe -m unittest discover -s tests
-.\.venv\Scripts\python.exe -m dl_voice_agent.webui          # call + text, http://127.0.0.1:8765
+.\.venv\Scripts\python.exe -m dl_voice_agent.webui          # call + text, http://127.0.0.1:8765 (ASR Lab at /lab)
 .\.venv\Scripts\python.exe -m dl_voice_agent.voice console  # microphone
 .\.venv\Scripts\python.exe -m dl_voice_agent.cli            # text
 ```
@@ -86,6 +88,7 @@ The default LLM is a local Ollama `qwen2.5:7b`. Gemini and Groq also work: set `
 - [TRAINING](docs/TRAINING.md): fine-tuning runs A1 and A2, resume, export
 - [EVALUATION](docs/EVALUATION.md): protocol, freeze, metrics, how to reproduce every report
 - [DEMO](docs/DEMO.md): live demonstration script
+- [ASR LAB](docs/ASR_LAB.md): live side-by-side comparison of pretrained, Urdu-hinted and fine-tuned Whisper
 - [STATUS](docs/STATUS.md): what is complete and what remains
 - [EXPERIMENT_LOG](docs/EXPERIMENT_LOG.md): dated record of the work
 - [Project report, two pages (PDF)](docs/PROJECT_REPORT.pdf)

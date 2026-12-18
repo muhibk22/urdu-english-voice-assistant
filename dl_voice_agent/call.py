@@ -14,7 +14,7 @@ next question never waits for an abandoned LLM or TTS request to finish. Slow wo
 engine's own thread pool, never on the one Silero VAD uses for its 32 ms inference steps.
 
 Messages from the browser: binary microphone audio, and JSON objects with a "type" of
-call, text, settings, playback, stop or reset. Messages to the browser: JSON events, each audio
+call, text, settings, record, playback, stop or reset. Messages to the browser: JSON events, each audio
 event followed by one binary PCM16 frame.
 """
 import asyncio
@@ -133,6 +133,11 @@ class CallSession:
         self.playback_t0 = None  # when the browser started playing it
         self._reset_barge_in()
         self.early_asr_s = float(os.getenv("DL_EARLY_ASR_S", "0.2"))
+        self.min_speech_s = float(os.getenv("DL_MIN_UTTERANCE_S", "0.0"))  # shorter sounds are not turns
+        # Manual recording (Record/Stop or hold-to-talk): the browser decides where a turn starts and ends,
+        # so pauses inside it do not split the question. None while not recording.
+        self.recording = None
+        self.max_record_s = float(os.getenv("DL_MAX_RECORDING_S", "60"))
         self.turn, self.count, self.carry = None, 0, ""
         self.playing = None  # number of the turn whose audio the browser is playing
         self.utterance = None  # PCM16 of the current utterance, rebuilt from the VAD's own frames
@@ -185,7 +190,10 @@ class CallSession:
                 self.greeted = True
                 self._start(Turn(self._next(), "greeting", None), text=GREETING)
             elif not self.mic:
+                self.recording = None
                 await self._interrupt("hangup")
+        elif kind == "record":
+            await self._record(message.get("state"))
         elif kind == "text":
             text = (message.get("text") or "").strip()
             if text:
@@ -198,6 +206,11 @@ class CallSession:
             self.barge_in = bool(message.get("barge_in", self.barge_in))
             if message.get("voice") in VOICES:
                 self.voice = message["voice"]
+            llm = message.get("llm")
+            provider = getattr(self.engine, "providers", {}).get(llm)
+            if provider is not None and provider is not self.dialogue.provider:
+                self.dialogue.provider = provider  # the history is kept: only the text model changes
+                await self._send(type="llm", llm=llm, model=provider.model)
         elif kind == "playback":
             if message.get("state") == "start":
                 self.playing = message.get("turn")
@@ -225,11 +238,41 @@ class CallSession:
         return self.playing is not None or self._active() is not None
 
     def _audio(self, data):
-        if not self.mic or self.vad is None or len(data) < 2:
+        if not self.mic or len(data) < 2:
+            return
+        if self.recording is not None:  # manual turn: keep everything, the pause detector is bypassed
+            if len(self.recording) < self.max_record_s * RATE * 2:
+                self.recording += data[:len(data)//2*2]
+            return
+        if self.vad is None:
             return
         if not self.barge_in and self._busy():
             return  # half duplex: ignore the microphone while the assistant has the floor
         self.vad.push_frame(rtc.AudioFrame(data[:len(data)//2*2], RATE, 1, len(data)//2))
+
+    async def _record(self, state):
+        """Record/Stop from the browser: start keeps all audio, stop turns it into one voice turn."""
+        if state == "start":
+            if not self.mic:
+                return
+            await self._interrupt("record")  # taking the floor stops the reply being spoken
+            self.recording, self.utterance, self.early = bytearray(), None, None
+            await self._send(type="user_speaking", manual=True)
+            return
+        pcm, self.recording = self.recording, None
+        if pcm is None:
+            return
+        seconds = len(pcm) / 2 / RATE
+        if state == "cancel":
+            await self._send(type="user_silent", reason="cancelled", manual=True)
+            return
+        if seconds < max(self.min_speech_s, 0.3):
+            logger.info("Ignored a %.2f s manual recording", seconds)
+            await self._send(type="user_silent", reason="short", manual=True, seconds=round(seconds, 2))
+            return
+        wav = rtc.AudioFrame(bytes(pcm), RATE, 1, len(pcm)//2).to_wav_bytes()
+        transcription = asyncio.ensure_future(self._transcribe(wav))
+        self._start(Turn(self._next(), "voice", self.turn), transcription=transcription)
 
     async def _listen(self):
         try:
@@ -244,6 +287,10 @@ class CallSession:
                     await self._track_barge_in(event)
                 elif event.type == VADEventType.END_OF_SPEECH:
                     early, self.early, self.utterance = self.early, None, None
+                    if not self._busy() and event.frames and event.speech_duration < self.min_speech_s:
+                        logger.info("Ignored %.2f s of sound: shorter than DL_MIN_UTTERANCE_S", event.speech_duration)
+                        await self._send(type="user_silent", reason="noise")
+                        continue
                     if self._busy() or not event.frames:
                         # Too short to count as an interruption (a cough, a click, echo): ignore it.
                         logger.info("Ignored %.2f s of speech while the assistant had the floor", event.speech_duration)
@@ -429,7 +476,7 @@ class CallSession:
 
     async def _reply(self, turn, text):
         n = turn.number
-        if self.engine.provider is None:
+        if self.dialogue.provider is None:
             raise RuntimeError(f"LLM not configured ({self.engine.llm_error})")
         self.dialogue.retriever = await self._job(self.engine.require, "retrieval")
         self.dialogue.rag = self.mode == "rag"

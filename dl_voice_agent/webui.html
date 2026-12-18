@@ -48,20 +48,96 @@
   .opts { max-width:860px; margin:8px auto 0; display:flex; flex-wrap:wrap; gap:8px 16px; align-items:center; font-size:13px; color:var(--muted); }
   select { font:inherit; font-size:13px; padding:3px 6px; border:1px solid var(--line); border-radius:6px; }
   .spacer { flex:1; }
+  /* tabs, badges, source chips, timing bar, demo script */
+  nav { display:flex; gap:18px; font-size:14px; margin-right:8px; }
+  nav a { color:var(--muted); text-decoration:none; padding:4px 0; border-bottom:2px solid transparent; }
+  nav a.on { color:var(--ink); font-weight:600; border-color:var(--accent); }
+  .chip.ok { background:#e7f2ec; border:1px solid #b7d8c4; color:#1f5e3b; border-radius:999px; padding:2px 9px; }
+  .chip.warn { background:#fdf1dc; border:1px solid #e9c98a; color:#6e4400; border-radius:999px; padding:2px 9px; }
+  .chip.ok b, .chip.warn b { color:inherit; }
+  .badges { display:flex; flex-wrap:wrap; gap:6px; margin-top:6px; white-space:normal; }
+  .msg.user .badges { justify-content:flex-end; }
+  .pill { display:inline-flex; align-items:center; gap:5px; font-size:11px; padding:1px 8px; border-radius:999px; border:1px solid var(--line); background:#fff; color:#55554f; white-space:nowrap; }
+  .pill.ok { background:#e7f2ec; border-color:#b7d8c4; color:#1f5e3b; font-weight:600; }
+  .pill.blue { background:#e8eef8; border-color:#b5c6e3; color:#24406e; font-weight:600; }
+  .pill.warn { background:#fdf1dc; border-color:#e9c98a; color:#6e4400; font-weight:600; }
+  .pill.mode { background:var(--accent); border-color:var(--accent); color:#fff; font-weight:600; }
+  .pill.mode.off { background:#6b6b66; border-color:#6b6b66; }
+  .pill code { font-size:11px; color:var(--ink); }
+  .pill.cited code { font-weight:700; }
+  .tbar { display:flex; align-items:center; gap:10px; margin-top:8px; white-space:normal; }
+  .tbar .track { flex:1; display:flex; height:9px; border-radius:5px; overflow:hidden; background:var(--line); min-width:120px; }
+  .tbar .track i { display:block; height:100%; }
+  .tbar span { font-size:11px; color:var(--muted); font-family:ui-monospace, Consolas, monospace; }
+  #demo { position:fixed; right:18px; top:74px; width:250px; background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:12px 14px; font-size:13px; display:none; z-index:2; }
+  #demo.show { display:block; }
+  #demo h2 { font-size:14px; margin:0 0 6px; display:flex; align-items:center; }
+  #demo label { display:flex; gap:8px; align-items:flex-start; padding:3px 0; cursor:pointer; }
+  #demo label.done { color:var(--muted); text-decoration:line-through; }
+  #demo input { accent-color:var(--accent); margin-top:3px; }
+  .seg { display:flex; border:1px solid var(--line); border-radius:9px; overflow:hidden; background:#fff; }
+  .seg button { border:0; border-radius:0; padding:5px 11px; display:flex; flex-direction:column; align-items:flex-start; line-height:1.2; font-size:13px; color:#55554f; background:#fff; }
+  .seg button small { font-size:11px; }
+  .seg button.on { background:var(--accent); color:#fff; font-weight:600; } .seg button.on small { color:#cfe3db; font-weight:400; }
+  .seg button.off { color:#9a9993; }
+  #llmnote { display:none; justify-content:flex-end; padding:5px 20px 0; }
+  #llmnote span { font-size:12px; color:#6e4400; background:#fff7e6; border:1px solid #ecd5a4; border-radius:8px; padding:3px 10px; }
+  #llmhelp { position:fixed; right:18px; top:74px; width:330px; background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:14px 16px; font-size:13px; display:none; z-index:3; box-shadow:0 10px 30px rgba(0,0,0,.08); }
+  #llmhelp pre { background:#1d1d1b; color:#e9e8e3; border-radius:8px; padding:8px 10px; font-size:12px; margin:6px 0; white-space:pre-wrap; }
+  .switched { align-self:center; font-size:12px; color:var(--muted); }
+  .live.recording .pulse { background:#c0392b; animation:beat .5s infinite alternate; }
+  #recorder { display:none; align-items:center; gap:16px; max-width:860px; margin:0 auto 10px; padding:12px 16px; background:var(--panel); border:1px solid var(--line); border-radius:14px; }
+  #recorder.show { display:flex; }
+  #recbtn { display:flex; align-items:center; gap:10px; border-radius:999px; padding:12px 22px; font-size:15px; font-weight:600; user-select:none; touch-action:none; min-width:170px; justify-content:center; }
+  #recbtn .dot { width:14px; height:14px; border-radius:50%; background:#c0392b; flex:none; }
+  #recbtn.on { background:#c0392b; border-color:#c0392b; color:#fff; }
+  #recbtn.on .dot { background:#fff; border-radius:3px; }
+  #recbtn:disabled { opacity:.5; cursor:not-allowed; }
+  .recinfo { display:flex; flex-direction:column; gap:2px; flex:1; min-width:0; }
+  #rectime { font-size:20px; font-variant-numeric:tabular-nums; }
+  #rectime.on { color:#c0392b; }
+  #rechint { font-size:12px; color:var(--muted); }
+  .recmeter { width:120px; height:8px; background:var(--line); border-radius:4px; overflow:hidden; }
+  .recmeter i { display:block; height:100%; width:0; background:#c0392b; }
+  #reccancel { display:none; } #reccancel.show { display:inline-block; }
+  @media (max-width: 1320px) { #demo { position:static; width:auto; max-width:860px; margin:10px auto 0; } }
 </style>
 </head>
 <body>
 <header>
   <h1>Education Voice Assistant</h1>
-  <span class="chip">LLM <b id="s-llm">…</b></span>
-  <span class="chip">ASR <b id="s-asr">…</b></span>
+  <nav aria-label="Pages"><a href="/" class="on" aria-current="page">Call</a><a href="/lab">ASR Lab</a></nav>
+  <div class="seg" id="llmseg" role="group" aria-label="Language model"></div><span id="s-llm" hidden></span>
+  <span class="chip" id="c-asr">ASR <b id="s-asr">…</b></span>
   <span class="chip">TTS <b id="s-tts">…</b></span>
   <span class="chip" id="s-parts"></span>
 </header>
 
+<div id="llmnote"><span>The report's RAG results were measured with Qwen 2.5 7B. Gemini is a live alternative, not the evaluated system.</span></div>
+<aside id="llmhelp" aria-label="Set up Gemini">
+  <h2 style="font-size:14px;margin:0 0 6px;display:flex"><span style="flex:1">Set up Gemini</span><button id="llmhelpclose" style="padding:2px 8px;font-size:12px">Close</button></h2>
+  <div>1. Create an API key in Google AI Studio (aistudio.google.com).</div>
+  <div>2. In this project's <code>.env</code> fill in:</div>
+  <pre>GEMINI_API_KEY=your-key
+DL_GEMINI_MODEL=gemini-3.5-flash-lite</pre>
+  <div>3. Restart the web UI.</div>
+  <p class="meta" id="llmhelperr"></p>
+  <p class="meta">The key stays in .env on this PC (git-ignored); the page never asks for it.</p>
+</aside>
+<aside id="demo" aria-label="Demo script">
+  <h2><span style="flex:1">Demo script</span><button id="demohide" style="padding:2px 8px;font-size:12px">Hide</button></h2>
+  <div id="demolist"></div>
+  <p class="meta" style="margin-top:6px">From docs/DEMO.md. Ticks are kept in this browser only.</p>
+</aside>
 <main id="log"></main>
 
 <footer>
+  <div id="recorder" aria-live="polite">
+    <button id="recbtn" aria-pressed="false"><span class="dot"></span><span id="reclabel">Record</span></button>
+    <div class="recinfo"><b id="rectime">0:00</b><span id="rechint">Start the call first.</span></div>
+    <span class="recmeter" title="Microphone level"><i id="reclevel"></i></span>
+    <button id="reccancel" title="Throw this recording away without sending it (Esc)">Discard</button>
+  </div>
   <div class="bar">
     <button id="call" title="Start a hands-free call: just talk, pause, and the assistant answers">Start call</button>
     <div class="live" id="live"><span class="pulse"></span><span class="meter"><i id="level"></i></span><span id="state">Not in a call</span></div>
@@ -85,7 +161,17 @@
     <label><input type="checkbox" id="speak" checked> Speak replies</label>
     <label title="Talking while the assistant speaks stops it. Use headphones if the assistant interrupts itself."><input type="checkbox" id="bargein" checked> Interrupt by talking</label>
     <button id="stop" title="Stop the current reply">Stop reply</button>
+    <button id="calib" title="Record 2 s of the room so quieter sounds are not taken as speech">Calibrate noise</button>
+    <label title="Only sound clearly louder than the room reaches the speech detector. The room level is re-measured every second; Calibrate gives it a clean start."><input type="checkbox" id="gate-on"> Noise gate <span id="gateinfo" style="font-size:12px"></span></label>
+    <label title="Hands-free: talk and pause. Tap to record: Record starts, Stop sends the whole clip as one question. Hold to talk: speak while holding the button or Space. The call stays connected in every mode.">Microphone
+      <select id="micmode">
+        <option value="free">Hands-free</option>
+        <option value="tap">Tap to record</option>
+        <option value="hold">Hold to talk</option>
+      </select>
+    </label>
     <span class="spacer"></span>
+    <button id="demobtn" title="Show the six-step demo checklist">Demo script</button>
     <button id="reset">New conversation</button>
   </div>
 </footer>
@@ -116,6 +202,40 @@ function meta(el, text, cls = "") {
   el.appendChild(m); scroll();
 }
 function scroll() { log.scrollTop = log.scrollHeight; }
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
+const host = url => { try { return new URL(url).hostname.replace(/^www\./, ""); } catch { return ""; } };
+function badges(el, items) {
+  const b = document.createElement("div");
+  b.className = "badges"; b.innerHTML = items.filter(Boolean).join("");
+  el.appendChild(b); scroll();
+}
+function scriptPill(text) {  // which writing system the transcript came out in
+  let u = 0, d = 0, l = 0;
+  for (const ch of text || "") {
+    const o = ch.codePointAt(0);
+    if ((o >= 0x600 && o <= 0x6ff) || (o >= 0x750 && o <= 0x77f) || (o >= 0xfb50 && o <= 0xfeff)) u++;
+    else if (o >= 0x900 && o <= 0x97f) d++;
+    else if (/[A-Za-z]/.test(ch)) l++;
+  }
+  const total = u + d + l;
+  if (!total) return "";
+  if (d >= 2) return '<span class="pill warn">Devanagari — wrong script</span>';
+  if (u >= 0.1 * total && l >= Math.max(2, 0.1 * total)) return '<span class="pill ok">Urdu + Latin</span>';
+  return u > l ? '<span class="pill ok">Urdu script</span>' : '<span class="pill blue">Latin script</span>';
+}
+function timingBar(el, x) {  // where the time went before the reply started playing
+  if (x.first_audio_ms == null) return;
+  const asr = x.asr_wait_ms || 0, ret = x.retrieval_ms || 0;
+  const llm = Math.max(0, (x.first_sentence_ms ?? x.first_audio_ms) - asr - ret);
+  const tts = Math.max(0, x.first_audio_ms - (x.first_sentence_ms ?? x.first_audio_ms));
+  const total = asr + ret + llm + tts || 1;
+  const seg = [[asr, "#2f5d50", "transcript"], [ret, "#7aa596", "retrieval"], [llm, "#c9a227", "LLM to first sentence"], [tts, "#8a8a84", "speech"]];
+  const d = document.createElement("div");
+  d.className = "tbar";
+  d.innerHTML = `<span class="track" title="Time from turn start to first audio">${seg.map(([v, c, n]) => `<i style="width:${(v / total * 100).toFixed(1)}%;background:${c}" title="${n} ${ms(v)}"></i>`).join("")}</span>` +
+    `<span>${[asr && "ASR " + ms(asr), "RAG " + ms(ret), "LLM " + ms(llm), "TTS " + ms(tts)].filter(Boolean).join(" · ")}</span>`;
+  el.appendChild(d); scroll();
+}
 function sources(el, passages, open) {
   if (!passages?.length) return;
   const d = document.createElement("details");
@@ -172,7 +292,8 @@ function send(obj) { const m = JSON.stringify(obj); open ? ws.send(m) : outbox.p
 function sendSettings() {
   localStorage.setItem("voice", $("voice").value);
   $("s-tts").textContent = $("voice").selectedOptions[0]?.textContent ?? $("voice").value;
-  send({type: "settings", mode: $("mode").value, speak: $("speak").checked, barge_in: $("bargein").checked, voice: $("voice").value});
+  send({type: "settings", mode: $("mode").value, speak: $("speak").checked, barge_in: $("bargein").checked, voice: $("voice").value,
+        llm: currentLlm});
 }
 
 // ---------- turns ----------
@@ -190,10 +311,12 @@ function onEvent(e) {
       break;
     case "user_silent":
       duck(false);
-      if (state === "hearing") idle();
+      if (state === "hearing" || e.manual) idle();
+      if (e.reason === "short") bubble("err", `Recording too short (${e.seconds} s), nothing was sent. Record for at least half a second.`);
       break;
     case "turn_start":
       t.t0 = performance.now(); t.source = e.source;
+      t.manual = e.source === "voice" && REC.mode !== "free";  // in manual modes every spoken turn is a recording
       if (e.source === "greeting") { t.bot = bubble("", e.text); break; }
       t.user = e.source === "voice" ? bubble("user pending", "…") : bubble("user", e.text);
       setState("thinking");
@@ -201,7 +324,8 @@ function onEvent(e) {
     case "transcript":
       t.user.classList.remove("pending");
       t.user.querySelector(".body").textContent = "🎤 " + e.text;
-      meta(t.user, `${e.language} · ASR ${ms(e.asr_ms)}, ready ${ms(e.asr_wait_ms)} after the pause was detected`);
+      badges(t.user, [scriptPill(e.text), `<span class="pill">${esc(e.language)} · voice</span>`]);
+      meta(t.user, `${e.language} · ASR ${ms(e.asr_ms)}, ready ${ms(e.asr_wait_ms)} after ${t.manual ? "you pressed Stop" : "the pause was detected"}`);
       break;
     case "no_speech": t.user?.remove(); idle(); break;
     case "delta":
@@ -212,6 +336,11 @@ function onEvent(e) {
     case "reply": {
       t.bot ??= bubble("", "");
       const mode = {true: "RAG", false: "no RAG"}[e.rag];
+      const cited = new Set(e.cited_chunk_ids);
+      const cloud = !/^(qwen|llama|mistral|gemma|phi)/i.test(e.model || "");
+      badges(t.bot, [`<span class="pill mode${e.rag ? "" : " off"}">${e.rag ? "RAG" : "No RAG"}</span>`,
+        `<span class="pill${cloud ? " blue" : ""}">${esc(e.model)} · ${cloud ? "cloud" : "local"}</span>`,
+        ...(e.passages || []).map(p => `<span class="pill${cited.has(p.chunk_id) ? " cited" : ""}" title="${esc(p.university + " — " + p.programme)}"><code>${esc(p.chunk_id)}</code>${esc(host(p.source_url))}</span>`)]);
       meta(t.bot, [e.model, mode, e.cited_chunk_ids.length ? "cited " + e.cited_chunk_ids.join(", ") : (e.rag ? "no citations" : null),
                    e.invalid_citations.length ? "⚠ invalid citations " + e.invalid_citations.join(", ") : null].filter(Boolean).join(" · "));
       sources(t.bot, e.passages, false);
@@ -234,6 +363,12 @@ function onEvent(e) {
       stopPlayback();
       if (e.reason === "voice" && mic) setState("hearing"); else idle();
       break;
+    case "llm": {
+      const d = document.createElement("div");
+      d.className = "switched"; d.textContent = `Switched to ${e.model} · conversation kept`;
+      log.appendChild(d); scroll();
+      break;
+    }
     case "error": bubble("err", e.message); idle(); break;
   }
 }
@@ -245,7 +380,8 @@ function showTimings(n) {
   const parts = [];
   if (t.audioAt != null) {
     const waited = (t.audioAt - t.t0) / 1000;
-    parts.push(t.source === "voice"
+    parts.push(t.manual ? `Reply started ${waited.toFixed(2)} s after you pressed Stop (no pause detection needed)`
+      : t.source === "voice"
       ? `Reply started ${(endOfSpeechS + waited).toFixed(2)} s after you stopped talking (${endOfSpeechS.toFixed(2)} s pause detection + ${waited.toFixed(2)} s)`
       : `Reply started ${waited.toFixed(2)} s after sending`);
   }
@@ -255,6 +391,7 @@ function showTimings(n) {
                   x.first_audio_ms != null && "first audio ready " + ms(x.first_audio_ms),
                   x.llm_ms != null && "full reply " + ms(x.llm_ms)].filter(Boolean);
   if (detail.length) parts.push(detail.join(" · "));
+  timingBar(t.bot, x);
   if (parts.length) meta(t.bot, parts.join(" — "), "lat");
 }
 
@@ -339,6 +476,114 @@ class Mic extends AudioWorkletProcessor {
   }
 }
 registerProcessor("mic", Mic);`;
+// ---------- noise gate and push-to-talk (same code on the Call page and the ASR Lab) ----------
+// The microphone sends 40 ms frames. With the gate on, a frame passes only while the sound is clearly
+// louder than the room's own noise (measured by "Calibrate noise"); otherwise silence is sent in its
+// place, so the speech detector never hears the fan or the room. Frames are delayed by 80 ms so the
+// gate can open just before a word starts, and it stays open 400 ms after the voice drops so word
+// endings are kept. With push-to-talk on, audio passes only while the button or the Space bar is held.
+const GATE = {floor: null, on: false, ptt: false, held: false, margin: 3.2, hang: 0, queue: [], calibrating: null,
+              recent: [], tick: 0, auto: true};  // auto: the floor follows the room (quietest 20% of the last 8 s)
+const SILENT = () => new Int16Array(640).buffer;
+const dB = v => (20 * Math.log10(Math.max(v, 1e-6))).toFixed(0);
+try {
+  const saved = JSON.parse(localStorage.getItem("noiseGate") || "null");
+  if (saved?.floor) { GATE.floor = saved.floor; GATE.on = !!saved.on; }
+  GATE.ptt = localStorage.getItem("pushToTalk") === "1";
+} catch {}
+function adaptFloor(rms) {
+  GATE.recent.push(rms); if (GATE.recent.length > 200) GATE.recent.shift();
+  if (++GATE.tick % 25 || GATE.recent.length < 50 || !GATE.auto) return;  // once a second, after 2 s of audio
+  const xs = [...GATE.recent].sort((a, b) => a - b);
+  const room = Math.max(xs[Math.floor(xs.length * 0.2)] * 1.5, 0.002);  // pauses between words reach the room level
+  GATE.floor = GATE.floor ? GATE.floor * 0.7 + room * 0.3 : room;  // smooth, so a single loud second barely moves it
+  if (GATE.tick % 250 === 0) gateSave();
+  if (typeof renderGateInfo === "function") renderGateInfo();
+}
+function gateFrame(pcm, rms) {
+  if (GATE.calibrating) GATE.calibrating.push(rms);
+  else adaptFloor(rms);
+  GATE.queue.push({pcm, rms});
+  if (GATE.queue.length < 3) return null;  // 80 ms look-ahead
+  const frame = GATE.queue.shift();
+  if (GATE.ptt) return GATE.held ? frame.pcm : SILENT();
+  if (!GATE.on || !GATE.floor) return frame.pcm;
+  const loud = [frame, ...GATE.queue].some(f => f.rms >= GATE.floor * GATE.margin);
+  GATE.hang = loud ? 10 : Math.max(0, GATE.hang - 1);
+  return GATE.hang > 0 ? frame.pcm : SILENT();
+}
+function gateOpen() { return GATE.ptt ? GATE.held : !GATE.on || GATE.hang > 0; }
+function gateSave() {
+  try { localStorage.setItem("noiseGate", JSON.stringify({floor: GATE.floor, on: GATE.on})); localStorage.setItem("pushToTalk", GATE.ptt ? "1" : ""); } catch {}
+}
+function gateInfo() {
+  if (!GATE.floor) return GATE.on ? "measuring the room…" : "not calibrated";
+  return `room ${dB(GATE.floor)} dB · speech above ${dB(GATE.floor * GATE.margin)} dB${GATE.auto ? " · auto" : ""}`;
+}
+async function calibrate(onDone) {  // 2 s of the room: the gate opens well above its loudest steady noise
+  GATE.calibrating = [];
+  await new Promise(r => setTimeout(r, 2000));
+  const xs = GATE.calibrating.sort((a, b) => a - b); GATE.calibrating = null;
+  if (xs.length < 20) return onDone("Start the microphone first, then calibrate in a quiet moment.");
+  GATE.floor = Math.max(xs[Math.floor(xs.length * 0.9)], 0.002);
+  GATE.recent = xs.slice();  // start the running estimate from the calibrated room
+  GATE.on = true; gateSave(); onDone(null);
+}
+// ---------- manual recording (Call page only): the browser decides where a question starts and ends ----------
+// The server keeps every frame between Record and Stop and transcribes the clip as one turn, so pauses in the
+// middle do not split it and the reply starts at once instead of after the pause detector's 0.55 s.
+const REC = {mode: "free", on: false, t0: 0, timer: null};
+try { REC.mode = localStorage.getItem("micMode") || (localStorage.getItem("pushToTalk") === "1" ? "hold" : "free"); } catch {}
+GATE.ptt = REC.mode !== "free";
+const fmt = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
+function recStart() {
+  if (REC.on || !mic) return;
+  REC.on = true; GATE.held = true; REC.t0 = performance.now();
+  stopPlayback();
+  send({type: "record", state: "start"});
+  REC.timer = setInterval(renderRec, 200); renderRec();
+}
+function recStop(cancel = false) {
+  if (!REC.on) return;
+  REC.on = false; clearInterval(REC.timer); renderRec();
+  // the noise gate holds frames back 80 ms: keep the gate open a moment so the last word is sent
+  setTimeout(() => { if (!REC.on) GATE.held = false; send({type: "record", state: cancel ? "cancel" : "stop"}); }, 120);
+}
+function renderRec() {
+  const box = $("recorder"), btn = $("recbtn");
+  box.classList.toggle("show", REC.mode !== "free");
+  btn.disabled = !mic;
+  btn.classList.toggle("on", REC.on); btn.setAttribute("aria-pressed", REC.on ? "true" : "false");
+  const secs = REC.on ? (performance.now() - REC.t0) / 1000 : 0;
+  $("rectime").textContent = fmt(secs); $("rectime").classList.toggle("on", REC.on);
+  $("reccancel").classList.toggle("show", REC.on);
+  if (REC.mode === "hold") {
+    $("reclabel").textContent = REC.on ? "Recording… release" : "Hold to talk";
+    $("rechint").textContent = !mic ? "Start the call first." : REC.on ? "Release to send. Esc discards." : "Hold the button or Space while you speak. The call stays connected.";
+  } else {
+    $("reclabel").textContent = REC.on ? "Stop" : "Record";
+    $("rechint").textContent = !mic ? "Start the call first." : REC.on ? "Click Stop (or Space) to send this as one question. Esc discards." : "Click Record (or Space), ask your question, then Stop. The call stays connected.";
+  }
+  if (REC.on) { $("live").className = "live recording"; $("state").textContent = "Recording…"; }
+}
+(function setupRecorder() {
+  const btn = $("recbtn");
+  btn.addEventListener("pointerdown", e => { if (REC.mode !== "hold") return; e.preventDefault(); btn.setPointerCapture?.(e.pointerId); recStart(); });
+  const release = () => { if (REC.mode === "hold") recStop(); };
+  btn.addEventListener("pointerup", release); btn.addEventListener("pointercancel", release); btn.addEventListener("lostpointercapture", release);
+  btn.addEventListener("click", () => { if (REC.mode === "tap") REC.on ? recStop() : recStart(); });
+  $("reccancel").onclick = () => recStop(true);
+  const typing = el => el && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName));
+  document.addEventListener("keydown", e => {
+    if (e.code === "Escape" && REC.on) { recStop(true); return; }
+    if (e.code !== "Space" || REC.mode === "free" || e.repeat || typing(document.activeElement)) return;
+    e.preventDefault();
+    if (REC.mode === "hold") recStart(); else REC.on ? recStop() : recStart();
+  });
+  document.addEventListener("keyup", e => { if (e.code === "Space" && REC.mode === "hold") recStop(); });
+  window.addEventListener("blur", () => { if (REC.mode === "hold") recStop(); });
+})();
+
 let mic = null;
 async function startCall() {
   audioCtx();  // unlock audio output on this click
@@ -348,19 +593,23 @@ async function startCall() {
     await ctx.audioWorklet.addModule(URL.createObjectURL(new Blob([WORKLET], {type: "application/javascript"})));
     const node = new AudioWorkletNode(ctx, "mic");
     node.port.onmessage = e => {
-      if (open && mic) ws.send(e.data.pcm);
+      const out = gateFrame(e.data.pcm, e.data.rms);
+      if (out && open && mic) ws.send(out);
       $("level").style.width = Math.min(100, e.data.rms * 400) + "%";
+      $("reclevel").style.width = REC.on ? Math.min(100, e.data.rms * 400) + "%" : "0";
     };
     ctx.createMediaStreamSource(stream).connect(node);
     node.connect(ctx.destination);  // keeps the worklet running; it outputs silence
     mic = {stream, ctx};
     $("call").classList.add("on"); $("call").textContent = "End call";
     send({type: "call", active: true});
-    idle();
+    idle(); renderRec();
   } catch (e) { bubble("err", "Microphone unavailable: " + e.message); }
 }
 function endCall() {
   if (!mic) return;
+  if (REC.on) { REC.on = false; clearInterval(REC.timer); }
+  GATE.held = false;
   mic.stream.getTracks().forEach(t => t.stop());
   mic.ctx.close();
   mic = null;
@@ -368,7 +617,7 @@ function endCall() {
   stopPlayback();
   $("level").style.width = "0";
   $("call").classList.remove("on"); $("call").textContent = "Start call";
-  idle();
+  idle(); renderRec();
 }
 $("call").onclick = () => mic ? endCall() : startCall();
 
@@ -387,12 +636,84 @@ for (const id of ["mode", "voice", "speak", "bargein"]) $(id).onchange = sendSet
 $("stop").onclick = () => { stopPlayback(); send({type: "stop"}); };
 $("reset").onclick = () => { stopPlayback(); send({type: "reset"}); log.innerHTML = ""; bubble("", "New conversation started."); };
 
+// ---------- text model switch: Qwen (local) or Gemini (cloud) ----------
+let currentLlm = null, llmOptions = [];
+function renderLlm() {
+  $("llmseg").innerHTML = llmOptions.map(o => `<button data-llm="${o.id}" class="${o.id === currentLlm ? "on" : ""}${o.available ? "" : " off"}"
+    aria-pressed="${o.id === currentLlm}" title="${esc(o.available ? o.model : (o.error || "not available"))}"><span>${esc(o.title)}</span>
+    <small>${o.available ? esc(o.where) : "not set up"}</small></button>`).join("");
+  for (const b of $("llmseg").querySelectorAll("button")) b.onclick = () => {
+    const o = llmOptions.find(x => x.id === b.dataset.llm);
+    if (!o.available) { $("llmhelperr").textContent = o.error || ""; $("llmhelp").style.display = "block"; return; }
+    if (o.id === currentLlm) return;
+    currentLlm = o.id;
+    try { localStorage.setItem("llm", o.id); } catch {}
+    renderLlm(); sendSettings();
+  };
+  $("llmnote").style.display = currentLlm && currentLlm !== "ollama" ? "flex" : "none";
+}
+$("llmhelpclose").onclick = () => { $("llmhelp").style.display = "none"; };
+
+// ---------- noise controls ----------
+function renderGateInfo() { $("gateinfo").textContent = GATE.ptt ? "" : `(${gateInfo()})`; }
+function renderNoise() {
+  $("gate-on").disabled = GATE.ptt; $("gate-on").checked = GATE.on;
+  renderGateInfo();
+  $("micmode").value = REC.mode; renderRec();
+}
+$("calib").onclick = async () => {
+  $("calib").disabled = true; $("gateinfo").textContent = "(listening to the room… stay quiet for 2 s)";
+  await calibrate(err => { if (err) bubble("err", err); });
+  $("calib").disabled = false; renderNoise();
+};
+$("gate-on").onchange = e => { GATE.on = e.target.checked; gateSave(); renderNoise(); };
+$("micmode").onchange = e => {
+  if (REC.on) recStop(true);
+  REC.mode = e.target.value; GATE.ptt = REC.mode !== "free"; GATE.held = false;
+  try { localStorage.setItem("micMode", REC.mode); } catch {}
+  gateSave(); renderNoise();
+};
+renderNoise();
+
+// ---------- demo script checklist (docs/DEMO.md) ----------
+const DEMO = ["Urdu: Manchester IB points", "Follow-up: IELTS for the same course", "Correction: Leeds, not Manchester",
+              "Mixed: Leeds Data Science UCAS code", "Unsupported: 2027 tuition fee", "Barge-in: talk over the reply"];
+function demoRender() {
+  let ticks = [];
+  try { ticks = JSON.parse(localStorage.getItem("demoTicks") || "[]"); } catch {}
+  $("demolist").innerHTML = DEMO.map((d, i) => `<label class="${ticks[i] ? "done" : ""}"><input type="checkbox" data-i="${i}" ${ticks[i] ? "checked" : ""}>${i + 1} · ${esc(d)}</label>`).join("") +
+    '<button id="demoreset" style="margin-top:6px;padding:3px 10px;font-size:12px">Clear ticks</button>';
+  for (const box of $("demolist").querySelectorAll("input")) box.onchange = () => {
+    ticks[box.dataset.i] = box.checked;
+    try { localStorage.setItem("demoTicks", JSON.stringify(ticks)); } catch {}
+    demoRender();
+  };
+  $("demoreset").onclick = () => { try { localStorage.removeItem("demoTicks"); } catch {} demoRender(); };
+}
+function demoShow(on) { $("demo").classList.toggle("show", on); try { localStorage.setItem("demoShown", on ? "1" : ""); } catch {} }
+$("demobtn").onclick = () => demoShow(!$("demo").classList.contains("show"));
+$("demohide").onclick = () => demoShow(false);
+demoRender();
+try { demoShow(localStorage.getItem("demoShown") === "1"); } catch {}
+
 // ---------- status header: poll until every component has loaded ----------
 async function status() {
   try {
     const s = await (await fetch("/api/status")).json();
     $("s-llm").textContent = s.llm + (s.llm_error ? " ⚠" : "");
-    $("s-asr").textContent = `${s.asr.split("/").pop()} (${s.asr_device}, ${s.asr_language})`;
+    if (!status.llmSet && s.llm_options) {  // last choice in this browser, else DL_LLM_PROVIDER
+      llmOptions = s.llm_options;
+      let saved = null;
+      try { saved = localStorage.getItem("llm"); } catch {}
+      const ok = id => llmOptions.some(o => o.id === id && o.available);
+      currentLlm = ok(saved) ? saved : s.llm_default;
+      status.llmSet = true;
+      renderLlm();
+      sendSettings();
+    }
+    $("s-asr").textContent = (s.asr_finetuned ? "A1 fine-tuned · " : "pretrained · ") + `${s.asr.split("/").pop()} (${s.asr_device}, ${s.asr_language})`;
+    $("c-asr").className = "chip " + (s.asr_finetuned ? "ok" : "warn");
+    $("c-asr").title = s.asr_finetuned ? "The deployed fine-tuned Whisper is loaded" : "Fine-tuned model not found: the app fell back to pretrained Whisper";
     for (const [v, name] of Object.entries(s.voices)) {  // label each voice and flag one that cannot load
       const option = $("voice").querySelector(`option[value="${v}"]`), st = s.components[v];
       option.textContent = name + (st === "error" ? " — unavailable" : st === "loading" ? " — loading" : "");
