@@ -1,0 +1,1902 @@
+[
+ {
+  "type": "status",
+  "state": "ready",
+  "errors": {},
+  "device": "cuda",
+  "compute": "float16",
+  "partial_s": 1.0,
+  "finetuned": true,
+  "finetuned_name": "A1-run003-ct2-fp16",
+  "lanes": [
+   {
+    "key": "a",
+    "title": "No language hint",
+    "model": "pretrained",
+    "language": "auto",
+    "path": "asr-small/536b0662742c02347bc0e980a01041f333bce120"
+   },
+   {
+    "key": "b",
+    "title": "Urdu hint",
+    "model": "pretrained",
+    "language": "ur",
+    "path": "asr-small/536b0662742c02347bc0e980a01041f333bce120"
+   },
+   {
+    "key": "c",
+    "title": "Fine-tuned",
+    "model": "finetuned",
+    "language": "auto",
+    "path": "asr-deploy/A1-run003-ct2-fp16"
+   }
+  ],
+  "_t": 0.0
+ },
+ {
+  "type": "utterance_start",
+  "n": 1,
+  "reference": "ur-1",
+  "_t": 2.58
+ },
+ {
+  "type": "partial",
+  "n": 1,
+  "lane": "a",
+  "at_s": 1.43,
+  "stable": 0,
+  "revised": false,
+  "script": "latin",
+  "text": "Manchester Kibble",
+  "language": "en",
+  "probability": 0.447,
+  "decode_ms": 646,
+  "rtf": 0.452,
+  "_t": 4.25
+ },
+ {
+  "type": "partial",
+  "n": 1,
+  "lane": "b",
+  "at_s": 1.43,
+  "stable": 0,
+  "revised": false,
+  "script": "urdu",
+  "text": "مانچسٹور کی بیٹ",
+  "language": "ur",
+  "probability": null,
+  "decode_ms": 663,
+  "rtf": 0.464,
+  "_t": 4.26
+ },
+ {
+  "type": "partial",
+  "n": 1,
+  "lane": "c",
+  "at_s": 1.43,
+  "stable": 0,
+  "revised": false,
+  "script": "latin",
+  "text": "Manchester's Bidens",
+  "language": "en",
+  "probability": 0.544,
+  "decode_ms": 683,
+  "rtf": 0.478,
+  "_t": 4.28
+ },
+ {
+  "type": "partial",
+  "n": 1,
+  "lane": "a",
+  "at_s": 2.29,
+  "stable": 1,
+  "revised": false,
+  "script": "latin",
+  "text": "Manchester KBSC Company",
+  "language": "en",
+  "probability": 0.663,
+  "decode_ms": 482,
+  "rtf": 0.21,
+  "_t": 5.09
+ },
+ {
+  "type": "partial",
+  "n": 1,
+  "lane": "c",
+  "at_s": 2.29,
+  "stable": 2,
+  "revised": false,
+  "script": "latin",
+  "text": "Manchester's B.S.C. Company",
+  "language": "en",
+  "probability": 0.58,
+  "decode_ms": 549,
+  "rtf": 0.24,
+  "_t": 5.16
+ },
+ {
+  "type": "partial",
+  "n": 1,
+  "lane": "b",
+  "at_s": 2.29,
+  "stable": 0,
+  "revised": false,
+  "script": "urdu",
+  "text": "مانچسٹر کے بی ایسی کم پر",
+  "language": "ur",
+  "probability": null,
+  "decode_ms": 555,
+  "rtf": 0.242,
+  "_t": 5.17
+ },
+ {
+  "type": "partial",
+  "n": 1,
+  "lane": "a",
+  "at_s": 3.22,
+  "stable": 2,
+  "revised": false,
+  "script": "latin",
+  "text": "Manchester KBSC Computer Science",
+  "language": "en",
+  "probability": 0.48,
+  "decode_ms": 434,
+  "rtf": 0.135,
+  "_t": 6.05
+ },
+ {
+  "type": "partial",
+  "n": 1,
+  "lane": "c",
+  "at_s": 3.22,
+  "stable": 0,
+  "revised": true,
+  "script": "urdu",
+  "text": "مانچسٹر کے بھی ایسی کمٹوٹر سائنس کے لئے۔",
+  "language": "ur",
+  "probability": 0.667,
+  "decode_ms": 639,
+  "rtf": 0.198,
+  "_t": 6.26
+ },
+ {
+  "type": "partial",
+  "n": 1,
+  "lane": "b",
+  "at_s": 3.22,
+  "stable": 2,
+  "revised": false,
+  "script": "urdu",
+  "text": "مانچسٹر کے بھی ایسی کمتوٹر سائنس کے لئے",
+  "language": "ur",
+  "probability": null,
+  "decode_ms": 661,
+  "rtf": 0.205,
+  "_t": 6.28
+ },
+ {
+  "type": "partial",
+  "n": 1,
+  "lane": "b",
+  "at_s": 4.15,
+  "stable": 2,
+  "revised": false,
+  "script": "urdu",
+  "text": "مانچسٹر کے بی ایسی کمتوٹر سائنس کے لیے آئی بی میں کتی ہے۔",
+  "language": "ur",
+  "probability": null,
+  "decode_ms": 946,
+  "rtf": 0.228,
+  "_t": 7.59
+ },
+ {
+  "type": "partial",
+  "n": 1,
+  "lane": "c",
+  "at_s": 4.15,
+  "stable": 6,
+  "revised": false,
+  "script": "urdu",
+  "text": "مانچسٹر کے بھی ایسی کمٹوٹر سائنس کیلئے آئی بھی میں کمیز کیلئے گئے۔",
+  "language": "ur",
+  "probability": 0.827,
+  "decode_ms": 1110,
+  "rtf": 0.268,
+  "_t": 7.76
+ },
+ {
+  "type": "partial",
+  "n": 1,
+  "lane": "b",
+  "at_s": 5.11,
+  "stable": 3,
+  "revised": false,
+  "script": "urdu",
+  "text": "مانچسٹر کے بی اسی کمتوٹر سائنس کے لیے آئی بی میں کتنے پلاینٹ چاہے؟",
+  "language": "ur",
+  "probability": null,
+  "decode_ms": 633,
+  "rtf": 0.124,
+  "_t": 8.31
+ },
+ {
+  "type": "utterance_end",
+  "n": 1,
+  "duration_s": 5.84,
+  "replay": false,
+  "_t": 8.48
+ },
+ {
+  "type": "final",
+  "n": 1,
+  "lane": "b",
+  "duration_s": 5.84,
+  "replay": false,
+  "script": "urdu",
+  "text": "مانچسٹر کے بی اسی کمتوٹر سائنس کے لیے آئی بی میں کتنے پلاینٹ چاہیں",
+  "language": "ur",
+  "probability": null,
+  "decode_ms": 820,
+  "rtf": 0.14,
+  "reference": {
+   "id": "ur-1",
+   "category": "ur"
+  },
+  "score": {
+   "wer": 0.3333333333333333,
+   "cer": 0.125,
+   "errors": 5,
+   "ref_words": 15,
+   "char_edits": 9,
+   "ref_chars": 72,
+   "substitutions": 4,
+   "deletions": 1,
+   "insertions": 0,
+   "alignment": [
+    {
+     "op": "ok",
+     "hyp": "مانچسٹر"
+    },
+    {
+     "op": "ok",
+     "hyp": "کے"
+    },
+    {
+     "op": "ok",
+     "hyp": "بی"
+    },
+    {
+     "op": "sub",
+     "hyp": "اسی",
+     "ref": "ایس"
+    },
+    {
+     "op": "sub",
+     "hyp": "کمتوٹر",
+     "ref": "سی"
+    },
+    {
+     "op": "del",
+     "ref": "کمپیوٹر"
+    },
+    {
+     "op": "ok",
+     "hyp": "سائنس"
+    },
+    {
+     "op": "ok",
+     "hyp": "کے"
+    },
+    {
+     "op": "ok",
+     "hyp": "لیے"
+    },
+    {
+     "op": "ok",
+     "hyp": "آئی"
+    },
+    {
+     "op": "ok",
+     "hyp": "بی"
+    },
+    {
+     "op": "ok",
+     "hyp": "میں"
+    },
+    {
+     "op": "ok",
+     "hyp": "کتنے"
+    },
+    {
+     "op": "sub",
+     "hyp": "پلاینٹ",
+     "ref": "پوائنٹس"
+    },
+    {
+     "op": "sub",
+     "hyp": "چاہیں",
+     "ref": "چاہئیں"
+    }
+   ]
+  },
+  "wrong_script": false,
+  "_t": 9.38
+ },
+ {
+  "type": "final",
+  "n": 1,
+  "lane": "c",
+  "duration_s": 5.84,
+  "replay": false,
+  "script": "urdu",
+  "text": "مانچسٹر کے بی ایس سی کمٹوٹر سائنس کیلئے آئے بی میں کتنے پوائنٹس چاہیں۔",
+  "language": "ur",
+  "probability": 0.98,
+  "decode_ms": 915,
+  "rtf": 0.157,
+  "reference": {
+   "id": "ur-1",
+   "category": "ur"
+  },
+  "score": {
+   "wer": 0.3333333333333333,
+   "cer": 0.09722222222222222,
+   "errors": 5,
+   "ref_words": 15,
+   "char_edits": 7,
+   "ref_chars": 72,
+   "substitutions": 4,
+   "deletions": 1,
+   "insertions": 0,
+   "alignment": [
+    {
+     "op": "ok",
+     "hyp": "مانچسٹر"
+    },
+    {
+     "op": "ok",
+     "hyp": "کے"
+    },
+    {
+     "op": "ok",
+     "hyp": "بی"
+    },
+    {
+     "op": "ok",
+     "hyp": "ایس"
+    },
+    {
+     "op": "ok",
+     "hyp": "سی"
+    },
+    {
+     "op": "sub",
+     "hyp": "کمٹوٹر",
+     "ref": "کمپیوٹر"
+    },
+    {
+     "op": "ok",
+     "hyp": "سائنس"
+    },
+    {
+     "op": "sub",
+     "hyp": "کیلئے",
+     "ref": "کے"
+    },
+    {
+     "op": "sub",
+     "hyp": "آئے",
+     "ref": "لیے"
+    },
+    {
+     "op": "del",
+     "ref": "آئی"
+    },
+    {
+     "op": "ok",
+     "hyp": "بی"
+    },
+    {
+     "op": "ok",
+     "hyp": "میں"
+    },
+    {
+     "op": "ok",
+     "hyp": "کتنے"
+    },
+    {
+     "op": "ok",
+     "hyp": "پوائنٹس"
+    },
+    {
+     "op": "sub",
+     "hyp": "چاہیں",
+     "ref": "چاہئیں"
+    }
+   ]
+  },
+  "wrong_script": false,
+  "_t": 9.41
+ },
+ {
+  "type": "partial",
+  "n": 1,
+  "lane": "a",
+  "at_s": 4.15,
+  "stable": 0,
+  "revised": true,
+  "script": "devanagari",
+  "text": "मानचिस्टर के भी एस्टी कम्तूटर साँईस के लिए आईबी में कि लिए वो लगाए वो लगाए वो लगाए वो लगाए वो लगाए वो लगाए वो लगाए वो लगाए वो लगाए वो लगाए वो लगाए वो लगाए वो लगाए वो लगाए वो लगाए वो लगाए",
+  "language": "hi",
+  "probability": 0.763,
+  "decode_ms": 2908,
+  "rtf": 0.701,
+  "_t": 9.56
+ },
+ {
+  "type": "final",
+  "n": 1,
+  "lane": "a",
+  "duration_s": 5.84,
+  "replay": false,
+  "script": "devanagari",
+  "text": "मानजिस्टर के भी अज्ची कम्तूटर साँईस के लिए अईबी में कितने प्लाईट्च चाहें",
+  "language": "hi",
+  "probability": 0.969,
+  "decode_ms": 613,
+  "rtf": 0.105,
+  "reference": {
+   "id": "ur-1",
+   "category": "ur"
+  },
+  "score": {
+   "wer": 1.0,
+   "cer": 0.8888888888888888,
+   "errors": 15,
+   "ref_words": 15,
+   "char_edits": 64,
+   "ref_chars": 72,
+   "substitutions": 13,
+   "deletions": 2,
+   "insertions": 0,
+   "alignment": [
+    {
+     "op": "sub",
+     "hyp": "मानजिस्टर",
+     "ref": "مانچسٹر"
+    },
+    {
+     "op": "sub",
+     "hyp": "के",
+     "ref": "کے"
+    },
+    {
+     "op": "sub",
+     "hyp": "भी",
+     "ref": "بی"
+    },
+    {
+     "op": "sub",
+     "hyp": "अज्ची",
+     "ref": "ایس"
+    },
+    {
+     "op": "sub",
+     "hyp": "कम्तूटर",
+     "ref": "سی"
+    },
+    {
+     "op": "sub",
+     "hyp": "साँईस",
+     "ref": "کمپیوٹر"
+    },
+    {
+     "op": "sub",
+     "hyp": "के",
+     "ref": "سائنس"
+    },
+    {
+     "op": "sub",
+     "hyp": "लिए",
+     "ref": "کے"
+    },
+    {
+     "op": "sub",
+     "hyp": "अईबी",
+     "ref": "لیے"
+    },
+    {
+     "op": "sub",
+     "hyp": "में",
+     "ref": "آئی"
+    },
+    {
+     "op": "sub",
+     "hyp": "कितने",
+     "ref": "بی"
+    },
+    {
+     "op": "sub",
+     "hyp": "प्लाईट्च",
+     "ref": "میں"
+    },
+    {
+     "op": "sub",
+     "hyp": "चाहें",
+     "ref": "کتنے"
+    },
+    {
+     "op": "del",
+     "ref": "پوائنٹس"
+    },
+    {
+     "op": "del",
+     "ref": "چاہئیں"
+    }
+   ]
+  },
+  "wrong_script": true,
+  "_t": 10.17
+ },
+ {
+  "type": "utterance_done",
+  "n": 1,
+  "replay": false,
+  "_t": 10.17
+ },
+ {
+  "type": "utterance_start",
+  "n": 2,
+  "reference": "en-1",
+  "_t": 13.51
+ },
+ {
+  "type": "partial",
+  "n": 2,
+  "lane": "b",
+  "at_s": 1.4,
+  "stable": 0,
+  "revised": false,
+  "script": "urdu",
+  "text": "مجھے کیا ہے؟",
+  "language": "ur",
+  "probability": null,
+  "decode_ms": 710,
+  "rtf": 0.508,
+  "_t": 15.25
+ },
+ {
+  "type": "partial",
+  "n": 2,
+  "lane": "c",
+  "at_s": 1.4,
+  "stable": 0,
+  "revised": false,
+  "script": "latin",
+  "text": "What about the yield to be...",
+  "language": "en",
+  "probability": 1.0,
+  "decode_ms": 712,
+  "rtf": 0.51,
+  "_t": 15.25
+ },
+ {
+  "type": "partial",
+  "n": 2,
+  "lane": "a",
+  "at_s": 1.4,
+  "stable": 0,
+  "revised": false,
+  "script": "latin",
+  "text": "What about the ealtube...",
+  "language": "en",
+  "probability": 0.954,
+  "decode_ms": 714,
+  "rtf": 0.511,
+  "_t": 15.25
+ },
+ {
+  "type": "partial",
+  "n": 2,
+  "lane": "b",
+  "at_s": 2.29,
+  "stable": 3,
+  "revised": false,
+  "script": "urdu",
+  "text": "مجھے کیا ہے؟",
+  "language": "ur",
+  "probability": null,
+  "decode_ms": 470,
+  "rtf": 0.205,
+  "_t": 16.03
+ },
+ {
+  "type": "partial",
+  "n": 2,
+  "lane": "c",
+  "at_s": 2.29,
+  "stable": 3,
+  "revised": false,
+  "script": "latin",
+  "text": "What about the yields requirement for the same...",
+  "language": "en",
+  "probability": 1.0,
+  "decode_ms": 497,
+  "rtf": 0.217,
+  "_t": 16.06
+ },
+ {
+  "type": "partial",
+  "n": 2,
+  "lane": "a",
+  "at_s": 2.29,
+  "stable": 3,
+  "revised": false,
+  "script": "latin",
+  "text": "What about the yields requirement for the same...",
+  "language": "en",
+  "probability": 0.995,
+  "decode_ms": 504,
+  "rtf": 0.22,
+  "_t": 16.06
+ },
+ {
+  "type": "utterance_end",
+  "n": 2,
+  "duration_s": 3.35,
+  "replay": false,
+  "_t": 16.75
+ },
+ {
+  "type": "partial",
+  "n": 2,
+  "lane": "b",
+  "at_s": 3.19,
+  "stable": 3,
+  "revised": false,
+  "script": "urdu",
+  "text": "مجھے کیا ہے؟",
+  "language": "ur",
+  "probability": null,
+  "decode_ms": 443,
+  "rtf": 0.139,
+  "_t": 17.0
+ },
+ {
+  "type": "partial",
+  "n": 2,
+  "lane": "c",
+  "at_s": 3.19,
+  "stable": 8,
+  "revised": false,
+  "script": "latin",
+  "text": "What about the yields requirement for the same course?",
+  "language": "en",
+  "probability": 1.0,
+  "decode_ms": 458,
+  "rtf": 0.144,
+  "_t": 17.01
+ },
+ {
+  "type": "partial",
+  "n": 2,
+  "lane": "a",
+  "at_s": 3.19,
+  "stable": 8,
+  "revised": false,
+  "script": "latin",
+  "text": "What about the yields requirement for the same course?",
+  "language": "en",
+  "probability": 0.996,
+  "decode_ms": 651,
+  "rtf": 0.204,
+  "_t": 17.2
+ },
+ {
+  "type": "final",
+  "n": 2,
+  "lane": "b",
+  "duration_s": 3.35,
+  "replay": false,
+  "script": "urdu",
+  "text": "مجھے کیا ہے؟",
+  "language": "ur",
+  "probability": null,
+  "decode_ms": 408,
+  "rtf": 0.122,
+  "reference": {
+   "id": "en-1",
+   "category": "en"
+  },
+  "score": {
+   "wer": 1.0,
+   "cer": 0.9615384615384616,
+   "errors": 9,
+   "ref_words": 9,
+   "char_edits": 50,
+   "ref_chars": 52,
+   "substitutions": 3,
+   "deletions": 6,
+   "insertions": 0,
+   "alignment": [
+    {
+     "op": "sub",
+     "hyp": "مجھے",
+     "ref": "what"
+    },
+    {
+     "op": "sub",
+     "hyp": "کیا",
+     "ref": "about"
+    },
+    {
+     "op": "sub",
+     "hyp": "ہے",
+     "ref": "the"
+    },
+    {
+     "op": "del",
+     "ref": "ielts"
+    },
+    {
+     "op": "del",
+     "ref": "requirement"
+    },
+    {
+     "op": "del",
+     "ref": "for"
+    },
+    {
+     "op": "del",
+     "ref": "the"
+    },
+    {
+     "op": "del",
+     "ref": "same"
+    },
+    {
+     "op": "del",
+     "ref": "course"
+    }
+   ]
+  },
+  "wrong_script": true,
+  "_t": 17.41
+ },
+ {
+  "type": "final",
+  "n": 2,
+  "lane": "a",
+  "duration_s": 3.35,
+  "replay": false,
+  "script": "latin",
+  "text": "What about the yields requirement for the same course?",
+  "language": "en",
+  "probability": 0.995,
+  "decode_ms": 284,
+  "rtf": 0.085,
+  "reference": {
+   "id": "en-1",
+   "category": "en"
+  },
+  "score": {
+   "wer": 0.1111111111111111,
+   "cer": 0.038461538461538464,
+   "errors": 1,
+   "ref_words": 9,
+   "char_edits": 2,
+   "ref_chars": 52,
+   "substitutions": 1,
+   "deletions": 0,
+   "insertions": 0,
+   "alignment": [
+    {
+     "op": "ok",
+     "hyp": "what"
+    },
+    {
+     "op": "ok",
+     "hyp": "about"
+    },
+    {
+     "op": "ok",
+     "hyp": "the"
+    },
+    {
+     "op": "sub",
+     "hyp": "yields",
+     "ref": "ielts"
+    },
+    {
+     "op": "ok",
+     "hyp": "requirement"
+    },
+    {
+     "op": "ok",
+     "hyp": "for"
+    },
+    {
+     "op": "ok",
+     "hyp": "the"
+    },
+    {
+     "op": "ok",
+     "hyp": "same"
+    },
+    {
+     "op": "ok",
+     "hyp": "course"
+    }
+   ]
+  },
+  "wrong_script": false,
+  "_t": 17.5
+ },
+ {
+  "type": "final",
+  "n": 2,
+  "lane": "c",
+  "duration_s": 3.35,
+  "replay": false,
+  "script": "latin",
+  "text": "What about the yields requirement for the same course?",
+  "language": "en",
+  "probability": 1.0,
+  "decode_ms": 491,
+  "rtf": 0.147,
+  "reference": {
+   "id": "en-1",
+   "category": "en"
+  },
+  "score": {
+   "wer": 0.1111111111111111,
+   "cer": 0.038461538461538464,
+   "errors": 1,
+   "ref_words": 9,
+   "char_edits": 2,
+   "ref_chars": 52,
+   "substitutions": 1,
+   "deletions": 0,
+   "insertions": 0,
+   "alignment": [
+    {
+     "op": "ok",
+     "hyp": "what"
+    },
+    {
+     "op": "ok",
+     "hyp": "about"
+    },
+    {
+     "op": "ok",
+     "hyp": "the"
+    },
+    {
+     "op": "sub",
+     "hyp": "yields",
+     "ref": "ielts"
+    },
+    {
+     "op": "ok",
+     "hyp": "requirement"
+    },
+    {
+     "op": "ok",
+     "hyp": "for"
+    },
+    {
+     "op": "ok",
+     "hyp": "the"
+    },
+    {
+     "op": "ok",
+     "hyp": "same"
+    },
+    {
+     "op": "ok",
+     "hyp": "course"
+    }
+   ]
+  },
+  "wrong_script": false,
+  "_t": 17.51
+ },
+ {
+  "type": "utterance_done",
+  "n": 2,
+  "replay": false,
+  "_t": 17.51
+ },
+ {
+  "type": "utterance_start",
+  "n": 3,
+  "reference": "mx-1",
+  "_t": 22.11
+ },
+ {
+  "type": "partial",
+  "n": 3,
+  "lane": "a",
+  "at_s": 1.4,
+  "stable": 0,
+  "revised": false,
+  "script": "latin",
+  "text": "Leads data science",
+  "language": "en",
+  "probability": 0.853,
+  "decode_ms": 684,
+  "rtf": 0.49,
+  "_t": 23.81
+ },
+ {
+  "type": "partial",
+  "n": 3,
+  "lane": "c",
+  "at_s": 1.4,
+  "stable": 0,
+  "revised": false,
+  "script": "latin",
+  "text": "Leeds State is signed.",
+  "language": "en",
+  "probability": 0.982,
+  "decode_ms": 711,
+  "rtf": 0.51,
+  "_t": 23.84
+ },
+ {
+  "type": "partial",
+  "n": 3,
+  "lane": "b",
+  "at_s": 1.4,
+  "stable": 0,
+  "revised": false,
+  "script": "urdu",
+  "text": "لیت سٹے دے سائن",
+  "language": "ur",
+  "probability": null,
+  "decode_ms": 730,
+  "rtf": 0.523,
+  "_t": 23.86
+ },
+ {
+  "type": "partial",
+  "n": 3,
+  "lane": "c",
+  "at_s": 2.32,
+  "stable": 0,
+  "revised": false,
+  "script": "latin",
+  "text": "Leads to the Science BASC.",
+  "language": "en",
+  "probability": 0.993,
+  "decode_ms": 513,
+  "rtf": 0.221,
+  "_t": 24.67
+ },
+ {
+  "type": "partial",
+  "n": 3,
+  "lane": "a",
+  "at_s": 2.32,
+  "stable": 3,
+  "revised": false,
+  "script": "latin",
+  "text": "Leads data science, P.A.C.",
+  "language": "en",
+  "probability": 0.875,
+  "decode_ms": 540,
+  "rtf": 0.232,
+  "_t": 24.7
+ },
+ {
+  "type": "partial",
+  "n": 3,
+  "lane": "b",
+  "at_s": 2.32,
+  "stable": 3,
+  "revised": false,
+  "script": "urdu",
+  "text": "لیت سٹے دے سائنس پیئے سی",
+  "language": "ur",
+  "probability": null,
+  "decode_ms": 602,
+  "rtf": 0.259,
+  "_t": 24.76
+ },
+ {
+  "type": "partial",
+  "n": 3,
+  "lane": "a",
+  "at_s": 3.19,
+  "stable": 0,
+  "revised": true,
+  "script": "latin",
+  "text": "Please stay at the Science PA, see kaiyuku scot",
+  "language": "en",
+  "probability": 0.796,
+  "decode_ms": 553,
+  "rtf": 0.173,
+  "_t": 25.7
+ },
+ {
+  "type": "partial",
+  "n": 3,
+  "lane": "c",
+  "at_s": 3.19,
+  "stable": 1,
+  "revised": false,
+  "script": "latin",
+  "text": "Leads theater science PA Seca Yucca Scots.",
+  "language": "en",
+  "probability": 0.931,
+  "decode_ms": 555,
+  "rtf": 0.174,
+  "_t": 25.72
+ },
+ {
+  "type": "partial",
+  "n": 3,
+  "lane": "b",
+  "at_s": 3.19,
+  "stable": 1,
+  "revised": true,
+  "script": "urdu",
+  "text": "لیت سٹیر در سائنس پیئے سی کا یکس کوت",
+  "language": "ur",
+  "probability": null,
+  "decode_ms": 626,
+  "rtf": 0.196,
+  "_t": 25.78
+ },
+ {
+  "type": "utterance_end",
+  "n": 3,
+  "duration_s": 4.24,
+  "replay": false,
+  "_t": 26.28
+ },
+ {
+  "type": "partial",
+  "n": 3,
+  "lane": "b",
+  "at_s": 4.12,
+  "stable": 0,
+  "revised": true,
+  "script": "urdu",
+  "text": "لیٹسٹی اتر سائنس پی آئی سی کا یکس کوت کیا ہے",
+  "language": "ur",
+  "probability": null,
+  "decode_ms": 760,
+  "rtf": 0.185,
+  "_t": 26.91
+ },
+ {
+  "type": "partial",
+  "n": 3,
+  "lane": "c",
+  "at_s": 4.12,
+  "stable": 0,
+  "revised": true,
+  "script": "urdu",
+  "text": "لیٹس تھے اتر سائنس پی اے اے سی کا یکسکوٹ کیا ہے۔",
+  "language": "ur",
+  "probability": 0.865,
+  "decode_ms": 946,
+  "rtf": 0.23,
+  "_t": 27.09
+ },
+ {
+  "type": "final",
+  "n": 3,
+  "lane": "b",
+  "duration_s": 4.24,
+  "replay": false,
+  "script": "urdu",
+  "text": "لیٹسٹی اتر سائنس پی آئی سی کا یکس کوت کیا ہے",
+  "language": "ur",
+  "probability": null,
+  "decode_ms": 622,
+  "rtf": 0.147,
+  "reference": {
+   "id": "mx-1",
+   "category": "mixed"
+  },
+  "score": {
+   "wer": 0.8888888888888888,
+   "cer": 0.7619047619047619,
+   "errors": 8,
+   "ref_words": 9,
+   "char_edits": 32,
+   "ref_chars": 42,
+   "substitutions": 6,
+   "deletions": 0,
+   "insertions": 2,
+   "alignment": [
+    {
+     "op": "ins",
+     "hyp": "لیٹسٹی"
+    },
+    {
+     "op": "ins",
+     "hyp": "اتر"
+    },
+    {
+     "op": "sub",
+     "hyp": "سائنس",
+     "ref": "leeds"
+    },
+    {
+     "op": "sub",
+     "hyp": "پی",
+     "ref": "data"
+    },
+    {
+     "op": "sub",
+     "hyp": "آئی",
+     "ref": "science"
+    },
+    {
+     "op": "sub",
+     "hyp": "سی",
+     "ref": "bsc"
+    },
+    {
+     "op": "ok",
+     "hyp": "کا"
+    },
+    {
+     "op": "sub",
+     "hyp": "یکس",
+     "ref": "ucas"
+    },
+    {
+     "op": "sub",
+     "hyp": "کوت",
+     "ref": "code"
+    },
+    {
+     "op": "ok",
+     "hyp": "کیا"
+    },
+    {
+     "op": "ok",
+     "hyp": "ہے"
+    }
+   ]
+  },
+  "wrong_script": false,
+  "_t": 27.53
+ },
+ {
+  "type": "final",
+  "n": 3,
+  "lane": "c",
+  "duration_s": 4.24,
+  "replay": false,
+  "script": "urdu",
+  "text": "لیٹس تھے تر سائنس پی اے اے سی کا یوکس کوت کیا ہے۔",
+  "language": "ur",
+  "probability": 0.811,
+  "decode_ms": 634,
+  "rtf": 0.149,
+  "reference": {
+   "id": "mx-1",
+   "category": "mixed"
+  },
+  "score": {
+   "wer": 1.1111111111111112,
+   "cer": 0.8333333333333334,
+   "errors": 10,
+   "ref_words": 9,
+   "char_edits": 35,
+   "ref_chars": 42,
+   "substitutions": 6,
+   "deletions": 0,
+   "insertions": 4,
+   "alignment": [
+    {
+     "op": "ins",
+     "hyp": "لیٹس"
+    },
+    {
+     "op": "ins",
+     "hyp": "تھے"
+    },
+    {
+     "op": "ins",
+     "hyp": "تر"
+    },
+    {
+     "op": "ins",
+     "hyp": "سائنس"
+    },
+    {
+     "op": "sub",
+     "hyp": "پی",
+     "ref": "leeds"
+    },
+    {
+     "op": "sub",
+     "hyp": "اے",
+     "ref": "data"
+    },
+    {
+     "op": "sub",
+     "hyp": "اے",
+     "ref": "science"
+    },
+    {
+     "op": "sub",
+     "hyp": "سی",
+     "ref": "bsc"
+    },
+    {
+     "op": "ok",
+     "hyp": "کا"
+    },
+    {
+     "op": "sub",
+     "hyp": "یوکس",
+     "ref": "ucas"
+    },
+    {
+     "op": "sub",
+     "hyp": "کوت",
+     "ref": "code"
+    },
+    {
+     "op": "ok",
+     "hyp": "کیا"
+    },
+    {
+     "op": "ok",
+     "hyp": "ہے"
+    }
+   ]
+  },
+  "wrong_script": false,
+  "_t": 27.73
+ },
+ {
+  "type": "partial",
+  "n": 3,
+  "lane": "a",
+  "at_s": 4.12,
+  "stable": 0,
+  "revised": false,
+  "script": "devanagari",
+  "text": "लिट्स्टेद तर साँँँँँँँँँँँँँँँँँँँँँँँँँँँँँँँँँँँँँँँँँँँँँँँँँँँँँँँँँँँँँँँँँँँँँँँँँँँँँँँँँँँँँँँँँँँँँँँँँँँँँँ�",
+  "language": "hi",
+  "probability": 0.902,
+  "decode_ms": 2289,
+  "rtf": 0.556,
+  "_t": 28.44
+ },
+ {
+  "type": "final",
+  "n": 3,
+  "lane": "a",
+  "duration_s": 4.24,
+  "replay": false,
+  "script": "devanagari",
+  "text": "लीट्स्टेद तर साँँँँँँँँँँँँँँँँँँँँँँँँँँँँँँँँँँँँँँँँँँँँँँँँँँँँँँँँँँँँँँँँँँँँँँँँँँँँँँँँँँँँँँँँँँँँँँँँँँँँँँ�",
+  "language": "hi",
+  "probability": 0.908,
+  "decode_ms": 1288,
+  "rtf": 0.304,
+  "reference": {
+   "id": "mx-1",
+   "category": "mixed"
+  },
+  "score": {
+   "wer": 1.0,
+   "cer": 2.7857142857142856,
+   "errors": 9,
+   "ref_words": 9,
+   "char_edits": 117,
+   "ref_chars": 42,
+   "substitutions": 3,
+   "deletions": 6,
+   "insertions": 0,
+   "alignment": [
+    {
+     "op": "sub",
+     "hyp": "लीट्स्टेद",
+     "ref": "leeds"
+    },
+    {
+     "op": "sub",
+     "hyp": "तर",
+     "ref": "data"
+    },
+    {
+     "op": "sub",
+     "hyp": "साँँँँँँँँँँँँँँँँँँँँँँँँँँँँँँँँँँँँँँँँँँँँँँँँँँँँँँँँँँँँँँँँँँँँँँँँँँँँँँँँँँँँँँँँँँँँँँँँँँँँँँ�",
+     "ref": "science"
+    },
+    {
+     "op": "del",
+     "ref": "bsc"
+    },
+    {
+     "op": "del",
+     "ref": "کا"
+    },
+    {
+     "op": "del",
+     "ref": "ucas"
+    },
+    {
+     "op": "del",
+     "ref": "code"
+    },
+    {
+     "op": "del",
+     "ref": "کیا"
+    },
+    {
+     "op": "del",
+     "ref": "ہے"
+    }
+   ]
+  },
+  "wrong_script": true,
+  "_t": 29.72
+ },
+ {
+  "type": "utterance_done",
+  "n": 3,
+  "replay": false,
+  "_t": 29.72
+ },
+ {
+  "type": "audio",
+  "n": 1,
+  "rate": 16000,
+  "_t": 30.0
+ },
+ {
+  "type": "_binary",
+  "bytes": 187008
+ },
+ {
+  "type": "replay_start",
+  "n": 1,
+  "_t": 30.0
+ },
+ {
+  "type": "partial",
+  "n": 1,
+  "lane": "b",
+  "at_s": 1.0,
+  "stable": 0,
+  "revised": false,
+  "script": "urdu",
+  "text": "معا جس",
+  "language": "ur",
+  "probability": null,
+  "decode_ms": 350,
+  "rtf": 0.35,
+  "_t": 30.34
+ },
+ {
+  "type": "partial",
+  "n": 1,
+  "lane": "a",
+  "at_s": 1.0,
+  "stable": 0,
+  "revised": false,
+  "script": "latin",
+  "text": "Mon just",
+  "language": "en",
+  "probability": 0.828,
+  "decode_ms": 361,
+  "rtf": 0.361,
+  "_t": 30.36
+ },
+ {
+  "type": "partial",
+  "n": 1,
+  "lane": "c",
+  "at_s": 1.0,
+  "stable": 0,
+  "revised": false,
+  "script": "latin",
+  "text": "Manchester.",
+  "language": "en",
+  "probability": 0.996,
+  "decode_ms": 389,
+  "rtf": 0.389,
+  "_t": 30.39
+ },
+ {
+  "type": "partial",
+  "n": 1,
+  "lane": "a",
+  "at_s": 2.0,
+  "stable": 0,
+  "revised": false,
+  "script": "latin",
+  "text": "Manchester KBSC",
+  "language": "en",
+  "probability": 0.603,
+  "decode_ms": 441,
+  "rtf": 0.22,
+  "_t": 31.44
+ },
+ {
+  "type": "partial",
+  "n": 1,
+  "lane": "c",
+  "at_s": 2.0,
+  "stable": 1,
+  "revised": false,
+  "script": "latin",
+  "text": "Manchester's B.S.C.A.",
+  "language": "en",
+  "probability": 0.587,
+  "decode_ms": 514,
+  "rtf": 0.257,
+  "_t": 31.53
+ },
+ {
+  "type": "partial",
+  "n": 1,
+  "lane": "b",
+  "at_s": 2.0,
+  "stable": 0,
+  "revised": false,
+  "script": "urdu",
+  "text": "مانچسٹر کے بی اسی بہترانی",
+  "language": "ur",
+  "probability": null,
+  "decode_ms": 526,
+  "rtf": 0.263,
+  "_t": 31.53
+ },
+ {
+  "type": "partial",
+  "n": 1,
+  "lane": "a",
+  "at_s": 3.0,
+  "stable": 2,
+  "revised": false,
+  "script": "latin",
+  "text": "Manchester KBSC Computer Science",
+  "language": "en",
+  "probability": 0.747,
+  "decode_ms": 476,
+  "rtf": 0.159,
+  "_t": 32.48
+ },
+ {
+  "type": "partial",
+  "n": 1,
+  "lane": "b",
+  "at_s": 3.0,
+  "stable": 4,
+  "revised": false,
+  "script": "urdu",
+  "text": "مانچسٹر کے بی اسی کمتوٹر سائن سیاری",
+  "language": "ur",
+  "probability": null,
+  "decode_ms": 596,
+  "rtf": 0.199,
+  "_t": 32.61
+ },
+ {
+  "type": "partial",
+  "n": 1,
+  "lane": "c",
+  "at_s": 3.0,
+  "stable": 5,
+  "revised": false,
+  "script": "latin",
+  "text": "Manchester's B.S.C. computer science center was founded in the United States on the eve of the United States' launch of the United States' World Economic Forum.",
+  "language": "en",
+  "probability": 0.664,
+  "decode_ms": 699,
+  "rtf": 0.233,
+  "_t": 32.7
+ },
+ {
+  "type": "partial",
+  "n": 1,
+  "lane": "b",
+  "at_s": 4.0,
+  "stable": 5,
+  "revised": false,
+  "script": "urdu",
+  "text": "مانچسٹر کے بی اسی کمتوٹر سائنس کے لیے آئی بیمیکٹ",
+  "language": "ur",
+  "probability": null,
+  "decode_ms": 866,
+  "rtf": 0.217,
+  "_t": 33.88
+ },
+ {
+  "type": "partial",
+  "n": 1,
+  "lane": "a",
+  "at_s": 4.0,
+  "stable": 0,
+  "revised": true,
+  "script": "devanagari",
+  "text": "मानचिस्टर के भी अज्ची कम्तूटर साँईस के लिए आईबी में चाँईगाँ",
+  "language": "hi",
+  "probability": 0.757,
+  "decode_ms": 1244,
+  "rtf": 0.311,
+  "_t": 34.25
+ },
+ {
+  "type": "partial",
+  "n": 1,
+  "lane": "c",
+  "at_s": 4.0,
+  "stable": 0,
+  "revised": true,
+  "script": "urdu",
+  "text": "مانچسٹر کے بھی ایسی کمٹوٹر سائنس کیلئے آئی بھی میں کمٹوٹر سائنس کیلئے کیلئے آئی بھی میں کمٹوٹر سائنس کیلئے کیلئے کیلئے کیلئے کیلئے کیلئے کیلئے کیلئے کیلئے کیلئے کیلئے کیلئے کیلئے کیلئے کیلئے کیلئے کیلئے کیلئے کیلئے کیلئے کیلئے کیلئے کیلئے کیلئے کیلئے کیلئے کیلئے کیلئے کیلئے کیلئے کیلئے کیلئے کیلئے کیلئے کیلئے کیلئے کیلئے کیلئے کیلئے",
+  "language": "ur",
+  "probability": 0.855,
+  "decode_ms": 1927,
+  "rtf": 0.482,
+  "_t": 34.94
+ },
+ {
+  "type": "partial",
+  "n": 1,
+  "lane": "b",
+  "at_s": 5.0,
+  "stable": 9,
+  "revised": false,
+  "script": "urdu",
+  "text": "مانچسٹر کے بی اسی کمتوٹر سائنس کے لیے آئی بی میں کتنے پلاینٹ چاہتا ہے",
+  "language": "ur",
+  "probability": null,
+  "decode_ms": 1061,
+  "rtf": 0.212,
+  "_t": 36.0
+ },
+ {
+  "type": "partial",
+  "n": 1,
+  "lane": "c",
+  "at_s": 5.0,
+  "stable": 2,
+  "revised": false,
+  "script": "urdu",
+  "text": "مانچسٹر کے بی ایس سی کمٹوٹر سائنس کیلئے آئے بی میں کتنے پلائنٹس چانے کیا ہے۔",
+  "language": "ur",
+  "probability": 0.927,
+  "decode_ms": 1165,
+  "rtf": 0.233,
+  "_t": 36.09
+ },
+ {
+  "type": "partial",
+  "n": 1,
+  "lane": "a",
+  "at_s": 5.0,
+  "stable": 3,
+  "revised": false,
+  "script": "devanagari",
+  "text": "मानचिस्टर के भी एस्टी कम्तूर्टर साँईस के लिए आईबी में कितने प्लाईट्चान?",
+  "language": "hi",
+  "probability": 0.883,
+  "decode_ms": 1275,
+  "rtf": 0.255,
+  "_t": 36.2
+ },
+ {
+  "type": "utterance_end",
+  "n": 1,
+  "duration_s": 5.84,
+  "replay": true,
+  "_t": 36.2
+ },
+ {
+  "type": "final",
+  "n": 1,
+  "lane": "b",
+  "duration_s": 5.84,
+  "replay": true,
+  "script": "urdu",
+  "text": "مانچسٹر کے بی اسی کمتوٹر سائنس کے لیے آئی بی میں کتنے پلاینٹ چاہیں",
+  "language": "ur",
+  "probability": null,
+  "decode_ms": 941,
+  "rtf": 0.161,
+  "reference": {
+   "id": "ur-1",
+   "category": "ur"
+  },
+  "score": {
+   "wer": 0.3333333333333333,
+   "cer": 0.125,
+   "errors": 5,
+   "ref_words": 15,
+   "char_edits": 9,
+   "ref_chars": 72,
+   "substitutions": 4,
+   "deletions": 1,
+   "insertions": 0,
+   "alignment": [
+    {
+     "op": "ok",
+     "hyp": "مانچسٹر"
+    },
+    {
+     "op": "ok",
+     "hyp": "کے"
+    },
+    {
+     "op": "ok",
+     "hyp": "بی"
+    },
+    {
+     "op": "sub",
+     "hyp": "اسی",
+     "ref": "ایس"
+    },
+    {
+     "op": "sub",
+     "hyp": "کمتوٹر",
+     "ref": "سی"
+    },
+    {
+     "op": "del",
+     "ref": "کمپیوٹر"
+    },
+    {
+     "op": "ok",
+     "hyp": "سائنس"
+    },
+    {
+     "op": "ok",
+     "hyp": "کے"
+    },
+    {
+     "op": "ok",
+     "hyp": "لیے"
+    },
+    {
+     "op": "ok",
+     "hyp": "آئی"
+    },
+    {
+     "op": "ok",
+     "hyp": "بی"
+    },
+    {
+     "op": "ok",
+     "hyp": "میں"
+    },
+    {
+     "op": "ok",
+     "hyp": "کتنے"
+    },
+    {
+     "op": "sub",
+     "hyp": "پلاینٹ",
+     "ref": "پوائنٹس"
+    },
+    {
+     "op": "sub",
+     "hyp": "چاہیں",
+     "ref": "چاہئیں"
+    }
+   ]
+  },
+  "wrong_script": false,
+  "_t": 37.16
+ },
+ {
+  "type": "final",
+  "n": 1,
+  "lane": "c",
+  "duration_s": 5.84,
+  "replay": true,
+  "script": "urdu",
+  "text": "مانچسٹر کے بی ایس سی کمٹوٹر سائنس کیلئے آئے بی میں کتنے پوائنٹس چاہیں۔",
+  "language": "ur",
+  "probability": 0.98,
+  "decode_ms": 1033,
+  "rtf": 0.177,
+  "reference": {
+   "id": "ur-1",
+   "category": "ur"
+  },
+  "score": {
+   "wer": 0.3333333333333333,
+   "cer": 0.09722222222222222,
+   "errors": 5,
+   "ref_words": 15,
+   "char_edits": 7,
+   "ref_chars": 72,
+   "substitutions": 4,
+   "deletions": 1,
+   "insertions": 0,
+   "alignment": [
+    {
+     "op": "ok",
+     "hyp": "مانچسٹر"
+    },
+    {
+     "op": "ok",
+     "hyp": "کے"
+    },
+    {
+     "op": "ok",
+     "hyp": "بی"
+    },
+    {
+     "op": "ok",
+     "hyp": "ایس"
+    },
+    {
+     "op": "ok",
+     "hyp": "سی"
+    },
+    {
+     "op": "sub",
+     "hyp": "کمٹوٹر",
+     "ref": "کمپیوٹر"
+    },
+    {
+     "op": "ok",
+     "hyp": "سائنس"
+    },
+    {
+     "op": "sub",
+     "hyp": "کیلئے",
+     "ref": "کے"
+    },
+    {
+     "op": "sub",
+     "hyp": "آئے",
+     "ref": "لیے"
+    },
+    {
+     "op": "del",
+     "ref": "آئی"
+    },
+    {
+     "op": "ok",
+     "hyp": "بی"
+    },
+    {
+     "op": "ok",
+     "hyp": "میں"
+    },
+    {
+     "op": "ok",
+     "hyp": "کتنے"
+    },
+    {
+     "op": "ok",
+     "hyp": "پوائنٹس"
+    },
+    {
+     "op": "sub",
+     "hyp": "چاہیں",
+     "ref": "چاہئیں"
+    }
+   ]
+  },
+  "wrong_script": false,
+  "_t": 37.25
+ },
+ {
+  "type": "final",
+  "n": 1,
+  "lane": "a",
+  "duration_s": 5.84,
+  "replay": true,
+  "script": "devanagari",
+  "text": "मानजिस्टर के भी अज्ची कम्तूटर साँईस के लिए अईबी में कितने प्लाईट्च चाहें",
+  "language": "hi",
+  "probability": 0.969,
+  "decode_ms": 1205,
+  "rtf": 0.206,
+  "reference": {
+   "id": "ur-1",
+   "category": "ur"
+  },
+  "score": {
+   "wer": 1.0,
+   "cer": 0.8888888888888888,
+   "errors": 15,
+   "ref_words": 15,
+   "char_edits": 64,
+   "ref_chars": 72,
+   "substitutions": 13,
+   "deletions": 2,
+   "insertions": 0,
+   "alignment": [
+    {
+     "op": "sub",
+     "hyp": "मानजिस्टर",
+     "ref": "مانچسٹر"
+    },
+    {
+     "op": "sub",
+     "hyp": "के",
+     "ref": "کے"
+    },
+    {
+     "op": "sub",
+     "hyp": "भी",
+     "ref": "بی"
+    },
+    {
+     "op": "sub",
+     "hyp": "अज्ची",
+     "ref": "ایس"
+    },
+    {
+     "op": "sub",
+     "hyp": "कम्तूटर",
+     "ref": "سی"
+    },
+    {
+     "op": "sub",
+     "hyp": "साँईस",
+     "ref": "کمپیوٹر"
+    },
+    {
+     "op": "sub",
+     "hyp": "के",
+     "ref": "سائنس"
+    },
+    {
+     "op": "sub",
+     "hyp": "लिए",
+     "ref": "کے"
+    },
+    {
+     "op": "sub",
+     "hyp": "अईबी",
+     "ref": "لیے"
+    },
+    {
+     "op": "sub",
+     "hyp": "में",
+     "ref": "آئی"
+    },
+    {
+     "op": "sub",
+     "hyp": "कितने",
+     "ref": "بی"
+    },
+    {
+     "op": "sub",
+     "hyp": "प्लाईट्च",
+     "ref": "میں"
+    },
+    {
+     "op": "sub",
+     "hyp": "चाहें",
+     "ref": "کتنے"
+    },
+    {
+     "op": "del",
+     "ref": "پوائنٹس"
+    },
+    {
+     "op": "del",
+     "ref": "چاہئیں"
+    }
+   ]
+  },
+  "wrong_script": true,
+  "_t": 37.41
+ },
+ {
+  "type": "utterance_done",
+  "n": 1,
+  "replay": true,
+  "_t": 37.41
+ }
+]

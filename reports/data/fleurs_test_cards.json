@@ -1,0 +1,46 @@
+{
+ "revision": "70bb2e84b976b7e960aa89f1c648e09c59f894dd",
+ "split": "test",
+ "cards": [
+  {
+   "id": "fl-ur-1",
+   "category": "ur",
+   "text": "فلپائنی فوٹوگرافروں کے ساتھ چھےاغوا شدگان کو جلد رہا کر دیا گیا تھا، جِن میں بچّے اور بُوڑھے شامل تھے۔",
+   "source": "fleurs-test",
+   "fleurs_id": 1930,
+   "seconds": 6.2,
+   "lang": "ur_pk",
+   "file": "10095499047464363355.wav"
+  },
+  {
+   "id": "fl-en-1",
+   "category": "en",
+   "text": "Unfortunately, studying traffic flow is difficult because driver behavior cannot be predicted with one-hundred percent certainty.",
+   "source": "fleurs-test",
+   "fleurs_id": 1980,
+   "seconds": 7.9,
+   "lang": "en_us",
+   "file": "9055240296608129734.wav"
+  },
+  {
+   "id": "fl-ur-2",
+   "category": "ur",
+   "text": "زیر آب ٹوپولوجی کی وجہ سے واپسی کی رفتار چند گہرے سیکشن پرمرکوز ہوتی ہے، اور گہرے پانی میں تیز کرنٹ پیدا ہوسکتا ہے۔",
+   "source": "fleurs-test",
+   "fleurs_id": 1717,
+   "seconds": 8.3,
+   "lang": "ur_pk",
+   "file": "11857138524629511643.wav"
+  },
+  {
+   "id": "fl-en-2",
+   "category": "en",
+   "text": "Twentieth century research has shown that there are two pools of genetic variation: hidden and expressed.",
+   "source": "fleurs-test",
+   "fleurs_id": 1914,
+   "seconds": 7.0,
+   "lang": "en_us",
+   "file": "10335587906469246566.wav"
+  }
+ ]
+}

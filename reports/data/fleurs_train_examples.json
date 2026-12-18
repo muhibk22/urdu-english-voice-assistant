@@ -1,0 +1,207 @@
+{
+ "revision": "70bb2e84b976b7e960aa89f1c648e09c59f894dd",
+ "languages": {
+  "ur_pk": {
+   "rows": 2109,
+   "examples": [
+    {
+     "id": "1479",
+     "file": "486163399114993267.wav",
+     "raw": "سونا کو ہر طرح کی شکلوں میں ڈھالا جاسکتا ہے۔ اس کو چھوٹی سے چھوٹی شکل دی جاسکتی ہے۔",
+     "normalized": "سونا کو ہر طرح کی شکلوں میں ڈھالا جاسکتا ہے اس کو چھوٹی سے چھوٹی شکل دی جاسکتی ہے",
+     "seconds": 7.5,
+     "gender": "FEMALE"
+    },
+    {
+     "id": "781",
+     "file": "6077887849558165948.wav",
+     "raw": "اس سے 35 ایم ایم منفی (3136 ایم ایم 2 بمقابلہ 864) کی نسبت تقریباً چار گنا زیادہ ریزولوشن ملتا ہے۔",
+     "normalized": "اس سے 35 ایم ایم منفی 3136 ایم ایم 2 بمقابلہ 864 کی نسبت تقریباً چار گنا زیادہ ریزولوشن ملتا ہے۔",
+     "seconds": 12.0,
+     "gender": "FEMALE"
+    },
+    {
+     "id": "940",
+     "file": "4414798563338802256.wav",
+     "raw": "اس بات کو یقینی بنائیں کہ آپ جانتے ہیں کہ آپ کیا لا سکتے ہیں اور کیا نہیں اور قانونی حدود میں کسی بھی چیز کا اعلان کرسکتے ہیں۔",
+     "normalized": "اس بات کو یقینی بنائیں کہ آپ جانتے ہیں کہ آپ کیا لا سکتے ہیں اور کیا نہیں اور قانونی حدود میں کسی بھی چیز کا اعلان کرسکتے ہیں",
+     "seconds": 10.2,
+     "gender": "FEMALE"
+    },
+    {
+     "id": "823",
+     "file": "13602844305279888789.wav",
+     "raw": "اگرچہ بہت ساری ایجنسیاں اس بات پر راضی ہیں کہ وہ باقاعدہ بکنگ کرتی رہیں، بہت سارے ایجنٹس خاص قسم کے سفر، بجٹ کی حدود یا منزل مقصود کے متعلق مہارت رکھتے ہیں۔",
+     "normalized": "اگرچہ بہت ساری ایجنسیاں اس بات پر راضی ہیں کہ وہ باقاعدہ بکنگ کرتی رہیں بہت سارے ایجنٹس خاص قسم کے سفر بجٹ کی حدود یا منزل مقصود کے متعلق مہارت رکھتے ہیں",
+     "seconds": 11.2,
+     "gender": "FEMALE"
+    },
+    {
+     "id": "337",
+     "file": "8036874749775013074.wav",
+     "raw": "آخر میں، ترکی کے رقاص گروپ فائر آف اناطولیہ نے \"ٹرائے\" شو کا مظاہرہ کیا۔",
+     "normalized": "آخر میں ترکی کے رقاص گروپ فائر آف اناطولیہ نے ٹرائے شو کا مظاہرہ کیا",
+     "seconds": 6.4,
+     "gender": "FEMALE"
+    },
+    {
+     "id": "1009",
+     "file": "13185936429759624042.wav",
+     "raw": "اسے جلدی سے حاصل کرنے کا واحد راستہ یہ تھا کہ اسے رجسٹرڈ سامان کے طور پر بھیجا جاتا۔ ایئر لائن کے ضوابط مسافر کے بغیر سامان بھیجنے کی اجازت نہیں دیں گے۔",
+     "normalized": "اسے جلدی سے حاصل کرنے کا واحد راستہ یہ تھا کہ اسے رجسٹرڈ سامان کے طور پر بھیجا جاتا ایئر لائن کے ضوابط مسافر کے بغیر سامان بھیجنے کی اجازت نہیں دیں گے",
+     "seconds": 11.0,
+     "gender": "FEMALE"
+    },
+    {
+     "id": "871",
+     "file": "4033942045808332107.wav",
+     "raw": "اگر آپ باہر کیمپ لگانے جارہے ہیں، تو آپ اپنے آپ کو سانپ، بچھو جیسی چیزوں سے دور رکھنے کے لئے کیمپ کی چارپائی یا جهولن کهٹول لائیں۔",
+     "normalized": "اگر آپ باہر کیمپ لگانے جارہے ہیں تو آپ اپنے آپ کو سانپ بچھو جیسی چیزوں سے دور رکھنے کے لئے کیمپ کی چارپائی یا جہولن کہٹول لائیں",
+     "seconds": 10.4,
+     "gender": "FEMALE"
+    },
+    {
+     "id": "258",
+     "file": "711307459407393663.wav",
+     "raw": "تاہم، خطرے کی سطح کو شدید زمرے سے کم کرنے کا مطلب یہ نہیں ہے کہ مجموعی طور پر خطرہ دور ہو گیا ہے۔\"",
+     "normalized": "تاہم خطرے کی سطح کو شدید زمرے سے کم کرنے کا مطلب یہ نہیں ہے کہ مجموعی طور پر خطرہ دور ہو گیا ہے",
+     "seconds": 10.8,
+     "gender": "MALE"
+    },
+    {
+     "id": "421",
+     "file": "9871544921038046.wav",
+     "raw": "15 ویں صدی کے اس پاس، ثقافتی طور پر شمالی ایسٹونیا جرمنی کے زیر اثر تھا۔",
+     "normalized": "15 ویں صدی کے اس پاس ثقافتی طور پر شمالی ایسٹونیا جرمنی کے زیر اثر تھا",
+     "seconds": 7.9,
+     "gender": "MALE"
+    },
+    {
+     "id": "1337",
+     "file": "3427528585544619682.wav",
+     "raw": "آسٹریا، جرمنی، سلووینیا، بلغاریہ، یونان اور اٹلی کے بعد؛ فرانس اس وائرس میں مبتلا یورپی یونین کا ساتواں ملک ہے۔",
+     "normalized": "آسٹریا جرمنی سلووینیا بلغاریہ یونان اور اٹلی کے بعد فرانس اس وائرس میں مبتلا یورپی یونین کا ساتواں ملک ہے",
+     "seconds": 9.9,
+     "gender": "FEMALE"
+    },
+    {
+     "id": "1384",
+     "file": "8239880466360018046.wav",
+     "raw": "ڈی- ڈے لینڈنگ اور اس کے بعد کی لڑائیوں کے نتیجے میں فرانس کا شمالی علاقہ آزاد ہوگیا تھا، لیکن اس کا جنوب اب بھی آزاد نہیں ہوا تھا۔",
+     "normalized": "ڈی ڈے لینڈنگ اور اس کے بعد کی لڑائیوں کے نتیجے میں فرانس کا شمالی علاقہ آزاد ہوگیا تھا لیکن اس کا جنوب اب بھی آزاد نہیں ہوا تھا",
+     "seconds": 11.8,
+     "gender": "MALE"
+    },
+    {
+     "id": "1169",
+     "file": "9206125929721993709.wav",
+     "raw": "امیزن ندی دوسری سب سے لمبی اور زمین کی سب بڑی ندی ہے۔ اسمیں دوسری سب سے بڑی ندی کے مقابلے 8 گنا پانی بہتا ہے۔",
+     "normalized": "امیزن ندی دوسری سب سے لمبی اور زمین کی سب بڑی ندی ہے اسمیں دوسری سب سے بڑی ندی کے مقابلے 8 گنا پانی بہتا ہے",
+     "seconds": 9.0,
+     "gender": "FEMALE"
+    }
+   ]
+  },
+  "en_us": {
+   "rows": 2602,
+   "examples": [
+    {
+     "id": "151",
+     "file": "11559549184357409250.wav",
+     "raw": "Sir Richard Branson's Virgin Group had a bid for the bank rejected prior to the bank’s nationalisation.",
+     "normalized": "sir richard branson's virgin group had a bid for the bank rejected prior to the bank's nationalisation",
+     "seconds": 7.5,
+     "gender": "FEMALE"
+    },
+    {
+     "id": "21",
+     "file": "5196818739829249943.wav",
+     "raw": "Hsieh implied during the election that Ma might flee the country during a time of crisis.",
+     "normalized": "hsieh implied during the election that ma might flee the country during a time of crisis",
+     "seconds": 8.6,
+     "gender": "FEMALE"
+    },
+    {
+     "id": "58",
+     "file": "13159744711640714903.wav",
+     "raw": "According to Ansa, \"police were concerned by a couple of top-level hits they feared might spark a full-blown war of succession.",
+     "normalized": "according to ansa police were concerned by a couple of top-level hits they feared might spark a full-blown war of succession",
+     "seconds": 9.7,
+     "gender": "FEMALE"
+    },
+    {
+     "id": "393",
+     "file": "6183930317612643662.wav",
+     "raw": "With the battle for France over, Germany began to get ready to invade the island of Britain.",
+     "normalized": "with the battle for france over germany began to get ready to invade the island of britain",
+     "seconds": 7.4,
+     "gender": "MALE"
+    },
+    {
+     "id": "666",
+     "file": "5373318937899426060.wav",
+     "raw": "The \"typical\" visit involves flying into Orlando International Airport, busing to an on-site Disney hotel, spending about a week without leaving Disney property, and returning home.",
+     "normalized": "the typical visit involves flying into orlando international airport busing to an on-site disney hotel spending about a week without leaving disney property and returning home",
+     "seconds": 11.6,
+     "gender": "MALE"
+    },
+    {
+     "id": "258",
+     "file": "11972337004891277861.wav",
+     "raw": "However, the reduction of the threat level to severe does not mean the overall threat has gone away.\"",
+     "normalized": "however the reduction of the threat level to severe does not mean the overall threat has gone away",
+     "seconds": 6.8,
+     "gender": "FEMALE"
+    },
+    {
+     "id": "152",
+     "file": "11282624097128759361.wav",
+     "raw": "In 2010, while nationalised, the current high street bank Northern Rock plc was split from the ‘bad bank’, Northern Rock (Asset Management).",
+     "normalized": "in 2010 while nationalised the current high street bank northern rock plc was split from the ‘bad bank’ northern rock asset management",
+     "seconds": 10.9,
+     "gender": "FEMALE"
+    },
+    {
+     "id": "83",
+     "file": "5737971090707184323.wav",
+     "raw": "This fully feathered, warm blooded bird of prey was believed to have walked upright on two legs with claws like the Velociraptor.",
+     "normalized": "this fully feathered warm blooded bird of prey was believed to have walked upright on two legs with claws like the velociraptor",
+     "seconds": 11.6,
+     "gender": "FEMALE"
+    },
+    {
+     "id": "855",
+     "file": "16044772179927573179.wav",
+     "raw": "MetroPlus is more comfortable and less crowded but slightly more expensive, though still cheaper than normal metro tickets in Europe.",
+     "normalized": "metroplus is more comfortable and less crowded but slightly more expensive though still cheaper than normal metro tickets in europe",
+     "seconds": 9.1,
+     "gender": "MALE"
+    },
+    {
+     "id": "1087",
+     "file": "13172343293761082194.wav",
+     "raw": "The tiger is in the same group (Genus Panthera) as lions, leopards, and jaguars. These four cats are the only ones who can roar.",
+     "normalized": "the tiger is in the same group genus panthera as lions leopards and jaguars. these four cats are the only ones who can roar",
+     "seconds": 9.8,
+     "gender": "FEMALE"
+    },
+    {
+     "id": "370",
+     "file": "8511077398215842528.wav",
+     "raw": "Some scientists think Triceratops ate cycads, which are a type of plant that was common in the Cretaceous.",
+     "normalized": "some scientists think triceratops ate cycads which are a type of plant that was common in the cretaceous",
+     "seconds": 7.4,
+     "gender": "MALE"
+    },
+    {
+     "id": "177",
+     "file": "614640060084889763.wav",
+     "raw": "In 2009 she was awarded the title of National Superintendent of the Year.",
+     "normalized": "in 2009 she was awarded the title of national superintendent of the year",
+     "seconds": 6.8,
+     "gender": "FEMALE"
+    }
+   ]
+  }
+ }
+}

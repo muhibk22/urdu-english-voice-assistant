@@ -81,7 +81,8 @@ class TextProvider:
         system = "\n".join(m["content"] for m in messages if m["role"] == "system")
         contents = [types.Content(role="model" if m["role"] == "assistant" else "user", parts=[types.Part(text=m["content"])])
                     for m in messages if m["role"] != "system"]
-        config = types.GenerateContentConfig(system_instruction=system, temperature=0, max_output_tokens=512)
+        config = types.GenerateContentConfig(system_instruction=system, temperature=0, max_output_tokens=512,
+                                             thinking_config=_gemini_thinking(self.model, types))
         return genai.Client(api_key=key, http_options=types.HttpOptions(timeout=60000)), contents, config
 
     def _http(self, messages, stream):
@@ -99,6 +100,17 @@ class TextProvider:
             if stream:
                 payload["keep_alive"] = _keep_alive()
         return urllib.request.Request(url, data=json.dumps(payload).encode(), headers={**headers, "Content-Type": "application/json"})
+
+
+def _gemini_thinking(model, types):
+    """Newer Gemini models think before answering by default, which costs seconds on a live call.
+    DL_GEMINI_THINKING (default minimal) keeps it short; set it to default to leave the model's own setting."""
+    level = os.getenv("DL_GEMINI_THINKING", "minimal").strip().lower()
+    if level == "default":
+        return None
+    if model.startswith("gemini-2.5"):
+        return types.ThinkingConfig(thinking_budget=0 if level in {"minimal", "off", "none"} else -1)
+    return types.ThinkingConfig(thinking_level=level)
 
 
 def _timeout():

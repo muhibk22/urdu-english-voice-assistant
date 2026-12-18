@@ -1,0 +1,83 @@
+{
+  "python": "3.11.9",
+  "ctranslate2": "4.9.1",
+  "cuda_devices": 1,
+  "pretrained": "C:\\programs\\DL-Project\\models\\asr-small\\536b0662742c02347bc0e980a01041f333bce120",
+  "audio_s": 5.1,
+  "cuda": {
+    "pretrained:auto": {
+      "compute": "float16",
+      "warm_ms": 503,
+      "first_ms": 865,
+      "language": "hi",
+      "text": "मानچिस्टर के भी अज़्ी कमपूटर साँईंस के लिए आईभी में कितने पुईंट्स चाहें?"
+    },
+    "pretrained:ur": {
+      "compute": "float16",
+      "warm_ms": 300,
+      "first_ms": 283,
+      "language": "ur",
+      "text": "ماں چسٹر کے بھی ایسی کمپیوٹر سائنس کے لیے آئی بی میں کتنے پوائنٹس چاہیں"
+    },
+    "finetuned:auto": {
+      "compute": "float16",
+      "warm_ms": 365,
+      "first_ms": 414,
+      "language": "ur",
+      "text": "مانچسٹر کے بھی ایسی کمپیوٹر سائنس کے لئے آئی بھی میں کتنے پوائنٹس چاہیں۔"
+    },
+    "finetuned:ur": {
+      "compute": "float16",
+      "warm_ms": 312,
+      "first_ms": 313,
+      "language": "ur",
+      "text": "مانچسٹر کے بھی ایسی کمپیوٹر سائنس کے لئے آئی بھی میں کتنے پوائنٹس چاہیں۔"
+    }
+  },
+  "cpu": {
+    "pretrained:auto": {
+      "compute": "int8",
+      "warm_ms": 3088,
+      "first_ms": 3198,
+      "language": "hi",
+      "text": "मानचिस्टर के भी अज़्ी कमपूटर साँईंस के लिए आईभी में कितने प्वाईंट्स चाहें"
+    },
+    "pretrained:ur": {
+      "compute": "int8",
+      "warm_ms": 1600,
+      "first_ms": 1589,
+      "language": "ur",
+      "text": "معنچسٹر کے بھی ایسی کمپیوٹر سائنس کے لیے آئی بی میں کتنے پوائنٹs چاہیں"
+    },
+    "finetuned:auto": {
+      "compute": "int8",
+      "warm_ms": 5732,
+      "first_ms": 5800,
+      "language": "ur",
+      "text": "مانچسٹر کے بھی ایسی کمپیوٹر سائنس کے لئے آئی بھی میں کتنے پوائنٹس چاہیں۔"
+    },
+    "finetuned:ur": {
+      "compute": "int8",
+      "warm_ms": 3244,
+      "first_ms": 3226,
+      "language": "ur",
+      "text": "مانچسٹر کے بھی ایسی کمپیوٹر سائنس کے لئے آئی بھی میں کتنے پوائنٹس چاہیں۔"
+    }
+  },
+  "ollama_load": {
+    "total_s": 1.59,
+    "tokens": 37,
+    "tokens_per_s": 30.5
+  },
+  "ollama_warm": {
+    "total_s": 1.78,
+    "tokens": 52,
+    "tokens_per_s": 30.2
+  },
+  "ollama_ps": [
+    {
+      "size": 5141671443,
+      "size_vram": 4188893347
+    }
+  ]
+}

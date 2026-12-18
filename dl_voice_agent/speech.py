@@ -23,7 +23,62 @@ from piper import PiperVoice
 
 logger = logging.getLogger(__name__)
 URDU = re.compile(r"[\u0600-\u06ff\u0750-\u077f\u08a0-\u08ff]")
-HALLUCINATIONS = {"thank you", "thanks", "thanks for watching", "thank you for watching", "you", "bye"}
+HALLUCINATIONS = {"thank you", "thanks", "thanks for watching", "thank you for watching", "you", "bye",
+                  "thank you very much", "please subscribe", "subtitles by the amaraorg community", "okay", "so"}
+
+
+def guards_on() -> bool:
+    """Live clean-up of Whisper output (Call page and ASR Lab). Offline evaluation never uses it."""
+    return os.getenv("DL_ASR_GUARDS", "true").strip().lower() != "false"
+
+
+def collapse_repeats(text: str, times: int = 3) -> tuple[str, bool]:
+    """Cut a phrase repeated `times` or more times in a row down to one copy: Whisper's looping on noise
+    ("ہے ہے ہے ہے ...", "I'm going to I'm going to ..."). Returns the text and whether anything was cut."""
+    words, cut = text.split(), False
+    for n in range(1, 9):
+        i, out = 0, []
+        while i < len(words):
+            gram = words[i:i+n]
+            reps = 1
+            while len(gram) == n and words[i+reps*n:i+(reps+1)*n] == gram:
+                reps += 1
+            if len(gram) == n and reps >= times:
+                out += gram
+                i += reps*n
+                cut = True
+            else:
+                out.append(words[i])
+                i += 1
+        words = out
+    return " ".join(words), cut
+
+
+def guard_segments(segments, duration: float) -> tuple[str, list[str]]:
+    """Text from Whisper segments with its usual noise artefacts removed, and the reasons for each cut:
+    'no speech' (Whisper's own non-speech rule), 'low confidence' (average log-probability under -1.5),
+    'looping' (a phrase repeated 3+ times, or a segment that compresses too well), and 'stock phrase'
+    ("Thank you." and the like on a clip under 3 s)."""
+    kept, why = [], []
+    for s in segments:
+        t = s.text.strip()
+        if not t:
+            continue
+        if s.no_speech_prob > 0.6 and s.avg_logprob < -1.0:
+            why.append("no speech"); continue
+        if s.avg_logprob < -1.5:
+            why.append("low confidence"); continue
+        if s.compression_ratio > 2.4:
+            t, _ = collapse_repeats(t, times=2)
+            why.append("looping")
+        kept.append(t)
+    text, looped = collapse_repeats(" ".join(kept).strip())
+    if looped and "looping" not in why:
+        why.append("looping")
+    if text and duration < 3.0 and re.sub(r"[^a-z ]", "", text.lower()).strip() in HALLUCINATIONS:
+        text = ""
+        why.append("stock phrase")
+    return text, why
 
 
 def whisper_transcript_path(session_id: str) -> Path | None:
@@ -96,14 +151,22 @@ class WhisperSTT(stt.STT):
             segments, info = self._whisper.transcribe(
                 io.BytesIO(wav), language=language, task="transcribe",
                 beam_size=1, condition_on_previous_text=False, temperature=0.0,
+                # Whisper's own speech filter drops noise-only stretches inside the clip, a common
+                # source of invented words. Off unless DL_WHISPER_VAD_FILTER=true (evaluation unchanged).
+                vad_filter=os.getenv("DL_WHISPER_VAD_FILTER", "false").strip().lower() == "true",
             )
             # Drop segments Whisper itself marks as probable non-speech (its standard
             # no_speech_prob/avg_logprob rule), and the stock phrases it invents on very short
             # noise or echo clips ("Thank you.").
-            kept = [s for s in segments if not (s.no_speech_prob > 0.6 and s.avg_logprob < -1.0)]
-            text = " ".join(segment.text.strip() for segment in kept).strip()
-            if info.duration < 1.5 and re.sub(r"[^a-z ]", "", text.lower()).strip() in HALLUCINATIONS:
-                text = ""
+            if guards_on():
+                text, dropped = guard_segments(segments, info.duration)
+                if dropped:
+                    logger.info("Whisper clean-up: %s", ", ".join(dropped))
+            else:
+                kept = [s for s in segments if not (s.no_speech_prob > 0.6 and s.avg_logprob < -1.0)]
+                text = " ".join(segment.text.strip() for segment in kept).strip()
+                if info.duration < 1.5 and re.sub(r"[^a-z ]", "", text.lower()).strip() in HALLUCINATIONS:
+                    text = ""
             decode_ms = (perf_counter() - started) * 1000
             self._log_transcript(text, info.language, decode_ms)
             if self._on_result:

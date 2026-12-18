@@ -1,0 +1,416 @@
+{
+ "device": "cuda",
+ "vad_filter": false,
+ "rows": [
+  {
+   "n": 1,
+   "card": "ur-1",
+   "category": "ur",
+   "reference": "مانچسٹر کے بی ایس سی کمپیوٹر سائنس کے لیے آئی بی میں کتنے پوائنٹس چاہئیں؟",
+   "seconds": 5.35,
+   "lanes": {
+    "a": {
+     "text": "बच्छ्टर के बीश्टर के बीश्टर साँज के लिए आईभी में कितने पुआट्स चाईने है",
+     "language": "hi",
+     "wer": 1.0,
+     "cer": 0.875,
+     "errors": 15,
+     "ref_words": 15
+    },
+    "b": {
+     "text": "مینچسٹر کے بیئیسی کمولٹر سائنس کے لیے آئی بی میں کتنے پوائٹس چاہیئے",
+     "language": "ur",
+     "wer": 0.4666666666666667,
+     "cer": 0.16666666666666666,
+     "errors": 7,
+     "ref_words": 15
+    },
+    "c": {
+     "text": "مینچسٹر کے بھی ایسے کیمولٹر سائنس کیلئے ای بھی میں کتنے پوائرٹس چاہئے ہیں۔",
+     "language": "ur",
+     "wer": 0.8,
+     "cer": 0.2638888888888889,
+     "errors": 12,
+     "ref_words": 15
+    }
+   }
+  },
+  {
+   "n": 2,
+   "card": "en-1",
+   "category": "en",
+   "reference": "What about the IELTS requirement for the same course?",
+   "seconds": 3.67,
+   "lanes": {
+    "a": {
+     "text": "What about the address requirements for the same course?",
+     "language": "en",
+     "wer": 0.2222222222222222,
+     "cer": 0.1346153846153846,
+     "errors": 2,
+     "ref_words": 9
+    },
+    "b": {
+     "text": "اس کے لئے ہمارے میں ایک ا",
+     "language": "ur",
+     "wer": 1.0,
+     "cer": 0.8846153846153846,
+     "errors": 9,
+     "ref_words": 9
+    },
+    "c": {
+     "text": "What about the address requirements for the same course?",
+     "language": "en",
+     "wer": 0.2222222222222222,
+     "cer": 0.1346153846153846,
+     "errors": 2,
+     "ref_words": 9
+    }
+   }
+  },
+  {
+   "n": 3,
+   "card": "mx-1",
+   "category": "mixed",
+   "reference": "Leeds Data Science BSc کا UCAS code کیا ہے؟",
+   "seconds": 5.33,
+   "lanes": {
+    "a": {
+     "text": "लीज अटा साँईस भी अची कर यूची आए स्कोट क्या है",
+     "language": "hi",
+     "wer": 1.2222222222222223,
+     "cer": 0.9523809523809523,
+     "errors": 11,
+     "ref_words": 9
+    },
+    "b": {
+     "text": "لیڈ ڈیٹا سینس بیسی کا یو سی آئے سکت کیا ہے؟",
+     "language": "ur",
+     "wer": 0.8888888888888888,
+     "cer": 0.7619047619047619,
+     "errors": 8,
+     "ref_words": 9
+    },
+    "c": {
+     "text": "لیڈ ڈر سائنس بی ایس ای کا یو سی ای ایس کورٹ کیا ہے؟",
+     "language": "ur",
+     "wer": 1.2222222222222223,
+     "cer": 0.8809523809523809,
+     "errors": 11,
+     "ref_words": 9
+    }
+   }
+  },
+  {
+   "n": 4,
+   "card": "en-2",
+   "category": "en",
+   "reference": "Sorry, I meant Leeds Computer Science, not Manchester.",
+   "seconds": 4.41,
+   "lanes": {
+    "a": {
+     "text": "Sorry I meant Leeds Computer Science, not Manchester.",
+     "language": "en",
+     "wer": 0.0,
+     "cer": 0.0,
+     "errors": 0,
+     "ref_words": 8
+    },
+    "b": {
+     "text": "اس کیا کہ میں مجھے سائن کیا گئی؟ نہیں مجھے سائن۔",
+     "language": "ur",
+     "wer": 1.375,
+     "cer": 0.9215686274509803,
+     "errors": 11,
+     "ref_words": 8
+    },
+    "c": {
+     "text": "Sorry I meant late-skimuters science, not Manchester.",
+     "language": "en",
+     "wer": 0.25,
+     "cer": 0.1568627450980392,
+     "errors": 2,
+     "ref_words": 8
+    }
+   }
+  },
+  {
+   "n": 5,
+   "card": "ur-2",
+   "category": "ur",
+   "reference": "لیڈز یونیورسٹی میں داخلے کی آخری تاریخ کیا ہے؟",
+   "seconds": 5.41,
+   "lanes": {
+    "a": {
+     "text": "لیڈز ایونیونیوشٹی میں داخلق کی آخر تاریخ کیا ہے",
+     "language": "ur",
+     "wer": 0.3333333333333333,
+     "cer": 0.15555555555555556,
+     "errors": 3,
+     "ref_words": 9
+    },
+    "b": {
+     "text": "لیڈز ایونیونیوشٹی میں داخلق کی آخر تاریخ کیا ہے",
+     "language": "ur",
+     "wer": 0.3333333333333333,
+     "cer": 0.15555555555555556,
+     "errors": 3,
+     "ref_words": 9
+    },
+    "c": {
+     "text": "لیڈز یونیورسٹی میں دخلق کی آخر تاریخ کیا ہے۔",
+     "language": "ur",
+     "wer": 0.2222222222222222,
+     "cer": 0.06666666666666667,
+     "errors": 2,
+     "ref_words": 9
+    }
+   }
+  },
+  {
+   "n": 6,
+   "card": "mx-2",
+   "category": "mixed",
+   "reference": "Manchester میں Computer Science کے لیے IELTS score کتنا چاہیے؟",
+   "seconds": 5.19,
+   "lanes": {
+    "a": {
+     "text": "बच्च्च्च्च्च्च्च्च्च्च्च्च्च्च्च्च्च्च्च्च्च्च्च्च्च्च्च्च्च्च्च्च्च्च्च्च्च्च्च्च्च्च्च्च्च्च्च्च्च्च्च्च्च्च्च्च्च्च्च्च्च्च्च्च्च्च्च्च्च्च्च्च्च",
+     "language": "hi",
+     "wer": 1.0,
+     "cer": 2.4262295081967213,
+     "errors": 10,
+     "ref_words": 10
+    },
+    "b": {
+     "text": "مینچسٹر میں کمیوٹر سائنس کے لئے ایڈرٹ سکور کتنا چاہی ہے",
+     "language": "ur",
+     "wer": 0.8,
+     "cer": 0.6229508196721312,
+     "errors": 8,
+     "ref_words": 10
+    },
+    "c": {
+     "text": "مینچسٹر میں کمیوٹر سائنس کیلئے ایڈرٹسکور کتنا چاہیئے؟",
+     "language": "ur",
+     "wer": 0.8,
+     "cer": 0.6557377049180327,
+     "errors": 8,
+     "ref_words": 10
+    }
+   }
+  },
+  {
+   "n": 7,
+   "card": "en-3",
+   "category": "en",
+   "reference": "What is the international tuition fee for it in 2027?",
+   "seconds": 5.07,
+   "lanes": {
+    "a": {
+     "text": "What is the international tuition fees for it in 2027?",
+     "language": "en",
+     "wer": 0.1,
+     "cer": 0.019230769230769232,
+     "errors": 1,
+     "ref_words": 10
+    },
+    "b": {
+     "text": "ایسا ہے ایس",
+     "language": "ur",
+     "wer": 1.0,
+     "cer": 0.9615384615384616,
+     "errors": 10,
+     "ref_words": 10
+    },
+    "c": {
+     "text": "What is the international tuition fees for it in 2027?",
+     "language": "en",
+     "wer": 0.1,
+     "cer": 0.019230769230769232,
+     "errors": 1,
+     "ref_words": 10
+    }
+   }
+  },
+  {
+   "n": 8,
+   "card": "ur-3",
+   "category": "ur",
+   "reference": "کیا مجھے انگریزی زبان کا امتحان دینا ہوگا؟",
+   "seconds": 4.11,
+   "lanes": {
+    "a": {
+     "text": "کیا مجھے انگریزیز ابان کامتہان دینا ہوگا؟",
+     "language": "ur",
+     "wer": 0.5,
+     "cer": 0.12195121951219512,
+     "errors": 4,
+     "ref_words": 8
+    },
+    "b": {
+     "text": "کیا مجھے انگریزیز ابان کامتہان دینا ہوگا؟",
+     "language": "ur",
+     "wer": 0.5,
+     "cer": 0.12195121951219512,
+     "errors": 4,
+     "ref_words": 8
+    },
+    "c": {
+     "text": "کیاموجہ انگریزی زبان کا امتحان دینا ہوگا۔",
+     "language": "ur",
+     "wer": 0.25,
+     "cer": 0.0975609756097561,
+     "errors": 2,
+     "ref_words": 8
+    }
+   }
+  },
+  {
+   "n": 9,
+   "card": "mx-3",
+   "category": "mixed",
+   "reference": "کیا A levels کے بغیر BSc میں admission ہو سکتا ہے؟",
+   "seconds": 4.91,
+   "lanes": {
+    "a": {
+     "text": "کیا لیوالز کے بغیر میں بیسی میں اڑمیشن ہو سکتا ہے؟",
+     "language": "ur",
+     "wer": 0.45454545454545453,
+     "cer": 0.4897959183673469,
+     "errors": 5,
+     "ref_words": 11
+    },
+    "b": {
+     "text": "کیا لیوالز کے بغیر میں بیسی میں اڑمیشن ہو سکتا ہے؟",
+     "language": "ur",
+     "wer": 0.45454545454545453,
+     "cer": 0.4897959183673469,
+     "errors": 5,
+     "ref_words": 11
+    },
+    "c": {
+     "text": "کہ ایلیوز کے بغیر میں بی ایسی میں اڈمشن ہوسکتا ہے؟",
+     "language": "ur",
+     "wer": 0.8181818181818182,
+     "cer": 0.5918367346938775,
+     "errors": 9,
+     "ref_words": 11
+    }
+   }
+  },
+  {
+   "n": 10,
+   "card": "en-4",
+   "category": "en",
+   "reference": "Wait, how many UCAS choices can I make?",
+   "seconds": 4.87,
+   "lanes": {
+    "a": {
+     "text": "वेट, हाँ में लिए",
+     "language": "hi",
+     "wer": 1.0,
+     "cer": 0.918918918918919,
+     "errors": 8,
+     "ref_words": 8
+    },
+    "b": {
+     "text": "ایک کاری ایک ک",
+     "language": "ur",
+     "wer": 1.0,
+     "cer": 0.918918918918919,
+     "errors": 8,
+     "ref_words": 8
+    },
+    "c": {
+     "text": "وہ ایک ہر منے یو سی ای اسٹریسس کینمک؟",
+     "language": "ur",
+     "wer": 1.125,
+     "cer": 0.918918918918919,
+     "errors": 9,
+     "ref_words": 8
+    }
+   }
+  },
+  {
+   "n": 11,
+   "card": "ur-4",
+   "category": "ur",
+   "reference": "یوکاس کے ذریعے میں کتنی یونیورسٹیوں میں درخواست دے سکتا ہوں؟",
+   "seconds": 4.71,
+   "lanes": {
+    "a": {
+     "text": "یکاس کے ذریعہ میں کتنی انویویسٹیہ میں درخواض دے سکتا ہوں",
+     "language": "ur",
+     "wer": 0.36363636363636365,
+     "cer": 0.1694915254237288,
+     "errors": 4,
+     "ref_words": 11
+    },
+    "b": {
+     "text": "یکاس کے ذریعہ میں کتنی انویویسٹیہ میں درخواض دے سکتا ہوں",
+     "language": "ur",
+     "wer": 0.36363636363636365,
+     "cer": 0.1694915254237288,
+     "errors": 4,
+     "ref_words": 11
+    },
+    "c": {
+     "text": "یوکاس کے ذریعہ میں کنی اینیویسٹیوں میں درخواس دے سکتا ہوں؟",
+     "language": "ur",
+     "wer": 0.36363636363636365,
+     "cer": 0.1016949152542373,
+     "errors": 4,
+     "ref_words": 11
+    }
+   }
+  },
+  {
+   "n": 12,
+   "card": "mx-4",
+   "category": "mixed",
+   "reference": "UCAS personal statement کتنے words کا ہونا چاہیے؟",
+   "seconds": 4.91,
+   "lanes": {
+    "a": {
+     "text": "अगर अ�",
+     "language": "hi",
+     "wer": 1.0,
+     "cer": 0.9791666666666666,
+     "errors": 8,
+     "ref_words": 8
+    },
+    "b": {
+     "text": "اپنے ساتمین کتنے ورٹس کا ہونا چاہیئے؟",
+     "language": "ur",
+     "wer": 0.625,
+     "cer": 0.5833333333333334,
+     "errors": 5,
+     "ref_words": 8
+    },
+    "c": {
+     "text": "یو سی ای ای ایس پرسنل اسٹریٹمنٹ کتنے ورٹس کہونا چاہئے۔",
+     "language": "ur",
+     "wer": 1.375,
+     "cer": 0.7708333333333334,
+     "errors": 11,
+     "ref_words": 8
+    }
+   }
+  }
+ ],
+ "pooled": {
+  "a": 0.6121,
+  "a:ur": 0.6047,
+  "b": 0.7069,
+  "b:ur": 0.4186,
+  "c": 0.6293,
+  "c:ur": 0.4651,
+  "a:en": 0.3143,
+  "b:en": 1.0857,
+  "c:en": 0.4,
+  "a:mixed": 0.8947,
+  "b:mixed": 0.6842,
+  "c:mixed": 1.0263
+ }
+}
