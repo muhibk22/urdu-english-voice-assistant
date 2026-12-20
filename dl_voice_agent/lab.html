@@ -166,6 +166,12 @@
       <h2>ASR Lab</h2>
       <p>One microphone, three decoders, side by side. Speak and watch each model write.</p>
     </div>
+    <label class="check">Language
+      <select id="labmode">
+        <option value="auto">Automatic comparison</option>
+        <option value="diagnostic-ur">Diagnostic / force Urdu</option>
+        <option value="diagnostic-en">Diagnostic / force English</option>
+      </select></label>
     <div class="seg" role="group" aria-label="Decode mode">
       <button id="m-live" class="on" aria-pressed="true">Live partials</button>
       <button id="m-final" aria-pressed="false">Final only</button>
@@ -277,10 +283,19 @@
 
 <script>
 const $ = id => document.getElementById(id);
+const mode = new URLSearchParams(location.search).get("mode") || "auto";
+$("labmode").value = mode;
+$("labmode").onchange = e => {
+  if (Object.keys(utts).length && !confirm("Changing mode starts a new session. Export any scores you need first. Continue?")) {
+    e.target.value = mode;
+    return;
+  }
+  location.search = "?mode=" + encodeURIComponent(e.target.value);
+};
 const LANES = [
-  {key: "a", label: "Lane A · A0", title: "No language hint"},
-  {key: "b", label: "Lane B · A0", title: "Urdu hint"},
-  {key: "c", label: "Lane C · A1 run 003", title: "Fine-tuned"},
+  {key: "a", label: "Lane A · A0", title: "A0 pretrained"},
+  {key: "b", label: "Lane B · A1", title: "A1 run 003"},
+  {key: "c", label: "Lane C · A2", title: "A2 run 001"},
 ];
 const CAT = {ur: "Urdu", en: "English", mixed: "Code-switched"};
 let status = null, cards = [], cardIdx = 0, cardsOn = false;
@@ -332,9 +347,9 @@ function notice(text, kind = "err") {
 // ---------- lanes ----------
 function laneShell() {
   $("lanes").innerHTML = LANES.map(l => `
-    <article class="panel lane${l.key === "c" ? " main" : ""}" id="lane-${l.key}">
+    <article class="panel lane" id="lane-${l.key}">
       <div class="head"><div style="flex:1;min-width:0"><p class="lbl">${esc(l.label)}</p><h3 id="title-${l.key}">${esc(l.title)}</h3>
-        <p class="path mono" id="path-${l.key}">loading…</p></div>${l.key === "c" ? '<span class="chip fill">Drives the reply</span>' : ""}</div>
+        <p class="path mono" id="path-${l.key}">loading…</p></div></div>
       <div class="body"><div id="score-${l.key}"></div><div id="text-${l.key}"><p class="text empty">Waiting for speech</p></div>
         <div><p class="lbl" id="formedlbl-${l.key}" style="display:none">How it formed</p><div class="formed" id="formed-${l.key}"></div></div></div>
       <div class="badges" id="badges-${l.key}"></div>
@@ -465,7 +480,7 @@ function renderBoard() {
 function renderHistory() {
   const list = Object.values(utts).sort((a, b) => b.n - a.n);
   $("hist").innerHTML = list.length ? list.map(u => {
-    const c = u.finals.c, a = u.finals.a;
+    const c = u.finals.b, a = u.finals.a;
     const line = c?.text || a?.text || "…";
     const wer = LANES.map(l => u.finals[l.key]?.score ? `${l.key.toUpperCase()} ${pct(u.finals[l.key].score.wer)}` : null).filter(Boolean).join(" · ");
     const status = u.ignored ? ` · ignored: ${u.reason}` : u.replacedBy ? ` · replaced by #${u.replacedBy}` : u.extra ? " · after the card was scored"
@@ -488,7 +503,7 @@ function renderHistory() {
 function exportRows() {
   return Object.values(utts).sort((a, b) => a.n - b.n).flatMap(u => LANES.map(l => {
     const f = u.finals[l.key] || {};
-    return {utterance: u.n, time: u.at, duration_s: u.duration, lane: l.key, lane_title: $("title-" + l.key).textContent,
+    return {mode, cleanup: f.guards, utterance: u.n, time: u.at, duration_s: u.duration, lane: l.key, lane_title: $("title-" + l.key).textContent,
             model: status?.lanes?.find(x => x.key === l.key)?.path, language_hint: status?.lanes?.find(x => x.key === l.key)?.language,
             card: u.reference?.id ?? null, category: u.reference?.category ?? null, reference: u.reference?.text ?? null,
             text: f.text ?? null, detected_language: f.language ?? null, language_probability: f.probability ?? null,
@@ -511,17 +526,17 @@ $("dljson").onclick = () => {
     return [l.key, {scored: s.n, wer: s.words ? s.errors / s.words : null, cer: s.chars ? s.edits / s.chars : null, wrong_script: s.wrong,
                     median_decode_ms: median(s.decodes)}];
   }));
-  const doc = {exported: new Date().toISOString(), device: status?.device, compute_type: status?.compute, partial_interval_s: status?.partial_s,
+  const doc = {mode, exported: new Date().toISOString(), device: status?.device, compute_type: status?.compute, partial_interval_s: status?.partial_s,
                lanes: status?.lanes, normaliser: "evaluation/normalize_text.py", summary, rows: exportRows(),
                partials: Object.values(utts).map(u => ({utterance: u.n, lanes: u.partials}))};
-  download(`asr_lab_session_${stamp()}.json`, JSON.stringify(doc, null, 2), "application/json");
+  download(`asr_lab_${mode}_${stamp()}.json`, JSON.stringify(doc, null, 2), "application/json");
 };
 $("dlcsv").onclick = () => {
   const rows = exportRows();
   if (!rows.length) return notice("Nothing to export yet.", "info");
   const cols = Object.keys(rows[0]);
   const cell = v => v == null ? "" : /[",\n]/.test(String(v)) ? `"${String(v).replace(/"/g, '""')}"` : String(v);
-  download(`asr_lab_session_${stamp()}.csv`, "\ufeff" + [cols.join(","), ...rows.map(r => cols.map(c => cell(r[c])).join(","))].join("\n"), "text/csv");
+  download(`asr_lab_${mode}_${stamp()}.csv`, "\ufeff" + [cols.join(","), ...rows.map(r => cols.map(c => cell(r[c])).join(","))].join("\n"), "text/csv");
 };
 
 // ---------- cards ----------
@@ -552,7 +567,7 @@ $("cardprev").onclick = () => { readAgain = false; cardIdx = (cardIdx - 1 + card
 // ---------- connection ----------
 let ws = null, open = false, outbox = [], pendingAudio = null;
 function connect() {
-  ws = new WebSocket(`ws://${location.host}/api/lab`);
+  ws = new WebSocket(`ws://${location.host}/api/lab?mode=${encodeURIComponent(mode)}`);
   ws.binaryType = "arraybuffer";
   ws.onopen = () => {
     open = true;
@@ -577,14 +592,14 @@ function applyStatus(s) {
   $("s-state").innerHTML = `<span class="dot ${st === "ready" ? "ready" : st === "error" ? "error" : ""}"></span>` +
     (st === "ready" ? "3 lanes ready" : st === "error" ? "Models failed" : "Loading 3 Whisper models…");
   $("s-device").textContent = s.device ? `${s.device} · ${s.compute || "…"}` : "–";
-  $("s-ft").className = "chip " + (s.finetuned ? "ok" : "warn");
-  $("s-ft").textContent = s.finetuned ? `Fine-tuned: ${s.finetuned_name}` : "Fine-tuned model missing";
+  $("s-ft").className = "chip " + (mode === "auto" ? "ok" : "warn");
+  $("s-ft").textContent = mode === "auto" ? "Auto detection" : "Diagnostic / forced " + (mode.endsWith("ur") ? "Urdu" : "English");
   $("partialinfo").innerHTML = `Partial decode about every <b class="mono" style="font-weight:500">${s.partial_s} s</b>`;
   for (const l of s.lanes || []) {
     const p = $("path-" + l.key);
     if (p) { p.textContent = `${(l.path || "…").replace(/([0-9a-f]{7})[0-9a-f]{20,}/g, "$1…")} · language=${l.language}`; p.title = l.path || ""; }
   }
-  if (!s.finetuned) $("title-c").textContent = "Pretrained (fine-tuned missing)";
+
   if (st === "error") notice("Models failed to load: " + Object.values(s.errors || {}).join("; "));
   $("micbtn").disabled = st !== "ready";
 }

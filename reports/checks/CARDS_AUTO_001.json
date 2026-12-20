@@ -1,0 +1,386 @@
+{
+  "clean": {
+    "A0": {
+      "ur": {
+        "errors": 26,
+        "ref_words": 43,
+        "char_edits": 85,
+        "ref_chars": 217,
+        "substitutions": 24,
+        "insertions": 0,
+        "deletions": 2,
+        "n": 4,
+        "wer": 0.6046511627906976,
+        "cer": 0.391705069124424
+      },
+      "en": {
+        "errors": 11,
+        "ref_words": 35,
+        "char_edits": 42,
+        "ref_chars": 192,
+        "substitutions": 7,
+        "insertions": 0,
+        "deletions": 4,
+        "n": 4,
+        "wer": 0.3142857142857143,
+        "cer": 0.21875
+      },
+      "mixed": {
+        "errors": 34,
+        "ref_words": 38,
+        "char_edits": 259,
+        "ref_chars": 200,
+        "substitutions": 15,
+        "insertions": 3,
+        "deletions": 16,
+        "n": 4,
+        "wer": 0.8947368421052632,
+        "cer": 1.295
+      },
+      "all": {
+        "errors": 71,
+        "ref_words": 116,
+        "char_edits": 386,
+        "ref_chars": 609,
+        "substitutions": 46,
+        "insertions": 3,
+        "deletions": 22,
+        "n": 12,
+        "wer": 0.6120689655172413,
+        "cer": 0.6338259441707718
+      },
+      "macro_wer": 0.6045579063938917
+    },
+    "A1-003": {
+      "ur": {
+        "errors": 20,
+        "ref_words": 43,
+        "char_edits": 32,
+        "ref_chars": 217,
+        "substitutions": 16,
+        "insertions": 1,
+        "deletions": 3,
+        "n": 4,
+        "wer": 0.46511627906976744,
+        "cer": 0.14746543778801843
+      },
+      "en": {
+        "errors": 14,
+        "ref_words": 35,
+        "char_edits": 50,
+        "ref_chars": 192,
+        "substitutions": 13,
+        "insertions": 1,
+        "deletions": 0,
+        "n": 4,
+        "wer": 0.4,
+        "cer": 0.2604166666666667
+      },
+      "mixed": {
+        "errors": 39,
+        "ref_words": 38,
+        "char_edits": 143,
+        "ref_chars": 200,
+        "substitutions": 23,
+        "insertions": 11,
+        "deletions": 5,
+        "n": 4,
+        "wer": 1.0263157894736843,
+        "cer": 0.715
+      },
+      "all": {
+        "errors": 73,
+        "ref_words": 116,
+        "char_edits": 225,
+        "ref_chars": 609,
+        "substitutions": 52,
+        "insertions": 13,
+        "deletions": 8,
+        "n": 12,
+        "wer": 0.6293103448275862,
+        "cer": 0.3694581280788177
+      },
+      "macro_wer": 0.6304773561811506
+    },
+    "A2-001": {
+      "ur": {
+        "errors": 20,
+        "ref_words": 43,
+        "char_edits": 30,
+        "ref_chars": 217,
+        "substitutions": 16,
+        "insertions": 1,
+        "deletions": 3,
+        "n": 4,
+        "wer": 0.46511627906976744,
+        "cer": 0.1382488479262673
+      },
+      "en": {
+        "errors": 11,
+        "ref_words": 35,
+        "char_edits": 43,
+        "ref_chars": 192,
+        "substitutions": 11,
+        "insertions": 0,
+        "deletions": 0,
+        "n": 4,
+        "wer": 0.3142857142857143,
+        "cer": 0.22395833333333334
+      },
+      "mixed": {
+        "errors": 34,
+        "ref_words": 38,
+        "char_edits": 131,
+        "ref_chars": 200,
+        "substitutions": 24,
+        "insertions": 8,
+        "deletions": 2,
+        "n": 4,
+        "wer": 0.8947368421052632,
+        "cer": 0.655
+      },
+      "all": {
+        "errors": 65,
+        "ref_words": 116,
+        "char_edits": 204,
+        "ref_chars": 609,
+        "substitutions": 51,
+        "insertions": 9,
+        "deletions": 5,
+        "n": 12,
+        "wer": 0.5603448275862069,
+        "cer": 0.33497536945812806
+      },
+      "macro_wer": 0.5580462784869149
+    }
+  },
+  "raw": {
+    "A0": {
+      "ur": {
+        "errors": 26,
+        "ref_words": 43,
+        "char_edits": 85,
+        "ref_chars": 217,
+        "substitutions": 24,
+        "insertions": 0,
+        "deletions": 2,
+        "n": 4,
+        "wer": 0.6046511627906976,
+        "cer": 0.391705069124424
+      },
+      "en": {
+        "errors": 48,
+        "ref_words": 35,
+        "char_edits": 180,
+        "ref_chars": 192,
+        "substitutions": 11,
+        "insertions": 37,
+        "deletions": 0,
+        "n": 4,
+        "wer": 1.3714285714285714,
+        "cer": 0.9375
+      },
+      "mixed": {
+        "errors": 71,
+        "ref_words": 38,
+        "char_edits": 383,
+        "ref_chars": 200,
+        "substitutions": 21,
+        "insertions": 40,
+        "deletions": 10,
+        "n": 4,
+        "wer": 1.868421052631579,
+        "cer": 1.915
+      },
+      "all": {
+        "errors": 145,
+        "ref_words": 116,
+        "char_edits": 648,
+        "ref_chars": 609,
+        "substitutions": 56,
+        "insertions": 77,
+        "deletions": 12,
+        "n": 12,
+        "wer": 1.25,
+        "cer": 1.064039408866995
+      },
+      "macro_wer": 1.281500262283616
+    },
+    "A1-003": {
+      "ur": {
+        "errors": 20,
+        "ref_words": 43,
+        "char_edits": 32,
+        "ref_chars": 217,
+        "substitutions": 16,
+        "insertions": 1,
+        "deletions": 3,
+        "n": 4,
+        "wer": 0.46511627906976744,
+        "cer": 0.14746543778801843
+      },
+      "en": {
+        "errors": 16,
+        "ref_words": 35,
+        "char_edits": 54,
+        "ref_chars": 192,
+        "substitutions": 13,
+        "insertions": 3,
+        "deletions": 0,
+        "n": 4,
+        "wer": 0.45714285714285713,
+        "cer": 0.28125
+      },
+      "mixed": {
+        "errors": 39,
+        "ref_words": 38,
+        "char_edits": 143,
+        "ref_chars": 200,
+        "substitutions": 23,
+        "insertions": 11,
+        "deletions": 5,
+        "n": 4,
+        "wer": 1.0263157894736843,
+        "cer": 0.715
+      },
+      "all": {
+        "errors": 75,
+        "ref_words": 116,
+        "char_edits": 229,
+        "ref_chars": 609,
+        "substitutions": 52,
+        "insertions": 15,
+        "deletions": 8,
+        "n": 12,
+        "wer": 0.646551724137931,
+        "cer": 0.3760262725779967
+      },
+      "macro_wer": 0.6495249752287696
+    },
+    "A2-001": {
+      "ur": {
+        "errors": 20,
+        "ref_words": 43,
+        "char_edits": 30,
+        "ref_chars": 217,
+        "substitutions": 16,
+        "insertions": 1,
+        "deletions": 3,
+        "n": 4,
+        "wer": 0.46511627906976744,
+        "cer": 0.1382488479262673
+      },
+      "en": {
+        "errors": 13,
+        "ref_words": 35,
+        "char_edits": 46,
+        "ref_chars": 192,
+        "substitutions": 11,
+        "insertions": 2,
+        "deletions": 0,
+        "n": 4,
+        "wer": 0.37142857142857144,
+        "cer": 0.23958333333333334
+      },
+      "mixed": {
+        "errors": 36,
+        "ref_words": 38,
+        "char_edits": 134,
+        "ref_chars": 200,
+        "substitutions": 24,
+        "insertions": 10,
+        "deletions": 2,
+        "n": 4,
+        "wer": 0.9473684210526315,
+        "cer": 0.67
+      },
+      "all": {
+        "errors": 69,
+        "ref_words": 116,
+        "char_edits": 210,
+        "ref_chars": 609,
+        "substitutions": 51,
+        "insertions": 13,
+        "deletions": 5,
+        "n": 12,
+        "wer": 0.5948275862068966,
+        "cer": 0.3448275862068966
+      },
+      "macro_wer": 0.5946377571836567
+    }
+  },
+  "models": {
+    "A0": {
+      "model": "A0",
+      "model_sha256": "3e305921506d8872816023e4c273e75d2419fb89b24da97b4fe7bce14170d671",
+      "path": "models/asr-small/536b0662742c02347bc0e980a01041f333bce120",
+      "language": "auto",
+      "beam": 1,
+      "temperature": 0,
+      "previous_text": false,
+      "vad": false,
+      "normalization": "nfc-ascii-lower-punctuation-space-yeh-kaf-digits-v1",
+      "device": "cuda",
+      "compute": "float16",
+      "packages": {
+        "faster-whisper": "1.2.1",
+        "ctranslate2": "4.9.1",
+        "jiwer": "4.0.0"
+      },
+      "mixed_diagnostic": {
+        "clips": 4,
+        "both_scripts": 0,
+        "latin_tokens": 19,
+        "matched_latin_tokens": 0
+      }
+    },
+    "A1-003": {
+      "model": "A1-003",
+      "model_sha256": "2757e3b5aaf4a9c66a0c161a9dcd47fa43743e8b44507a18656062d1cfbf9853",
+      "path": "models/asr-deploy/A1-run003-ct2-fp16",
+      "language": "auto",
+      "beam": 1,
+      "temperature": 0,
+      "previous_text": false,
+      "vad": false,
+      "normalization": "nfc-ascii-lower-punctuation-space-yeh-kaf-digits-v1",
+      "device": "cuda",
+      "compute": "float16",
+      "packages": {
+        "faster-whisper": "1.2.1",
+        "ctranslate2": "4.9.1",
+        "jiwer": "4.0.0"
+      },
+      "mixed_diagnostic": {
+        "clips": 4,
+        "both_scripts": 0,
+        "latin_tokens": 19,
+        "matched_latin_tokens": 0
+      }
+    },
+    "A2-001": {
+      "model": "A2-001",
+      "model_sha256": "46c33085b2c2c9de857dac353236582393884f47fc00c002417bd26b7e7acdc7",
+      "path": "models/asr-deploy/A2-run001-ct2-fp16",
+      "language": "auto",
+      "beam": 1,
+      "temperature": 0,
+      "previous_text": false,
+      "vad": false,
+      "normalization": "nfc-ascii-lower-punctuation-space-yeh-kaf-digits-v1",
+      "device": "cuda",
+      "compute": "float16",
+      "packages": {
+        "faster-whisper": "1.2.1",
+        "ctranslate2": "4.9.1",
+        "jiwer": "4.0.0"
+      },
+      "mixed_diagnostic": {
+        "clips": 4,
+        "both_scripts": 0,
+        "latin_tokens": 19,
+        "matched_latin_tokens": 0
+      }
+    }
+  }
+}

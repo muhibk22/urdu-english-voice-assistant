@@ -1,3 +1,5 @@
+> Historical branch notes. The [current Lab](docs/ASR_LAB.md) compares A0, A1 run 003 and A2 run 001 automatically. Language hints are separate diagnostics. See the [new 12-card results](reports/checks/CARDS_AUTO_001.md).
+
 # Branch `asr-lab`: ASR Lab, Call-page additions and noise handling
 
 This branch adds a live ASR comparison page and display/usability changes to the call page.

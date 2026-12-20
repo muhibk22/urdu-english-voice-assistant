@@ -1,0 +1,61 @@
+{
+  "source": {
+    "revision": "16dd380cfd9049a3db7f06a98e878086916bf833",
+    "clips": 13854,
+    "bytes": 14999853496,
+    "selection_sha256": "5abdc55458984f7fe8e98debcdc4aa6b5088be1d2d58b493f644f88b21d1eb6e"
+  },
+  "data": {
+    "manifest_sha256": "e776d29962034fad93f3182e473a63947aa2a55743e8734d1ed23d51d1f9400b",
+    "source_sha256": "5abdc55458984f7fe8e98debcdc4aa6b5088be1d2d58b493f644f88b21d1eb6e",
+    "revision": "16dd380cfd9049a3db7f06a98e878086916bf833",
+    "counts": {
+      "dev_mixed": 120,
+      "en": 1925,
+      "mixed": 3955,
+      "ur": 1754,
+      "dev_en": 120,
+      "dev_ur": 120,
+      "replay": 526
+    },
+    "seconds": {
+      "dev_mixed": 757.2989999999995,
+      "en": 11700.90100000002,
+      "mixed": 26100.10999999997,
+      "ur": 10814.229000000027,
+      "dev_en": 786.3129999999998,
+      "dev_ur": 726.3300000000004,
+      "replay": 5484.499999999998
+    },
+    "rejected": {
+      "duration_or_silence": 777,
+      "duplicates_or_empty": 94
+    },
+    "speaker_groups": {
+      "train": 343,
+      "dev": 39
+    }
+  },
+  "config": {
+    "model": "openai/whisper-small",
+    "revision": "973afd24965f72e36ca33b3055d56a652f456b4d",
+    "seed": 42,
+    "patience": 3,
+    "batch_size": 1,
+    "gradient_accumulation": 8,
+    "learning_rate": 5e-06,
+    "warmup_steps": 10,
+    "generation_max_length": 448,
+    "optim": "adafactor",
+    "max_grad_norm": 0.0,
+    "precision": "bf16",
+    "require_cuda": true,
+    "condition": "A3",
+    "base_sha256": "1d7734884874f1a1513ed9aa760a4f8e97aaa02fd6d93a3a85d27b2ae9ca596b",
+    "epochs": 3,
+    "manifest": "data/urduspeech-a3-001/pilot/manifest.jsonl",
+    "expected_manifest_sha256": "e776d29962034fad93f3182e473a63947aa2a55743e8734d1ed23d51d1f9400b",
+    "max_steps": 3060,
+    "eval_steps": 510
+  }
+}

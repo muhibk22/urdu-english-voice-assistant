@@ -26,7 +26,14 @@ def main():
     manifest = project_path(config["manifest"])
     if config.get("expected_manifest_sha256") and digest(manifest) != config["expected_manifest_sha256"]:
         raise ValueError("Training manifest differs from the frozen experiment configuration")
-    rows = load_manifest(manifest)
+    a3 = config.get("condition") == "A3"
+    if a3:
+        from .prepare_urduspeech import validate
+        if not config.get("expected_manifest_sha256"):
+            raise ValueError("A3 needs a frozen data manifest")
+        rows = validate(manifest)
+    else:
+        rows = load_manifest(manifest)
     train = [r for r in rows if r["split"] == "train" and r["language_group"] != "non_speech"]
     dev = [r for r in rows if r["split"] == "dev" and r["language_group"] != "non_speech"]
     if not train or not dev:
@@ -60,11 +67,17 @@ def main():
     revision = config.get("revision")
     if not revision or len(revision) != 40 or any(c not in "0123456789abcdef" for c in revision):
         raise ValueError("Pin the original model's full commit hash in the experiment configuration")
-    from huggingface_hub import list_repo_files, snapshot_download
-    files = list_repo_files(model_id, revision=revision)
-    weights = "model.safetensors" if "model.safetensors" in files else "pytorch_model.bin"
-    model_directory = snapshot_download(model_id, revision=revision,
-        local_dir=str(ROOT/"models/training"/model_id.replace("/", "--")/revision), allow_patterns=[weights, "*.json", "*.txt"])
+    if a3:
+        weights = "model.safetensors"
+        model_directory = project_path("models/training/"+model_id.replace("/", "--")+"/"+revision)
+        if digest(model_directory/weights) != config["base_sha256"]:
+            raise ValueError("Original Whisper model changed")
+    else:
+        from huggingface_hub import list_repo_files, snapshot_download
+        files = list_repo_files(model_id, revision=revision)
+        weights = "model.safetensors" if "model.safetensors" in files else "pytorch_model.bin"
+        model_directory = snapshot_download(model_id, revision=revision,
+            local_dir=str(ROOT/"models/training"/model_id.replace("/", "--")/revision), allow_patterns=[weights, "*.json", "*.txt"])
     processor = WhisperProcessor.from_pretrained(model_directory)
     model = WhisperForConditionalGeneration.from_pretrained(model_directory)
     model.config.use_cache = False
@@ -81,7 +94,17 @@ def main():
         labels = np.where(pred.label_ids == -100, processor.tokenizer.pad_token_id, pred.label_ids)
         hypotheses = [normalize(t) for t in processor.batch_decode(pred.predictions, skip_special_tokens=True)]
         references = [normalize(t) for t in processor.batch_decode(labels, skip_special_tokens=True)]
-        return {"wer": jiwer.wer(references, hypotheses), "cer": jiwer.cer(references, hypotheses)}
+        if a3:
+            if len(hypotheses) != len(dev):
+                raise ValueError("Incomplete dev predictions")
+            references = [normalize(r["transcript"]) for r in dev]
+        result = {"wer": jiwer.wer(references, hypotheses), "cer": jiwer.cer(references, hypotheses)}
+        if a3:
+            for group in ("ur", "en", "mixed"):
+                ids = [i for i, row in enumerate(dev) if row["language_group"] == group]
+                result["wer_"+group] = jiwer.wer([references[i] for i in ids], [hypotheses[i] for i in ids])
+            result["macro_wer"] = sum(result["wer_"+g] for g in ("ur","en","mixed"))/3
+        return result
 
     use_cuda = torch.cuda.is_available() and not config.get("cpu", False)
     if config.get("require_cuda") and not use_cuda:
@@ -99,7 +122,7 @@ def main():
         optim=config.get("optim", "adamw_torch"), gradient_checkpointing=True, gradient_checkpointing_kwargs={"use_reentrant": False}, eval_strategy="steps", eval_steps=config.get("eval_steps", 50),
         save_strategy="steps", save_steps=config.get("eval_steps", 50), logging_steps=1,
         predict_with_generate=True, generation_max_length=config.get("generation_max_length", 448), generation_num_beams=1,
-        load_best_model_at_end=True, metric_for_best_model="wer", greater_is_better=False,
+        load_best_model_at_end=not a3, metric_for_best_model="macro_wer" if a3 else "wer", greater_is_better=False,
         save_total_limit=2, dataloader_num_workers=0, dataloader_pin_memory=use_cuda, report_to=[],
         seed=config.get("seed", 42), remove_unused_columns=False, restore_callback_states_from_checkpoint=True)
     provenance = dict(config=config, manifest_sha256=digest(manifest), model_revision=revision,
@@ -118,7 +141,14 @@ def main():
     trainer = Seq2SeqTrainer(model=model, args=arguments, train_dataset=SpeechDataset(train, processor), eval_dataset=SpeechDataset(dev, processor),
                             data_collator=collate, compute_metrics=metrics, processing_class=processor,
                             callbacks=[EarlyStoppingCallback(early_stopping_patience=config.get("patience", 3)), progress_callback(output)])
+    if a3 and arguments.world_size != 1:
+        raise ValueError("A3 uses a single GPU and an ordered development set")
     trainer.train(resume_from_checkpoint=str(resume_checkpoint) if args.resume else None)
+    if a3:
+        # Select from durable files without reloading a second GPU model on Windows.
+        from .run_a3 import finalize
+        finalize(output, output/f"checkpoint-{trainer.state.global_step}", config["max_steps"])
+        return
     trainer.save_model(str(output/"selected"))
     processor.save_pretrained(output/"selected")
     trainer.save_state()

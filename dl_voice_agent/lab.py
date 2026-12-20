@@ -1,9 +1,7 @@
 """ASR Lab: one microphone, three Whisper decoders side by side.
 
-Lane A is pretrained Whisper Small with no language hint, lane B the same weights told the audio is
-Urdu, and lane C the deployed fine-tuned model (A1 run 003). Each lane has its own model instance,
-so no lane waits for another and the comparison stays fair.
-
+The main session compares A0, A1 run 003 and A2 run 001 with automatic language
+detection. A separate diagnostic session fixes one language across all three.
 While the user speaks, every lane re-decodes the growing utterance about once per
 DL_LAB_PARTIAL_S seconds (a lane that is still busy skips a round). Words that two consecutive
 partial transcripts agree on are marked stable; the rest may still change. When Silero VAD ends
@@ -32,7 +30,7 @@ from livekit.agents.vad import VADEventType
 
 from common.paths import project_path
 from evaluation.normalize_text import normalize
-from .config import DEPLOYED_ASR_RECORD, PRETRAINED_ASR
+from .config import PRETRAINED_ASR
 from .speech import guard_segments, guards_on
 
 RATE = 16000
@@ -50,9 +48,18 @@ class Lane:
     language: str | None
 
 
-LANES = (Lane("a", "No language hint", "pretrained", None),
-         Lane("b", "Urdu hint", "pretrained", "ur"),
-         Lane("c", "Fine-tuned", "finetuned", None))
+LANES = (Lane("a", "A0 pretrained", "pretrained", None),
+         Lane("b", "A1 run 003", "finetuned", None),
+         Lane("c", "A2 run 001", "augmented", None))
+
+
+def diagnostic_language(mode):
+    return {"auto": None, "diagnostic-ur": "ur", "diagnostic-en": "en"}[mode]
+
+
+def transcribe(model, audio, language=None, vad=False):
+    return model.transcribe(audio, language=language, task="transcribe", beam_size=1,
+                            temperature=0.0, condition_on_previous_text=False, vad_filter=vad)
 
 
 # ---- models ----------------------------------------------------------------------------------------
@@ -64,27 +71,22 @@ def ensure_pretrained():
         return path
     from faster_whisper.utils import download_model
     revision = path.name
-    try:
-        download_model(PRETRAINED_REPO, output_dir=str(path), revision=revision)
-    except Exception:  # noqa: BLE001 - a missing pinned revision should not block the lab
-        logger.warning("Revision %s of %s not available, downloading the latest", revision, PRETRAINED_REPO)
-        download_model(PRETRAINED_REPO, output_dir=str(path))
+    download_model(PRETRAINED_REPO, output_dir=str(path), revision=revision)
     return path
 
 
 def finetuned_path():
-    record = project_path(DEPLOYED_ASR_RECORD)
-    if record.is_file():
-        path = project_path(json.loads(record.read_text(encoding="utf-8"))["ct2_directory"])
-        if (path/"model.bin").is_file():
-            return path
-    return None
+    path = project_path("models/asr-deploy/A1-run003-ct2-fp16")
+    return path if (path/"model.bin").is_file() else None
 
 
 def lane_models():
-    """Model directory per kind. Without the exported fine-tuned model, lane C runs the pretrained one."""
-    pretrained = ensure_pretrained()
-    return {"pretrained": pretrained, "finetuned": finetuned_path() or pretrained}
+    paths = {"pretrained": ensure_pretrained(), "finetuned": finetuned_path(),
+             "augmented": project_path("models/asr-deploy/A2-run001-ct2-fp16")}
+    for kind, path in paths.items():
+        if not path or not (path/"model.bin").is_file():
+            raise FileNotFoundError(f"Missing {kind} export. See docs/ASR_LAB.md")
+    return paths
 
 
 def pick_device():
@@ -251,14 +253,7 @@ class LabModels:
             self.paths = lane_models()
             silence = np.zeros(RATE, dtype=np.float32)
             for lane in LANES:
-                try:
-                    model, self.compute = load_whisper(self.paths[lane.model], self.device)
-                except Exception:  # noqa: BLE001 - fall back to the CPU rather than show nothing
-                    if self.device != "cuda":
-                        raise
-                    logger.exception("Loading %s on the GPU failed; using the CPU", lane.key)
-                    self.device = "cpu"
-                    model, self.compute = load_whisper(self.paths[lane.model], "cpu")
+                model, self.compute = load_whisper(self.paths[lane.model], self.device)
                 list(model.transcribe(silence, language=lane.language or "en", beam_size=1)[0])  # warm-up
                 self.models[lane.key] = model
         except Exception as exc:  # noqa: BLE001
@@ -280,25 +275,23 @@ class LabModels:
         except Exception as exc:  # noqa: BLE001
             logger.info("Could not unload the Ollama model: %s", exc)
 
-    def status(self):
+    def status(self, mode="auto"):
         finetuned = finetuned_path()
-        return dict(state="loading" if not self.ready.is_set() else ("error" if self.errors else "ready"),
+        return dict(mode=mode, state="loading" if not self.ready.is_set() else ("error" if self.errors else "ready"),
                     errors=self.errors, device=self.device, compute=self.compute, partial_s=self.partial_s,
                     min_speech_s=self.min_speech_s, vad_filter=vad_filter(),
                     finetuned=bool(finetuned), finetuned_name=finetuned.name if finetuned else None,
-                    lanes=[dict(key=l.key, title=l.title, model=l.model, language=l.language or "auto",
+                    lanes=[dict(key=l.key, title=l.title, model=l.model, language=diagnostic_language(mode) or "auto",
                                 path=str(self.paths.get(l.model, "")).replace("\\", "/").split("/models/")[-1])
                            for l in LANES])
 
-    def decode(self, key, audio, guards=True):
+    def decode(self, key, audio, guards=True, mode="auto"):
         """Transcribe float32 16 kHz audio on one lane: text, language, probability and timing. With guards,
         Whisper's noise artefacts are cut (see speech.guard_segments) and the reasons are returned."""
-        lane = next(l for l in LANES if l.key == key)
+        language = diagnostic_language(mode)
         with self.locks[key]:
             started = time.perf_counter()
-            segments, info = self.models[key].transcribe(audio, language=lane.language, task="transcribe", beam_size=1,
-                                                         temperature=0.0, condition_on_previous_text=False,
-                                                         vad_filter=vad_filter())
+            segments, info = transcribe(self.models[key], audio, language, vad_filter())
             if guards:
                 text, cleaned = guard_segments(segments, len(audio)/RATE)
             else:
@@ -306,14 +299,16 @@ class LabModels:
                 text, cleaned = " ".join(s.text.strip() for s in kept).strip(), []
             decode_ms = (time.perf_counter() - started)*1000
         return dict(text=text, language=info.language, cleaned=cleaned,
-                    probability=None if lane.language else round(info.language_probability, 3),
+                    guards=guards, mode=mode, probability=None if language else round(info.language_probability, 3),
                     decode_ms=round(decode_ms), rtf=round(decode_ms/1000/max(0.1, len(audio)/RATE), 3))
 
 
 # ---- one browser connection -----------------------------------------------------------------------
 
 class LabSession:
-    def __init__(self, engine, ws):
+    def __init__(self, engine, ws, mode="auto"):
+        diagnostic_language(mode)
+        self.mode = mode
         self.engine, self.ws = engine, ws
         self.models = engine.lab_models()
         self.mic = False
@@ -355,10 +350,10 @@ class LabSession:
         return task
 
     async def run(self):
-        await self._send(type="status", **self.models.status())
+        await self._send(type="status", **self.models.status(self.mode))
         if not self.models.ready.is_set():
             await asyncio.to_thread(self.models.ready.wait)
-            await self._send(type="status", **self.models.status())
+            await self._send(type="status", **self.models.status(self.mode))
         vad, listener = None, None
         try:
             vad = (await asyncio.to_thread(self.engine.require, "vad")).stream()
@@ -496,7 +491,7 @@ class LabSession:
 
     async def _partial(self, key, n, audio, reference=None):
         try:
-            result = await self._job(self.models.decode, key, audio, self.guards)
+            result = await self._job(self.models.decode, key, audio, self.guards, self.mode)
             previous = self.last_partial.get((n, key))
             stable = stable_words(previous["text"], result["text"]) if previous else 0
             revised = bool(previous) and stable < previous.get("stable", 0)
@@ -520,16 +515,19 @@ class LabSession:
                              reason=noise_reason(speech_s, [], self.models.min_speech_s))
             return
 
+        guards = self.guards
+
         async def one(lane):
             try:
-                return lane, await self._job(self.models.decode, lane.key, audio, self.guards)
+                return lane, await self._job(self.models.decode, lane.key, audio, guards, self.mode)
             except Exception as exc:  # noqa: BLE001
                 logger.exception("Final decode failed")
                 await self._send(type="error", message=f"Lane {lane.key}: {type(exc).__name__}: {exc}")
                 return lane, None
 
         results = [(lane, r) for lane, r in await asyncio.gather(*(one(lane) for lane in LANES)) if r is not None]
-        reason = noise_reason(speech_s, [r["text"] for _, r in results], self.models.min_speech_s)
+        reason = ("incomplete comparison" if len(results) != len(LANES) else
+                  noise_reason(speech_s, [r["text"] for _, r in results], self.models.min_speech_s))
         for lane, result in results:
             event = dict(type="final", n=n, lane=lane.key, duration_s=duration, replay=replay,
                          script=script_info(result["text"])["label"], **result)

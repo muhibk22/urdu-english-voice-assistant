@@ -46,11 +46,11 @@ class FakeModels:
         self.text, self.calls, self.ready = text, [], threading.Event()
         self.ready.set()
 
-    def decode(self, key, audio, guards=True):
+    def decode(self, key, audio, guards=True, mode="auto"):
         self.calls.append((key, round(len(audio)/RATE, 2), guards))
         return dict(text=self.text, language="en", cleaned=[], probability=None, decode_ms=5, rtf=0.01)
 
-    def status(self):
+    def status(self, mode="auto"):
         return {}
 
 

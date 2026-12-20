@@ -6,8 +6,26 @@ One microphone feeds three Whisper decoders side by side:
 | Lane | Model | Language | Shows |
 |---|---|---|---|
 | A | Pretrained Whisper Small (`models/asr-small/…`) | auto | The baseline A0: Urdu often comes out in Devanagari |
-| B | Same weights | `ur` (hint) | What forcing the language fixes, and what it breaks (English becomes Urdu script) |
-| C | Deployed fine-tuned A1 run 003 (`models/asr-deploy`) | auto | The model the assistant uses |
+| B | A1 run 003, step 1,176 | auto | Clean FLEURS fine-tuning |
+| C | A2 run 001, step 350 | auto | Augmented FLEURS fine-tuning |
+
+The Language menu starts a separate session for each mode. Automatic comparison is the default.
+Diagnostic modes force Urdu or English across all three models. Export scores before changing mode.
+Exports record the mode and cleanup setting. A hint supplies a language token and does not guarantee
+a particular alphabet. Keep forced scores out of the automatic ranking.
+
+The lab requires three distinct exports. It stops if a model is missing or cannot load on the
+selected device. The assistant's deployed-model record is unchanged. For fresh local exports,
+run only the commands whose destination is absent.
+
+~~~powershell
+.\.venv\Scripts\python.exe -B -m training.export_whisper --model checkpoints/fleurs-a1-clean-run-003/selected --output models/asr-deploy/A1-run003-ct2-fp16 --quantization float16
+.\.venv\Scripts\python.exe -B -m training.export_whisper --model checkpoints/fleurs-a2-augmented-run-001/selected --output models/asr-deploy/A2-run001-ct2-fp16 --quantization float16
+~~~
+
+See [paired results](../reports/checks/CARDS_AUTO_001.md) and the [A3 protocol](A3_EXPERIMENT.md).
+The offline comparison always scores the 12 files. The interactive lab ignores noise events and
+excludes incomplete comparisons. Use the same cleanup setting throughout a session.
 
 Each lane has its own model instance, so no lane waits for another.
 
@@ -18,12 +36,10 @@ Each lane has its own model instance, so no lane waits for another.
   are grey and may still change. "How it formed" lists the partials, marking revisions.
   "Final only" switches the partials off.
 - **Script and language badges.** Each lane shows which script it wrote (Urdu, Latin, Devanagari)
-  and Whisper's detected language with its probability (or "forced" for lane B).
-- **Read-this cards.** Sixteen sentences in `dl_voice_agent/lab_cards.json`: twelve app-style questions
-  (4 Urdu, 4 English, 4 code-switched, including the six demo-script lines) and four sentences from the
-  held-out FLEURS test split (2 Urdu, 2 English, `"source": "fleurs-test"`, shown as "FLEURS test"), with
-  their original audio as `card recordings/13.wav`–`16.wav` (`fleurs_test_cards.bat`,
-  `scripts/lab/fleurs_test_cards.py`), to compare unseen FLEURS speech with the questions the app gets. With a card active, every final is scored
+  and Whisper's detected language with its probability (or "forced" in diagnostic mode).
+- **Read-this cards.** The Lab exposes only the twelve admissions prompts, four per language group.
+  The four FLEURS test records stay outside the live card list and playback endpoints.
+  With a card active, every final is scored
   against it with the frozen normaliser `evaluation/normalize_text.py`: WER, CER and a word diff
   (substituted, inserted, deleted). Code-switched references keep English words in Latin script.
   The session scoreboard pools WER over all words, per lane and per category, and counts

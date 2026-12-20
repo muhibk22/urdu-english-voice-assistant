@@ -295,7 +295,7 @@ def make_app(engine, port):
 
     async def lab_cards(_):
         from .lab import load_cards
-        return web.json_response(load_cards(), dumps=lambda o: json.dumps(o, ensure_ascii=False))
+        return web.json_response([c for c in load_cards() if c.get("source") != "fleurs-test"], dumps=lambda o: json.dumps(o, ensure_ascii=False))
 
     def recordings_folder():
         return Path(__file__).resolve().parents[1]/os.getenv("DL_LAB_RECORDINGS", "card recordings")
@@ -313,12 +313,15 @@ def make_app(engine, port):
         from .lab import load_cards
         cards, files = load_cards(), recording_files()
         listed = [dict(n=n, card=cards[n-1]["id"], name=f.name, bytes=f.stat().st_size)
-                  for n, f in sorted(files.items()) if 1 <= n <= len(cards)]
+                  for n, f in sorted(files.items()) if 1 <= n <= len(cards) and cards[n-1].get("source") != "fleurs-test"]
         return web.json_response(dict(folder=recordings_folder().name, files=listed))
 
     async def lab_recording(request):
         name = request.match_info["n"]
-        f = recording_files().get(int(name)) if name.isdigit() else None
+        from .lab import load_cards
+        cards = load_cards()
+        i = int(name) if name.isdigit() else 0
+        f = recording_files().get(i) if 1 <= i <= len(cards) and cards[i-1].get("source") != "fleurs-test" else None
         if f is None:
             raise web.HTTPNotFound(text="No recording with that number")
         return web.FileResponse(f, headers={"Content-Type": RECORDING_TYPES[f.suffix.lower()], "Cache-Control": "no-store"})
@@ -326,10 +329,15 @@ def make_app(engine, port):
     async def lab(request):
         if request.headers.get("Origin") not in allowed_origins:
             raise web.HTTPForbidden(text="Open the UI from this server's own address")
-        from .lab import LabSession
+        from .lab import LabSession, diagnostic_language
+        mode = request.query.get("mode", "auto")
+        try:
+            diagnostic_language(mode)
+        except KeyError:
+            raise web.HTTPBadRequest(text="Invalid lab mode")
         ws = web.WebSocketResponse(heartbeat=30, max_msg_size=4*1024*1024)
         await ws.prepare(request)
-        await LabSession(engine, ws).run()
+        await LabSession(engine, ws, mode).run()
         return ws
 
     async def call(request):

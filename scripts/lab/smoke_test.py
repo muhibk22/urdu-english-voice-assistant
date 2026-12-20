@@ -26,6 +26,8 @@ if models.errors:
 tts = PiperTTS(ROOT/"models/ur_PK-aegis_female-medium.onnx", ROOT/"models/en_US-lessac-medium.onnx")
 rows, totals = [], {lane.key: [0, 0] for lane in LANES}
 for card in load_cards():
+    if card.get("source") == "fleurs-test":
+        continue
     pcm = np.frombuffer(tts._render(card["text"]), dtype=np.int16).astype(np.float32)/32768
     audio = np.interp(np.arange(0, len(pcm), tts.sample_rate/16000), np.arange(len(pcm)), pcm).astype(np.float32)
     for lane in LANES:

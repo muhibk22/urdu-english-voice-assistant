@@ -62,9 +62,17 @@ class LiveScoreAndNoiseTests(unittest.TestCase):
 
 
 class LabConfigTests(unittest.TestCase):
-    def test_three_lanes_compare_hint_and_fine_tuning(self):
+    def test_three_auto_lanes(self):
         self.assertEqual([(l.model, l.language) for l in LANES],
-                         [("pretrained", None), ("pretrained", "ur"), ("finetuned", None)])
+                         [("pretrained", None), ("finetuned", None), ("augmented", None)])
+
+    def test_diagnostic_is_explicit(self):
+        from dl_voice_agent.lab import diagnostic_language
+        self.assertIsNone(diagnostic_language("auto"))
+        self.assertEqual(diagnostic_language("diagnostic-ur"), "ur")
+        self.assertEqual(diagnostic_language("diagnostic-en"), "en")
+        with self.assertRaises(KeyError):
+            diagnostic_language("ur")
 
     def test_cards_are_valid_and_balanced(self):
         cards = load_cards()
