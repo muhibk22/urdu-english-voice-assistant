@@ -1,6 +1,10 @@
 # Status
 
-Updated 10 December 2026.
+Updated 21 December 2026.
+
+## Local speech study
+
+[Five completed desktop experiments](../reports/SELF_COLLECTED_RESULTS.md) used 3,497 accepted recordings from 42 registered speaker IDs. The public benchmark below predates these runs.
 
 ## Proposal modules
 
@@ -29,13 +33,13 @@ These items need people and cannot be automated.
 | Blind ratings of RAG answers by both members | Human reference for relevance and factuality; the automatic scores are proxies | `evaluation.rag.score_answers` report on `reports/raw/rag/rag-test-ollama-001/blind_ratings.csv` (100 rows, currently blank) |
 | Recheck 2 unconfirmed and 4 partially confirmed Manchester passages | The automated cross-check could not reach those pages | `knowledge/review.jsonl` updated. If any passage changes, rebuild the index and rerun the retrieval and RAG stages |
 | TTS listener ratings (optional, 3–5 listeners) | A human clarity score alongside the ASR round-trip proxy | `evaluation.tts.score_tts` report on `reports/raw/tts/tts-stimuli-001/listener_ratings.csv` |
-| Consented code-switched recordings (optional) | FLEURS has no code-switching and no Pakistani English; the switched set is synthetic | Reviewed manifest, evaluated with `evaluate_asr` and `e2e_benchmark --audio-manifest` |
+| Spontaneous speech evaluation | The self-collected corpus uses read prompts | Independent speakers, verified references and consistent decoding |
 | Final report and slides | Submission | Draft in [SEMESTER_REPORT_DRAFT.md](SEMESTER_REPORT_DRAFT.md), filled from `reports/FINAL_RESULTS.md` |
 
 ## Limitations to report
 
 - FLEURS is read speech, and its English is US-accented; it does not represent Pakistani-accented conversational English.
-- The code-switched evaluation set is synthetic, with switches only between sentences. No code-switched audio was used in training.
+- The original FLEURS switching test was synthetic. The self-collected study includes 1,751 human-read bilingual clips, including 254 held out for testing.
 - FLEURS has no speaker IDs, so the bootstrap intervals are optimistic.
 - Much of the Urdu improvement is script and language-ID correction. The forced-language A0 control (43.3% Urdu test WER) separates this from the remaining gain.
 - Augmentation (A2) did not improve on its matched clean control. On dev it was slightly worse, and the confidence interval excludes zero.

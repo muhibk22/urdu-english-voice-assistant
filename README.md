@@ -7,6 +7,10 @@ A real-time voice assistant that answers university-admissions questions in Urdu
 1. **Speech recognition.** Does fine-tuning multilingual Whisper Small improve recognition of Urdu and English, in clean and noisy audio and across language switches? Does training-time audio augmentation add to that?
 2. **Retrieval-augmented generation.** Does giving a fixed language model retrieved, source-checked university passages make its answers more factual, and make it decline unsupported questions instead of guessing?
 
+## Self-collected dataset
+
+[Local speech results](reports/SELF_COLLECTED_RESULTS.md) cover 3,497 accepted recordings from 42 speaker IDs. On 519 held-out recordings, clean Medium LoRA achieved 6.62% overall WER. Augmented Medium LoRA achieved 6.57% mixed-language WER. The gap between the two mixed-language scores was inconclusive. These are scripted admissions prompts. The earlier public benchmark is reported separately below.
+
 ## Pipeline
 
 ```
