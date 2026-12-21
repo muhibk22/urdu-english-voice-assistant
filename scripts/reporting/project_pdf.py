@@ -1,135 +1,163 @@
-"""Build the two-page project report from the published study summary. Requires reportlab."""
+"""Build the final two-page report on Windows with ReportLab and Segoe UI."""
 from pathlib import Path
+import os
 from reportlab.pdfgen.canvas import Canvas
 from reportlab.lib.pagesizes import A4
-from reportlab.lib.colors import HexColor
 from reportlab.lib.utils import simpleSplit
+from reportlab.pdfbase import pdfmetrics
+from reportlab.pdfbase.ttfonts import TTFont
 
 root = Path(__file__).resolve().parents[2]
-summary = (root / "reports/SELF_COLLECTED_RESULTS.md").read_text("utf8")
+summary = (root/'reports/SELF_COLLECTED_RESULTS.md').read_text('utf8')
 scores = [[v.strip() for v in line.strip('|').split('|')]
           for line in summary.splitlines() if line.startswith('| A') and '→' not in line and '−' not in line]
-assert len(scores) == 5 and all(len(r) == 10 for r in scores)
-w, h = A4
-pdf = Canvas(str(root/'docs/PROJECT_REPORT.pdf'), pagesize=A4, invariant=True)
-pdf.setTitle('Urdu-English Education Voice Assistant')
-pdf.setAuthor('')
-dark, green, grey, pale, line = '#102D38', '#006D61', '#415963', '#E6F4F0', '#CAD9D9'
-left, right = 40, w-40
+assert [r[0] for r in scores] == ['A3','A4','A3-LoRA','A5','A7']
+fonts = Path(os.environ.get('WINDIR','C:/Windows'))/'Fonts'
+for key, file in [('R','segoeui'),('B','segoeuib'),('S','seguisb'),('M','consola')]:
+    pdfmetrics.registerFont(TTFont(key,str(fonts/(file+'.ttf'))))
+w,h = A4
+c = Canvas(str(root/'docs/PROJECT_REPORT.pdf'),pagesize=A4,invariant=True)
+c.setTitle('Urdu-English Education Voice Assistant | Final Report')
+c.setAuthor('')
 
 
-def rect(x, y, width, height, color):
-    pdf.setFillColor(HexColor(color))
-    pdf.rect(x, h-y-height, width, height, fill=1, stroke=0)
+def text(x,y,s,size=10,font='R',align='left'):
+    c.setFont(font,size)
+    fn={'left':c.drawString,'right':c.drawRightString,'center':c.drawCentredString}[align]
+    fn(x,h-y,s)
 
 
-def text(x, y, value, size=10, color=dark, bold=False, align=False):
-    font = 'Helvetica-Bold' if bold else 'Helvetica'
-    pdf.setFont(font, size)
-    pdf.setFillColor(HexColor(color))
-    length = pdf.stringWidth(value, font, size)
-    assert x-length >= 0 if align else x+length <= w-30, value
-    (pdf.drawRightString if align else pdf.drawString)(x, h-y, value)
+def rule(y,x=40,width=515,weight=.6):
+    c.setLineWidth(weight)
+    c.line(x,h-y,x+width,h-y)
 
 
-def para(y, value, limit, x=left, width=515, size=10.5, leading=14):
-    for row in simpleSplit(value, 'Helvetica', size, width):
-        assert y <= limit, row
-        text(x, y, row, size, grey)
-        y += leading
+def title(y,s,x=40,width=515):
+    text(x,y,s,11.5,'B')
+    rule(y+5,x,width,1)
 
 
-def heading(y, value):
-    text(left, y, value, 14, dark, True)
+def para(y,s,x=40,width=515,size=10,leading=14,font='R'):
+    for row in simpleSplit(s,font,size,width):
+        text(x,y,row,size,font)
+        y+=leading
+    return y
 
 
-def page(n, title, subtitle):
-    rect(0, 0, w, 6, green)
-    text(left, 36, 'DEEP LEARNING    /    SEMESTER PROJECT', 9, green, True)
-    text(right, 36, '21 DECEMBER 2026', 9, grey, True, True)
-    text(left, 77, title, 25, dark, True)
-    text(left, 100, subtitle, 11, grey)
-    rect(left, 794, right-left, 0.7, line)
-    text(left, 813, 'Urdu-English Education Voice Assistant     /     Research report', 9, grey)
-    text(right, 813, f'{n}   /   2', 9, green, True, True)
+def bullet(y,s,x=40,width=515,size=10):
+    c.circle(x+2.5,h-y+3,1.55,fill=1,stroke=0)
+    return para(y,s,x+11,width-12,size,size+3.6)+4
 
 
-def table(y, cols, rows, highlights=()):
-    for i, row in enumerate(rows):
-        top = y + i*23
-        rect(left, top, right-left, 23, dark if not i else ('#F0F5F5' if i%2 else '#FFFFFF'))
-        for j, (x, value) in enumerate(zip(cols, row)):
-            hot = (i,j) in highlights
-            if hot:
-                rect(x-43, top+3, 48, 17, pale)
-            text(x, top+15, value, 9.5, '#FFFFFF' if not i else green if hot else dark,
-                 not i or hot or j == 0, j != 0)
-    rect(left, y+23*len(rows), right-left, .6, line)
+def table(top,widths,rows,x=40,size=9.1,code=False,numeric=False,strong=()):
+    rule(top,x,sum(widths),1)
+    for i,row in enumerate(rows):
+        cells=[]
+        for j,(v,width) in enumerate(zip(row,widths)):
+            font='B' if not i or (i,j) in strong else 'S' if j==0 else 'M' if code and j==2 else 'R'
+            fs=size-.6 if font=='M' else size
+            lines=simpleSplit(v,font,fs,width-10)
+            assert all(pdfmetrics.stringWidth(s,font,fs)<=width-7 for s in lines),v
+            cells.append((lines,font,fs))
+        xx=x
+        for j,(width,(lines,font,fs)) in enumerate(zip(widths,cells)):
+            right=numeric and j>0
+            for k,line in enumerate(lines):
+                text(xx+width-5 if right else xx+5,top+size+3.5+k*(size+2.8),line,fs,font,'right' if right else 'left')
+            xx+=width
+        top+=max(len(t) for t,_,_ in cells)*(size+2.8)+7
+        rule(top,x,sum(widths),.85 if not i else .32)
+    return top
 
 
-page(1, 'Urdu-English Education Voice Assistant',
-     'A spoken university admissions assistant for students who switch between Urdu and English.')
-heading(135, 'Research questions')
-para(156, 'Can domain-specific training help Whisper recognize both languages within a sentence? '
-     'Does audio augmentation help? Can retrieved university guidance improve the factual accuracy of spoken answers?', 190)
-heading(217, 'How the assistant answers a question')
-for i, (a,b) in enumerate([('01   Capture','16 kHz microphone'),('02   Detect','Silero VAD'),
-                           ('03   Transcribe','Whisper ASR'),('04   Retrieve','Multilingual E5'),('05   Respond','Qwen2.5 + Piper')]):
-    x = 40+i*104
-    rect(x, 231, 99, 49, pale)
-    text(x+7, 250, a, 9.3, green, True)
-    text(x+7, 267, b, 9, dark)
-para(302, 'The browser or LiveKit client captures speech. Once the speaker pauses, Whisper transcribes the turn. '
-     'The retriever selects up to three of 28 passages from university and UCAS sources. The language model uses '
-     'six turns of context, cites supporting passages and can decline unsupported questions. Piper reads the reply aloud.', 350)
-heading(382, 'Self-collected dataset')
-para(403, 'Volunteers read questions, statements and corrections about entry requirements, programmes, funding and applications. '
-     'The study retained 3,497 recordings from 42 registered speaker IDs, totalling 4 hours and 37 minutes of audio.', 439)
-table(452, [49,210,282,344,407,479,545], [
-    ['Split','Speaker IDs','Recordings','Urdu','English','Mixed','Minutes'],
-    ['Training','28','2,500','615','628','1,257','195.2'],
-    ['Validation','7','478','118','120','240','38.5'],
-    ['Held-out test','7','519','130','135','254','42.9'],
-    ['Total','42','3,497','863','883','1,751','276.7']])
-para(584, 'Speaker IDs, audio hashes and normalized transcripts did not overlap between the test set and the other splits. '
-     'A volunteer could have registered more than once. Totals use unrounded durations.', 617, size=9.6)
-heading(639, 'Why collect local speech?')
-para(660, 'On 946 public FLEURS test clips, fine-tuning Whisper Small reduced word error rate (WER) from 45.49% '
-     'to 15.60%. FLEURS contains separate Urdu and US English recordings. In a later pilot with one speaker, '
-     'all three systems missed the Latin script on all four bilingual prompts. This motivated the local study.', 712)
-para(739, 'On the 478 local validation clips, adapting Whisper Medium reduced mixed-language WER from 79.59% '
-     'to 7.48% for the clean run. The local test set was reserved for the selected checkpoints.', 772)
-pdf.showPage()
-
-page(2, 'Speech recognition results',
-     'Five models transcribed the same 519 held-out recordings containing 6,055 reference words.')
-rect(left, 119, right-left, 61, pale)
-for i,(metric,label) in enumerate([('6.62%','A5   /   Lowest overall WER'),('6.57%','A7   /   Lowest mixed WER'),
-                                   ('3.21%','A7   /   Lowest character error')]):
-    x=left+13+i*170
-    text(x, 147, metric, 20, green, True)
-    text(x, 166, label, 9.2, dark, True)
-heading(211, 'Performance on the self-collected test set')
-para(230, 'All error rates are percentages. Lower is better. The three language columns show word error rate. '
-     'CER measures character error rate. The step is the checkpoint selected on validation data.', 252, size=10)
-labels=['A3    Small, full','A4    Small, FLEURS then full','A3-LoRA    Small','A5    Medium, LoRA','A7    Medium, LoRA + augmentation']
-table(263,[49,286,340,386,439,495,545],
-      [['Training path','Step','Mixed','Urdu','English','WER','CER']]+
-      [[label]+r[2:8] for label,r in zip(labels,scores)],[(4,3),(4,4),(4,5),(5,2),(5,6)])
-para(419,'Each run used three epochs, automatic language detection and greedy decoding. We selected the lowest mixed-language '
-     'validation WER, breaking ties by macro WER and then earlier step. LoRA updates low-rank adapters while keeping the base weights fixed.', 452, size=9.8)
-heading(482,'What the comparisons show')
-for y,title,body in [
-    (504,'Augmentation','A7 made seven fewer mixed-language word errors than A5, but 13 more overall. The mixed WER difference was -0.23 percentage points (95% speaker bootstrap interval -0.93 to +0.25). The evidence for a benefit is inconclusive.'),
-    (555,'Small models','Full tuning beat Small LoRA by 5.28 percentage points overall. Learning rates and precision also differed. Starting from FLEURS improved Urdu WER by 2.04 points but increased English WER by 0.40 points.'),
-    (606,'Generalization','Seven speaker IDs contributed between 1 and 148 test clips each. Of the 519 clips, 305 received bulk approval. Independent transcript checks, spontaneous calls and controlled noise tests remain priorities.')]:
-    text(40,y,title,10,green,True)
-    para(y,body,y+39,x=144,width=411,size=9.8,leading=12.5)
-heading(671,'Answer quality and response time')
-para(692,'Across 50 held-out questions, retrieval raised expected-fact recall from 41.43% to 70.00% and correct refusals '
-     'from 33.33% to 66.67%. These automatic scores still need human review. With the earlier Small model, median '
-     'time from end of synthetic input to a complete synthesized reply was 5.19 seconds, excluding playback.', 744, size=10)
-text(left,767,'Evidence     reports/SELF_COLLECTED_RESULTS.md    /    reports/FINAL_RESULTS.md',8.8,grey)
-text(left,781,'Scope         Desktop results only. The intermediate Medium FLEURS run stopped at step 1,320 of 1,764.',8.8,grey)
-pdf.showPage()
-pdf.save()
+c.setLineWidth(1.15)
+c.rect(40,h-115,515,78)
+text(55,66,'Urdu-English Education Voice Assistant',18,'B')
+text(55,85,'A real-time assistant for university admissions in Urdu, English and mixed speech',10.4)
+text(55,102,'Deep Learning semester project  ·  Final report  ·  December 2026',8.7)
+title(137,'1. Project idea')
+c.setLineWidth(1.5)
+c.line(41,h-148,41,h-191)
+para(159,'Students in Pakistan often switch languages when discussing entry requirements, fees and scholarships. '
+     'We built a voice assistant that transcribes these questions, retrieves relevant university guidance and '
+     'speaks a reply with supporting sources.',51,496)
+text(40,209,'We investigated two questions.',10,'S')
+y=bullet(226,'How well does Whisper recognize bilingual admissions speech after local fine-tuning, and does training with augmented audio reduce errors?')
+y=bullet(y,'Does retrieval improve the factual accuracy of answers when the language model and generation settings stay fixed?')
+title(y+6,'2. Summary')
+y=para(y+27,'On 946 public FLEURS test clips, fine-tuning Whisper Small on FLEURS alone reduced word error rate (WER) '
+       'from 45.49% to 15.60%. On our 478 validation recordings, that same FLEURS-only model scored 38.08% WER. '
+       'Further training on self-collected speech reduced it to 6.81% on the same validation set. Medium LoRA achieved '
+       'the lowest overall WER on the separate 519-recording test set at 6.62%.')
+validation_bottom=table(y-1,[218,77,72,74,74],[
+    ['Small on 478 validation recordings','Mixed WER','Urdu WER','English WER','Total WER'],
+    ['FLEURS only (A1, run 003)','56.56%','27.61%','13.07%','38.08%'],
+    ['FLEURS + self-collected data (A4)','7.63%','8.59%','3.41%','6.81%']
+],numeric=True,size=8.6)
+assert validation_bottom<y+56
+y+=60
+title(y+8,'3. System pipeline')
+y+=23
+for i,lines in enumerate([['Microphone','16 kHz audio','from browser','or LiveKit'],['Silero VAD','Detect speech','and pauses'],['Whisper','Transcribe','with automatic','language ID'],['E5 retrieval','Select up to','three relevant','passages'],['LLM','Generate an','answer using','six prior turns'],['Neural TTS','Play speech','in Urdu or','English']]):
+    x=40+88.6*i
+    c.setLineWidth(.4)
+    c.roundRect(x,h-y-51,72,51,4)
+    for j,v in enumerate(lines):
+        text(x+36,y+12+10.9*j,v,8.8,'S' if not j else 'R','center')
+    if i<5:text(x+80,y+30,'→',11,'R','center')
+title(y+72,'4. Modules')
+bottom=table(y+82,[110,282,123],[
+    ['Module','What it does','Main code'],
+    ['Speech data','Converts audio to 16 kHz mono PCM16 and checks recording hashes, speaker IDs and split assignments.','training/night_freeze.py'],
+    ['Audio augmentation','Changes gain and speaking rate on training clips. Validation and test recordings retain their original audio.','training/augment.py'],
+    ['ASR fine-tuning','Updates all Whisper Small weights or trains low-rank adapters (LoRA) on Small and Medium.','training/overnight.py'],
+    ['Speech detection','Silero VAD detects turns. Whisper transcribes speech without a forced language hint.','speech.py, voice.py'],
+    ['Knowledge base','Stores 28 passages from university and UCAS sources with URLs and retrieval dates.','knowledge/'],
+    ['Retrieval and dialogue','Multilingual E5 retrieves evidence. The language model cites sources and can decline unsupported questions.','retrieval.py, dialogue.py'],
+    ['Voice interaction','The browser and LiveKit support spoken follow-ups and interruptions. Piper synthesizes the response.','webui.py, speech.py'],
+    ['Evaluation','Selects checkpoints on validation speech, then measures word and character errors on held-out recordings.','training/night_final.py']
+],code=True,size=9)
+print('Page 1 bottom',bottom)
+assert bottom<810
+c.showPage()
+title(56,'5. Features')
+for x,items in [(40,[
+    'Students can switch between Urdu and English within a sentence.',
+    'The assistant cites university guidance and explains when the sources lack an answer.',
+    'Conversation history supports follow-up questions without repeating the full request.']),
+    (303,[
+    'Hands-free calls support pauses and interruptions while the assistant speaks.',
+    'The system supports a browser interface, a LiveKit voice agent and a text interface.',
+    'Local speech recognition and synthesis let users run the voice pipeline on one GPU.'])]:
+    y=79
+    for item in items:y=bullet(y,item,x,252,9.55)
+    assert y<200
+title(201,'6. How the problems were solved')
+y=table(211,[116,241,158],[
+    ['Problem','Approach','Measured result'],
+    ['Urdu transcribed in the wrong script','Fine-tuned Whisper Small on Urdu and English from FLEURS and used automatic language detection.','Urdu WER fell from 111.64% to 29.72% on the public test set.'],
+    ['English words lost during language switches','Continued training the FLEURS-only model on bilingual admissions speech. Compared both checkpoints on the same local validation set.','Mixed WER fell from 56.56% to 7.63%. Overall WER fell from 38.08% to 6.81%.'],
+    ['Limited training speech','Compared full fine-tuning with LoRA on Whisper Small, using the same local training recordings.','Full tuning scored 8.55% overall WER versus 13.84% for LoRA.'],
+    ['Variation in speaking rate and volume','Compared clean and augmented Medium LoRA training. Both runs used the same validation rule.','Augmentation reduced mixed word errors from 206 to 199 but raised total errors from 401 to 414.'],
+    ['Unsupported admissions claims','Compared the same language model with and without retrieval on 50 held-out questions.','Expected-fact recall rose from 41.43% to 70.00%. Unverifiable numbers fell from 16% to 2%.']
+])
+title(y+23,'7. Speech recognition results')
+y=para(y+43,'The self-collected dataset contains 3,497 accepted recordings from 42 registered speaker IDs, totalling 276.7 minutes. '
+       'Volunteers read 863 Urdu, 883 English and 1,751 mixed-language prompts. We used 2,500 recordings from 28 IDs for '
+       'training, 478 from seven IDs for validation and 519 from seven IDs for testing.',size=9.7,leading=13)
+y=para(y+5,'Local test results   ·   254 mixed, 130 Urdu and 135 English recordings   ·   Lower error rates are better',size=9.5,font='S')
+labels=['A3   Small, full tuning','A4   Small, FLEURS then local tuning','A3-LoRA   Small, adapters','A5   Medium, adapters','A7   Medium, augmented adapters']
+y=table(y-2,[197,65,60,66,67,60],[['Model','Mixed WER','Urdu WER','English WER','Total WER','CER']]+
+        [[label]+[v+'%' for v in r[3:8]] for label,r in zip(labels,scores)],numeric=True,size=9,
+        strong=[(4,2),(4,3),(4,4),(5,1),(5,5)])
+y=para(y+15,'We selected the checkpoint with the lowest mixed-language validation WER for each run. WER counts word edits '
+       'per reference word and can exceed 100% when a model inserts words. CER measures character error rate.',size=9.3,leading=12.5)
+title(y+8,'8. Conclusions and limitations')
+a=para(y+28,'Medium LoRA achieved the lowest overall WER. Augmentation produced the lowest mixed WER, but its advantage '
+       'was small. The 95% speaker bootstrap interval for the change ranged from -0.93 to +0.25 percentage points.',40,249,9.45,12.7)
+b=para(y+28,'The test set covers scripted speech from seven IDs. Repeat registrations are possible, and 305 clips received bulk approval. '
+       'The results do not establish performance on spontaneous calls or in noisy rooms.',303,252,9.45,12.7)
+print('Page 2 bottom',max(a,b))
+assert max(a,b)<814
+c.showPage()
+c.save()
