@@ -8,6 +8,31 @@ PRETRAINED_ASR = "models/asr-small/536b0662742c02347bc0e980a01041f333bce120"
 DEPLOYED_ASR_RECORD = "models/asr-deploy/DEPLOYED.json"
 
 
+KNOWN_ASR_TITLES = {"A1-run003-ct2-fp16": "A1 Small (FLEURS)", "A2-run001-ct2-fp16": "A2 Small (FLEURS + augment)"}
+
+
+def asr_catalog():
+    """Every exported speech model in models/asr-deploy (a folder with model.bin), deployed A1 first.
+
+    Each entry: id (folder name), title, path (project-relative) and note. A folder's EXPORT.json may set
+    "title" and "note" (models exported from the overnight runs do)."""
+    root = project_path("models/asr-deploy")
+    entries = []
+    if root.is_dir():
+        for folder in sorted(p for p in root.iterdir() if (p/"model.bin").is_file()):
+            meta = {}
+            if (folder/"EXPORT.json").is_file():
+                try:
+                    meta = json.loads((folder/"EXPORT.json").read_text(encoding="utf-8"))
+                except ValueError:
+                    meta = {}
+            entries.append(dict(id=folder.name, title=meta.get("title") or KNOWN_ASR_TITLES.get(folder.name, folder.name),
+                                path=f"models/asr-deploy/{folder.name}", note=meta.get("note", "")))
+    deployed = default_asr_model()
+    entries.sort(key=lambda e: (e["path"] != deployed, e["id"]))
+    return entries
+
+
 def default_asr_model():
     """The exported fine-tuned model selected by the frozen rule, else the pretrained baseline."""
     record = ROOT/DEPLOYED_ASR_RECORD

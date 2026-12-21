@@ -120,6 +120,7 @@ class CallSession:
         self.dialogue = Dialogue(engine.provider, None, s.rag, s.threshold, s.history_turns, s.top_k)
         self.mode = "rag" if s.rag else "norag"
         self.voice = getattr(engine, "tts_provider", "piper")  # TTS used from the next reply on
+        self.asr_id = None  # speech model chosen on the page; None = the engine's default
         self.speak, self.barge_in, self.mic = True, True, False
         # Barge-in: seconds of speech over the reply before Whisper checks it, the Silero probability
         # that counts as speech, and how many words the check must find.
@@ -206,6 +207,23 @@ class CallSession:
             self.barge_in = bool(message.get("barge_in", self.barge_in))
             if message.get("voice") in VOICES:
                 self.voice = message["voice"]
+            asr_id = message.get("asr")
+            if asr_id and asr_id != (self.asr_id or getattr(self.engine, "asr_name", None)) and hasattr(self.engine, "require_asr"):
+                options = {o["id"]: o for o in self.engine.asr_options()}
+                if asr_id in options:
+                    self.asr_id = asr_id
+                    title = options[asr_id]["title"]
+                    await self._send(type="asr", asr=asr_id, title=title, loading=not options[asr_id]["loaded"])
+
+                    async def warm():  # load in the background so the call keeps running meanwhile
+                        try:
+                            await self._job(self.engine.require_asr, asr_id)
+                            await self._send(type="asr_ready", asr=asr_id, title=title)
+                        except Exception as exc:  # noqa: BLE001
+                            if self.asr_id == asr_id:
+                                self.asr_id = None
+                            await self._send(type="error", message=f"Could not load {title}: {exc}")
+                    asyncio.ensure_future(warm()).add_done_callback(_quiet)
             llm = message.get("llm")
             provider = getattr(self.engine, "providers", {}).get(llm)
             if provider is not None and provider is not self.dialogue.provider:
@@ -388,7 +406,8 @@ class CallSession:
             self.early.add_done_callback(_quiet)
 
     async def _transcribe(self, wav):
-        asr = await self._job(self.engine.require, "asr")
+        asr = await self._job(self.engine.require_asr, self.asr_id) if hasattr(self.engine, "require_asr") \
+            else await self._job(self.engine.require, "asr")
         return await self._job(asr._transcribe, wav, self.engine.asr_language)
 
     async def _interrupt(self, reason):

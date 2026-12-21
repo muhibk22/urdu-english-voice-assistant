@@ -108,6 +108,7 @@
   <h1>Education Voice Assistant</h1>
   <nav aria-label="Pages"><a href="/" class="on" aria-current="page">Call</a><a href="/lab">ASR Lab</a></nav>
   <div class="seg" id="llmseg" role="group" aria-label="Language model"></div><span id="s-llm" hidden></span>
+  <div class="seg" id="asrseg" role="group" aria-label="Speech model"></div>
   <span class="chip" id="c-asr">ASR <b id="s-asr">…</b></span>
   <span class="chip">TTS <b id="s-tts">…</b></span>
   <span class="chip" id="s-parts"></span>
@@ -293,7 +294,7 @@ function sendSettings() {
   localStorage.setItem("voice", $("voice").value);
   $("s-tts").textContent = $("voice").selectedOptions[0]?.textContent ?? $("voice").value;
   send({type: "settings", mode: $("mode").value, speak: $("speak").checked, barge_in: $("bargein").checked, voice: $("voice").value,
-        llm: currentLlm});
+        llm: currentLlm, asr: currentAsr});
 }
 
 // ---------- turns ----------
@@ -363,6 +364,15 @@ function onEvent(e) {
       stopPlayback();
       if (e.reason === "voice" && mic) setState("hearing"); else idle();
       break;
+    case "asr":
+    case "asr_ready": {
+      const d = document.createElement("div");
+      d.className = "switched";
+      d.textContent = e.type === "asr" ? `Speech model: ${e.title}${e.loading ? " · loading, a few seconds…" : ""}` : `${e.title} ready`;
+      if (e.type === "asr_ready" || !e.loading) asrLoaded.add(e.asr);
+      log.appendChild(d); scroll(); renderAsr();
+      break;
+    }
     case "llm": {
       const d = document.createElement("div");
       d.className = "switched"; d.textContent = `Switched to ${e.model} · conversation kept`;
@@ -654,6 +664,23 @@ function renderLlm() {
 }
 $("llmhelpclose").onclick = () => { $("llmhelp").style.display = "none"; };
 
+// ---------- speech model switch: every export in models/asr-deploy (A1, A5, ...) ----------
+let currentAsr = null, asrOptions = [];
+const asrLoaded = new Set();
+function renderAsr() {
+  $("asrseg").innerHTML = asrOptions.length < 2 ? "" : asrOptions.map(o => `<button data-asr="${esc(o.id)}" class="${o.id === currentAsr ? "on" : ""}"
+    aria-pressed="${o.id === currentAsr}" title="${esc(o.note || o.id)}"><span>${esc(o.title)}</span>
+    <small>${o.error ? "failed" : (o.loaded || asrLoaded.has(o.id)) ? "speech" : "loads on pick"}</small></button>`).join("");
+  for (const b of $("asrseg").querySelectorAll("button")) b.onclick = () => {
+    if (b.dataset.asr === currentAsr) return;
+    currentAsr = b.dataset.asr;
+    try { localStorage.setItem("asr", currentAsr); } catch {}
+    renderAsr(); sendSettings();
+  };
+  const o = asrOptions.find(x => x.id === currentAsr);
+  if (o) $("s-asr").textContent = `${o.title} (${status.asrDevice || ""})`;
+}
+
 // ---------- noise controls ----------
 function renderGateInfo() { $("gateinfo").textContent = GATE.ptt ? "" : `(${gateInfo()})`; }
 function renderNoise() {
@@ -701,6 +728,16 @@ async function status() {
   try {
     const s = await (await fetch("/api/status")).json();
     $("s-llm").textContent = s.llm + (s.llm_error ? " ⚠" : "");
+    status.asrDevice = s.asr_device;
+    if (!status.asrSet && s.asr_options) {  // last choice in this browser, else the deployed model
+      asrOptions = s.asr_options;
+      let saved = null;
+      try { saved = localStorage.getItem("asr"); } catch {}
+      currentAsr = asrOptions.some(o => o.id === saved) ? saved : s.asr;
+      status.asrSet = true;
+    } else if (s.asr_options) {
+      asrOptions = s.asr_options;
+    }
     if (!status.llmSet && s.llm_options) {  // last choice in this browser, else DL_LLM_PROVIDER
       llmOptions = s.llm_options;
       let saved = null;
@@ -713,6 +750,7 @@ async function status() {
     }
     $("s-asr").textContent = (s.asr_finetuned ? "A1 fine-tuned · " : "pretrained · ") + `${s.asr.split("/").pop()} (${s.asr_device}, ${s.asr_language})`;
     $("c-asr").className = "chip " + (s.asr_finetuned ? "ok" : "warn");
+    if (asrOptions.length) { renderAsr(); if (currentAsr !== s.asr) $("c-asr").className = "chip ok"; }
     $("c-asr").title = s.asr_finetuned ? "The deployed fine-tuned Whisper is loaded" : "Fine-tuned model not found: the app fell back to pretrained Whisper";
     for (const [v, name] of Object.entries(s.voices)) {  // label each voice and flag one that cannot load
       const option = $("voice").querySelector(`option[value="${v}"]`), st = s.components[v];

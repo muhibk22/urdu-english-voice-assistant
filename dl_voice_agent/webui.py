@@ -25,7 +25,7 @@ from livekit.plugins import silero  # LiveKit plugins must be imported on the ma
 
 from common.paths import project_path
 from .call import CallSession
-from .config import DEPLOYED_ASR_RECORD, Settings, default_asr_model, vad_options
+from .config import DEPLOYED_ASR_RECORD, Settings, asr_catalog, default_asr_model, vad_options
 from .dialogue import GREETING, Dialogue, spoken_text
 from .providers import TextProvider
 from .retrieval import Retriever
@@ -65,6 +65,8 @@ class Engine:
         self.dialogue = None
         self.llm_error = None
         self.lab = None  # ASR Lab models, loaded on the first visit to /lab
+        self.asr_extra, self.asr_extra_errors = {}, {}  # other exported models for the Call page's ASR switch
+        self.asr_extra_lock = threading.Lock()
         self.lab_lock = threading.Lock()
         self.providers, self.provider_errors = self._providers()
         self.provider = self.providers.get(self.settings.provider)
@@ -173,6 +175,38 @@ class Engine:
                 self.lab = LabModels(self)
             return self.lab
 
+    def asr_options(self):
+        """Speech models the Call page can switch between: the default one and every export in models/asr-deploy."""
+        options, seen = [], set()
+        for m in asr_catalog():
+            ready = m["path"] == self.asr_name or m["path"] in self.asr_extra
+            options.append(dict(id=m["path"], title=m["title"], note=m["note"], loaded=ready,
+                                error=self.asr_extra_errors.get(m["path"])))
+            seen.add(m["path"])
+        if self.asr_name not in seen:
+            options.insert(0, dict(id=self.asr_name, title=self.asr_name.split("/")[-1], note="", loaded=True, error=None))
+        return options
+
+    def require_asr(self, asr_id=None):
+        """The Call page's speech model: the default one, or another export loaded once on first use."""
+        if not asr_id or asr_id == self.asr_name:
+            return self.require("asr")
+        if asr_id not in {m["path"] for m in asr_catalog()}:
+            raise RuntimeError(f"Unknown speech model {asr_id}")
+        with self.asr_extra_lock:
+            if asr_id not in self.asr_extra:
+                from .speech import WhisperSTT
+                try:
+                    asr = WhisperSTT(model=str(project_path(asr_id)), device=os.getenv("DL_WHISPER_DEVICE", "cpu"),
+                                     compute_type=os.getenv("DL_WHISPER_COMPUTE_TYPE", "int8"), language=self.asr_language)
+                    asr._transcribe(_wav(b"\0\0" * 16000, 16000), self.asr_language)
+                except Exception as exc:
+                    self.asr_extra_errors[asr_id] = _short(exc)
+                    raise
+                self.asr_extra[asr_id] = asr
+                self.asr_extra_errors.pop(asr_id, None)
+            return self.asr_extra[asr_id]
+
     def require(self, name):
         self.events[name].wait()
         if name in self.errors:
@@ -188,7 +222,7 @@ class Engine:
         deployed = project_path(DEPLOYED_ASR_RECORD)
         finetuned = deployed.is_file() and json.loads(deployed.read_text(encoding="utf-8"))["ct2_directory"] == self.asr_name
         return dict(llm=f"{s.provider}:{s.model}", llm_error=self.llm_error, llm_default=s.provider, llm_options=self.llm_options(),
-                    asr=self.asr_name, asr_finetuned=finetuned,
+                    asr=self.asr_name, asr_finetuned=finetuned, asr_options=self.asr_options(),
                     asr_device=os.getenv("DL_WHISPER_DEVICE", "cpu"), asr_language=self.asr_language or "auto",
                     tts=self.tts_provider, voices=self.voices(),
                     rag_default=s.rag, top_k=s.top_k, threshold=s.threshold, history_turns=s.history_turns,
@@ -255,8 +289,60 @@ def _wav(pcm, rate):
     return buffer.getvalue()
 
 
+DEMO_LOGIN_PAGE = """<!doctype html><html><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>Voice assistant demo</title>
+<style>body{font-family:system-ui,sans-serif;background:#0f172a;color:#e2e8f0;display:grid;place-items:center;height:100vh;margin:0}
+form{background:#1e293b;padding:28px;border-radius:12px;width:min(320px,86vw)}input,button{width:100%;box-sizing:border-box;padding:10px;margin-top:10px;border-radius:8px;border:1px solid #475569;font-size:16px}
+button{background:#2563eb;color:white;border:0}p{color:#f87171;margin:8px 0 0}</style></head>
+<body><form method="post" action="/demo-login"><b>Urdu-English voice assistant</b><br><small>Enter the demo passcode</small>
+<input type="hidden" name="next" value="{next}"><input name="code" type="password" autofocus autocomplete="off">
+<button>Open</button>{error}</form></body></html>"""
+
+
 def make_app(engine, port):
     allowed_origins = {f"http://127.0.0.1:{port}", f"http://localhost:{port}"}
+    passcode = os.getenv("DL_DEMO_PASSCODE", "").strip()
+    remote_suffix = os.getenv("DL_DEMO_ORIGIN_SUFFIX", ".trycloudflare.com").strip()
+    import hashlib, hmac
+    token = hashlib.sha256(("dl-demo:" + passcode).encode()).hexdigest() if passcode else ""
+
+    def origin_ok(request):
+        origin = request.headers.get("Origin") or ""
+        if origin in allowed_origins:
+            return True
+        # Remote demo (tunnel): only with a passcode set, only https, only the tunnel's domain.
+        return bool(passcode) and origin.startswith("https://") and origin.endswith(remote_suffix)
+
+    def signed_in(request):
+        return bool(passcode) and hmac.compare_digest(request.cookies.get("dl_demo", ""), token)
+
+    @web.middleware
+    async def demo_gate(request, handler):
+        if not passcode:
+            if "Cf-Connecting-Ip" in request.headers:
+                raise web.HTTPForbidden(text="Remote access needs DL_DEMO_PASSCODE")
+            return await handler(request)
+        if request.path == "/demo-login":
+            return await handler(request)
+        local = request.remote in ("127.0.0.1", "::1") and "Cf-Connecting-Ip" not in request.headers
+        if local or signed_in(request):
+            return await handler(request)
+        if request.method == "GET" and request.path in ("/", "/lab"):
+            html = DEMO_LOGIN_PAGE.replace("{next}", request.path).replace("{error}", "")
+            return web.Response(text=html, content_type="text/html")
+        raise web.HTTPUnauthorized(text="Demo passcode required")
+
+    async def demo_login(request):
+        form = await request.post()
+        nxt = form.get("next", "/")
+        nxt = nxt if nxt in ("/", "/lab") else "/"
+        if passcode and hmac.compare_digest(str(form.get("code", "")).strip(), passcode):
+            response = web.HTTPFound(nxt)
+            response.set_cookie("dl_demo", token, max_age=12*3600, httponly=True, secure=True, samesite="Lax")
+            raise response
+        await asyncio.sleep(1.5)
+        html = DEMO_LOGIN_PAGE.replace("{next}", nxt).replace("{error}", "<p>Wrong passcode</p>")
+        return web.Response(text=html, content_type="text/html", status=401)
 
     async def page(_):
         return web.FileResponse(PAGE)
@@ -287,7 +373,11 @@ def make_app(engine, port):
         return web.json_response(result, dumps=lambda o: json.dumps(o, ensure_ascii=False))
 
     async def lab_page(_):
-        return web.FileResponse(LAB_PAGE)
+        import re
+        from .lab import LANES
+        lanes = json.dumps([dict(key=l.key, title=l.title) for l in LANES], ensure_ascii=False)
+        html = re.sub(r"/\*LANES\*/.*?/\*END\*/", lambda _m: lanes, LAB_PAGE.read_text(encoding="utf-8"), count=1, flags=re.S)
+        return web.Response(text=html, content_type="text/html")
 
     async def lab_status(_):
         status = engine.lab.status() if engine.lab else {"state": "not_loaded"}
@@ -327,7 +417,7 @@ def make_app(engine, port):
         return web.FileResponse(f, headers={"Content-Type": RECORDING_TYPES[f.suffix.lower()], "Cache-Control": "no-store"})
 
     async def lab(request):
-        if request.headers.get("Origin") not in allowed_origins:
+        if not origin_ok(request):
             raise web.HTTPForbidden(text="Open the UI from this server's own address")
         from .lab import LabSession, diagnostic_language
         mode = request.query.get("mode", "auto")
@@ -342,14 +432,15 @@ def make_app(engine, port):
 
     async def call(request):
         # Browsers do not apply CORS to WebSockets, so refuse pages from any other origin.
-        if request.headers.get("Origin") not in allowed_origins:
+        if not origin_ok(request):
             raise web.HTTPForbidden(text="Open the UI from this server's own address")
         ws = web.WebSocketResponse(heartbeat=30, max_msg_size=4*1024*1024)
         await ws.prepare(request)
         await CallSession(engine, ws).run()
         return ws
 
-    app = web.Application(client_max_size=50*1024*1024)
+    app = web.Application(client_max_size=50*1024*1024, middlewares=[demo_gate])
+    app.router.add_post("/demo-login", demo_login)
     app.add_routes([web.get("/", page), web.get("/api/status", status), web.get("/api/call", call),
                     web.post("/api/reset", reset), web.post("/api/turn", turn),
                     web.get("/lab", lab_page), web.get("/api/lab/status", lab_status),

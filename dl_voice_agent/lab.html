@@ -76,7 +76,7 @@
   .hrow .count { display:flex; align-items:center; gap:6px; font-size:12px; color:#55554f; flex:none; }
   .hrow.off .lines span:first-child { text-decoration:line-through; color:var(--muted); }
   /* lanes */
-  #lanes { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:14px; }
+  #lanes { display:grid; grid-template-columns:repeat(var(--lanes, 3), minmax(0, 1fr)); gap:14px; }
   @media (max-width: 980px) { #lanes { grid-template-columns:1fr; } }
   .lane { display:flex; flex-direction:column; min-height:400px; overflow:hidden; }
   .lane.main { border:2px solid var(--accent); }
@@ -164,7 +164,7 @@
   <div class="titlerow">
     <div style="flex:1 1 420px">
       <h2>ASR Lab</h2>
-      <p>One microphone, three decoders, side by side. Speak and watch each model write.</p>
+      <p>One microphone, several decoders, side by side. Speak and watch each model write.</p>
     </div>
     <label class="check">Language
       <select id="labmode">
@@ -249,7 +249,7 @@
     </table></div>
     <p class="lbl" style="padding:14px 16px 0">Per card · the totals above combine these rows</p>
     <div style="overflow-x:auto"><table>
-      <thead><tr><th>Utterance</th><th>Card</th><th>Category</th><th>Words</th><th>Lane A</th><th>Lane B</th><th>Lane C</th><th></th></tr></thead>
+      <thead><tr><th>Utterance</th><th>Card</th><th>Category</th><th>Words</th><th class="lanehead"></th><th></th></tr></thead>
       <tbody id="cardrows"></tbody>
     </table></div>
     </div>
@@ -292,11 +292,9 @@ $("labmode").onchange = e => {
   }
   location.search = "?mode=" + encodeURIComponent(e.target.value);
 };
-const LANES = [
-  {key: "a", label: "Lane A · A0", title: "A0 pretrained"},
-  {key: "b", label: "Lane B · A1", title: "A1 run 003"},
-  {key: "c", label: "Lane C · A2", title: "A2 run 001"},
-];
+const LANES = (/*LANES*/[{"key": "a", "title": "A0 pretrained"}, {"key": "b", "title": "A1 Small (FLEURS)"}, {"key": "c", "title": "A5 Medium (laptop)"}]/*END*/)
+  .map(l => ({...l, label: `Lane ${l.key.toUpperCase()}`}));  // filled in by the server from models/asr-deploy
+document.documentElement.style.setProperty("--lanes", LANES.length);
 const CAT = {ur: "Urdu", en: "English", mixed: "Code-switched"};
 let status = null, cards = [], cardIdx = 0, cardsOn = false;
 const utts = {};          // n -> {n, at, duration, reference, partials:{a:[]}, finals:{a:{}}, live}
@@ -469,7 +467,7 @@ function renderBoard() {
       : u.extra ? "after the card was scored" : u.counted === false ? "excluded" : "counted";
     const words = Object.values(u.finals).find(f => f.score)?.score.ref_words ?? u.reference.text.split(/\s+/).length;
     return `<tr data-n="${u.n}" class="${u.n === shown ? "now" : ""}${inProgress(u) ? " progress" : ""}" style="${counts(u) || inProgress(u) ? "" : "opacity:.55"}"><td class="mono">#${u.n}</td><td class="mono">${esc(u.reference.id)}</td>
-      <td>${esc((CAT[u.reference.category] || u.reference.category) + (u.reference.source?.startsWith("fleurs") ? " · FLEURS" : ""))}</td><td class="mono">${words}</td><td class="mono">${cell("a")}</td><td class="mono">${cell("b")}</td><td class="mono">${cell("c")}</td>
+      <td>${esc((CAT[u.reference.category] || u.reference.category) + (u.reference.source?.startsWith("fleurs") ? " · FLEURS" : ""))}</td><td class="mono">${words}</td>${LANES.map(l => `<td class="mono">${cell(l.key)}</td>`).join("")}
       <td style="font-size:12px;color:var(--muted)">${state}${u.n === shown ? " · in the lanes" : ""}</td></tr>`;
   }).join("");
   for (const tr of $("cardrows").querySelectorAll("tr")) tr.onclick = () => { shown = Number(tr.dataset.n); renderAll(); renderBoard(); };
@@ -970,6 +968,7 @@ $("cardplay").onclick = () => playRecordings([cards[cardIdx].id]);
 $("playall").onclick = () => FILES.busy ? stopRecordings() : playRecordings(cards.map(c => c.id).filter(id => FILES.list[id]));
 
 // ---------- start ----------
+for (const th of document.querySelectorAll("th.lanehead")) th.outerHTML = LANES.map(l => `<th>${l.label}</th>`).join("");
 laneShell();
 (async () => {
   try { cards = await (await fetch("/api/lab/cards")).json(); } catch { cards = []; }

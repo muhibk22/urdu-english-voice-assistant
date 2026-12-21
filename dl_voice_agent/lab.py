@@ -1,6 +1,6 @@
 """ASR Lab: one microphone, three Whisper decoders side by side.
 
-The main session compares A0, A1 run 003 and A2 run 001 with automatic language
+The main session compares A0 with every exported model in models/asr-deploy (A1, A5, ...) with automatic language
 detection. A separate diagnostic session fixes one language across all three.
 While the user speaks, every lane re-decodes the growing utterance about once per
 DL_LAB_PARTIAL_S seconds (a lane that is still busy skips a round). Words that two consecutive
@@ -30,7 +30,7 @@ from livekit.agents.vad import VADEventType
 
 from common.paths import project_path
 from evaluation.normalize_text import normalize
-from .config import PRETRAINED_ASR
+from .config import PRETRAINED_ASR, asr_catalog
 from .speech import guard_segments, guards_on
 
 RATE = 16000
@@ -48,9 +48,22 @@ class Lane:
     language: str | None
 
 
-LANES = (Lane("a", "A0 pretrained", "pretrained", None),
-         Lane("b", "A1 run 003", "finetuned", None),
-         Lane("c", "A2 run 001", "augmented", None))
+MAX_LANES = int(os.getenv("DL_LAB_MAX_LANES", "4"))  # A0 + up to three exported models fit a 6 GB GPU
+
+
+def build_lanes():
+    """Lane A is always pretrained Whisper Small (A0). The next lanes are the exported models in
+    models/asr-deploy (deployed A1 first), or the folder names listed in DL_LAB_MODELS, in that order."""
+    catalog = {m["id"]: m for m in asr_catalog()}
+    wanted = [x.strip() for x in os.getenv("DL_LAB_MODELS", "").split(",") if x.strip()]
+    chosen = [catalog[x] for x in wanted if x in catalog] if wanted else list(catalog.values())
+    lanes = [Lane("a", "A0 pretrained", "pretrained", None)]
+    for model in chosen[:MAX_LANES - 1]:
+        lanes.append(Lane(chr(ord("a") + len(lanes)), model["title"], model["id"], None))
+    return tuple(lanes)
+
+
+LANES = build_lanes()
 
 
 def diagnostic_language(mode):
@@ -81,8 +94,8 @@ def finetuned_path():
 
 
 def lane_models():
-    paths = {"pretrained": ensure_pretrained(), "finetuned": finetuned_path(),
-             "augmented": project_path("models/asr-deploy/A2-run001-ct2-fp16")}
+    paths = {"pretrained": ensure_pretrained(), **{m["id"]: project_path(m["path"]) for m in asr_catalog()}}
+    paths = {lane.model: paths.get(lane.model) for lane in LANES}
     for kind, path in paths.items():
         if not path or not (path/"model.bin").is_file():
             raise FileNotFoundError(f"Missing {kind} export. See docs/ASR_LAB.md")
